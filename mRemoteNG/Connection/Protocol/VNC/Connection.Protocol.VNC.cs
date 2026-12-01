@@ -34,6 +34,8 @@ namespace mRemoteNG.Connection.Protocol.VNC
         private readonly VncStallWatchdog _watchdog;
         private readonly System.Windows.Forms.Timer _stallTimer;
         private bool _reconnecting;
+        private bool _closingByUser;
+        private bool _reconnectAfterLossPending;
 
         #endregion
 
@@ -94,6 +96,7 @@ namespace mRemoteNG.Connection.Protocol.VNC
 
         public override void Disconnect()
         {
+            _closingByUser = true;
             StopStallWatch();
             try
             {
@@ -156,6 +159,7 @@ namespace mRemoteNG.Connection.Protocol.VNC
 
         public override void Close()
         {
+            _closingByUser = true;
             StopStallWatch();
             base.Close();
         }
@@ -175,14 +179,22 @@ namespace mRemoteNG.Connection.Protocol.VNC
         {
             _stallTimer.Stop();
             _watchdog.Stop();
+            _reconnectAfterLossPending = false;
         }
 
         private void StallTimer_Tick(object sender, EventArgs e)
         {
+            if (_reconnectAfterLossPending)
+            {
+                _reconnectAfterLossPending = false;
+                Reconnect($"VNC connection to {_info.Hostname} was lost; reconnecting.");
+                return;
+            }
+
             switch (_watchdog.Check())
             {
                 case VncStallAction.Reconnect:
-                    ReconnectAfterStall();
+                    Reconnect($"VNC session to {_info.Hostname} stopped updating for {_watchdog.StallTimeout.TotalSeconds:0} seconds; reconnecting.");
                     break;
                 case VncStallAction.GiveUp:
                     _stallTimer.Stop();
@@ -194,13 +206,12 @@ namespace mRemoteNG.Connection.Protocol.VNC
 
         // Runs on the UI thread (timer tick). Disconnect() joins VncSharp's worker for up to
         // three seconds, so the tab can pause briefly before the new connection draws.
-        private void ReconnectAfterStall()
+        private void Reconnect(string reason)
         {
             _stallTimer.Stop();
             // Not log-only: whether a warning reaches the Notifications panel or a popup is the
             // user's notification setting, as for any other warning.
-            Runtime.MessageCollector.AddMessage(Messages.MessageClass.WarningMsg,
-                                                $"VNC session to {_info.Hostname} stopped updating for {_watchdog.StallTimeout.TotalSeconds:0} seconds; reconnecting.");
+            Runtime.MessageCollector.AddMessage(Messages.MessageClass.WarningMsg, reason);
 
             // RemoteDesktop.Disconnect raises ConnectionLost, whose handler closes the tab.
             // This is a reconnect, so keep the tab.
@@ -329,7 +340,34 @@ namespace mRemoteNG.Connection.Protocol.VNC
 
         private void VNCEvent_Disconnected(object sender, EventArgs e)
         {
+            // Checked before any marshalling: our own reconnect raises this while _reconnecting is set.
             if (_reconnecting) return;
+
+            // The timer and the tab belong to the UI thread; VncSharp's worker can raise this.
+            if (_vnc.InvokeRequired && _vnc.IsHandleCreated)
+            {
+                _vnc.BeginInvoke(new EventHandler(VNCEvent_Disconnected), sender, e);
+                return;
+            }
+
+            // A drop the user did not ask for is retried like a stall, on the same budget.
+            // The reconnect runs on the next timer tick rather than inside this handler,
+            // which VncSharp may raise while its own teardown is still running.
+            if (!_closingByUser)
+            {
+                switch (_watchdog.ConnectionLost())
+                {
+                    case VncStallAction.Reconnect:
+                        _reconnectAfterLossPending = true;
+                        _stallTimer.Start();
+                        return;
+                    case VncStallAction.GiveUp:
+                        Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg,
+                                                            $"VNC connection to {_info.Hostname} kept dropping and did not recover after {_watchdog.MaxReconnects} reconnects.");
+                        break;
+                }
+            }
+
             StopStallWatch();
             FrmMain.ClipboardChanged -= VNCEvent_ClipboardChanged;
             Event_Disconnected(this, @"VncSharp Disconnected.", null);

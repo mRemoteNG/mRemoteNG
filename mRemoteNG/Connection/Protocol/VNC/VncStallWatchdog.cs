@@ -92,14 +92,29 @@ namespace mRemoteNG.Connection.Protocol.VNC
             if (!_armed || _now() - _lastFrame < StallTimeout)
                 return VncStallAction.None;
 
+            return SpendReconnect();
+        }
+
+        /// <summary>
+        /// Called when an established connection drops without the user asking for it.
+        /// The same desync that freezes a session can also make VncSharp drop the
+        /// connection outright, so a lost connection is retried like a stall and draws on
+        /// the same reconnect budget. Returns <see cref="VncStallAction.None"/> when the
+        /// watchdog is not armed (the session never connected, or a reconnect is already
+        /// under way); the caller should then close as before.
+        /// </summary>
+        public VncStallAction ConnectionLost()
+        {
+            return _armed ? SpendReconnect() : VncStallAction.None;
+        }
+
+        private VncStallAction SpendReconnect()
+        {
+            _armed = false; // re-armed by Start() once the new connection completes
             if (_reconnectsWithoutFrame >= MaxReconnects)
-            {
-                _armed = false;
                 return VncStallAction.GiveUp;
-            }
 
             _reconnectsWithoutFrame++;
-            _armed = false; // re-armed by Start() once the new connection completes
             return VncStallAction.Reconnect;
         }
     }

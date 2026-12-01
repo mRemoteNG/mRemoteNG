@@ -116,6 +116,60 @@ public class VncStallWatchdogTests
     }
 
     [Test]
+    public void ConnectionLost_BeforeStart_LetsTheCallerClose()
+    {
+        Assert.That(_watchdog.ConnectionLost(), Is.EqualTo(VncStallAction.None));
+    }
+
+    [Test]
+    public void ConnectionLost_OnAnEstablishedSession_AsksForReconnectAndDisarms()
+    {
+        _watchdog.Start();
+        Advance(3);
+        Assert.That(_watchdog.ConnectionLost(), Is.EqualTo(VncStallAction.Reconnect));
+        Assert.That(_watchdog.IsArmed, Is.False);
+
+        // A second loss report for the same drop (or during the reconnect) does not spend another try.
+        Assert.That(_watchdog.ConnectionLost(), Is.EqualTo(VncStallAction.None));
+        Advance(300);
+        Assert.That(_watchdog.Check(), Is.EqualTo(VncStallAction.None));
+    }
+
+    [Test]
+    public void ConnectionLossesAndStalls_ShareOneReconnectBudget()
+    {
+        _watchdog.Start();
+        Assert.That(_watchdog.ConnectionLost(), Is.EqualTo(VncStallAction.Reconnect));
+
+        _watchdog.Start();
+        Advance(30);
+        Assert.That(_watchdog.Check(), Is.EqualTo(VncStallAction.Reconnect));
+
+        _watchdog.Start();
+        Assert.That(_watchdog.ConnectionLost(), Is.EqualTo(VncStallAction.GiveUp));
+        Assert.That(_watchdog.IsArmed, Is.False);
+    }
+
+    [Test]
+    public void FrameBetweenLosses_ResetsTheReconnectLimit()
+    {
+        for (var i = 0; i < 5; i++)
+        {
+            _watchdog.Start();
+            _watchdog.FrameReceived();
+            Assert.That(_watchdog.ConnectionLost(), Is.EqualTo(VncStallAction.Reconnect), $"loss {i + 1}");
+        }
+    }
+
+    [Test]
+    public void ConnectionLost_AfterStop_LetsTheCallerClose()
+    {
+        _watchdog.Start();
+        _watchdog.Stop();
+        Assert.That(_watchdog.ConnectionLost(), Is.EqualTo(VncStallAction.None));
+    }
+
+    [Test]
     public void Constructor_RejectsInvalidArguments()
     {
         Assert.Throws<ArgumentNullException>(() => new VncStallWatchdog(null, Timeout, 1));
