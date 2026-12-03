@@ -348,12 +348,7 @@ namespace mRemoteNG.Connection
             if (!askForPanel)
                 return string.IsNullOrEmpty(connectionInfo.Panel) ? PanelAdder.DefaultPanelName : connectionInfo.Panel;
 
-            bool canSave = CanSavePanelTo(connectionInfo);
-            using FrmChoosePanel frmPnl = new(connectionInfo.Panel, canSave)
-            {
-                // Asked because the connection has no panel yet: keep the answer, so it isn't asked again
-                SaveAsConnectionPanelByDefault = panelNotSet && canSave
-            };
+            using FrmChoosePanel frmPnl = new(connectionInfo.Panel, CanSavePanelTo(connectionInfo));
             if (frmPnl.ShowDialog() != DialogResult.OK)
                 return null;
 

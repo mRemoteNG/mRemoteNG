@@ -42,7 +42,7 @@ namespace mRemoteNG.UI.Forms
             this.cbPanels._mice = MrngComboBox.MouseState.HOVER;
             this.cbPanels.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbPanels.FormattingEnabled = true;
-            this.cbPanels.Location = new System.Drawing.Point(12, 52);
+            this.cbPanels.Location = new System.Drawing.Point(12, 56);
             this.cbPanels.Name = "cbPanels";
             this.cbPanels.Size = new System.Drawing.Size(224, 21);
             this.cbPanels.TabIndex = 10;
@@ -50,7 +50,7 @@ namespace mRemoteNG.UI.Forms
             // btnOK
             // 
             this.btnOK._mice = MrngButton.MouseState.HOVER;
-            this.btnOK.Location = new System.Drawing.Point(167, 102);
+            this.btnOK.Location = new System.Drawing.Point(161, 111);
             this.btnOK.Name = "btnOK";
             this.btnOK.Size = new System.Drawing.Size(75, 24);
             this.btnOK.TabIndex = 20;
@@ -60,9 +60,9 @@ namespace mRemoteNG.UI.Forms
             // 
             // lblDescription
             // 
-            this.lblDescription.Location = new System.Drawing.Point(7, 8);
+            this.lblDescription.Location = new System.Drawing.Point(12, 9);
             this.lblDescription.Name = "lblDescription";
-            this.lblDescription.Size = new System.Drawing.Size(229, 41);
+            this.lblDescription.Size = new System.Drawing.Size(224, 42);
             this.lblDescription.TabIndex = 0;
             this.lblDescription.Text = "Select a panel from the list below or click New to add a new one. Click OK to con" +
     "tinue.";
@@ -72,7 +72,8 @@ namespace mRemoteNG.UI.Forms
             this.btnNew._mice = MrngButton.MouseState.HOVER;
             this.btnNew.Image = global::mRemoteNG.Properties.Resources.InsertPanel_16x;
             this.btnNew.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNew.Location = new System.Drawing.Point(86, 102);
+            this.btnNew.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnNew.Location = new System.Drawing.Point(80, 111);
             this.btnNew.Name = "btnNew";
             this.btnNew.Size = new System.Drawing.Size(75, 24);
             this.btnNew.TabIndex = 40;
@@ -83,10 +84,10 @@ namespace mRemoteNG.UI.Forms
             // chkSaveAsConnectionPanel
             // 
             this.chkSaveAsConnectionPanel._mice = MrngCheckBox.MouseState.OUT;
-            this.chkSaveAsConnectionPanel.AutoSize = true;
-            this.chkSaveAsConnectionPanel.Location = new System.Drawing.Point(12, 76);
+            this.chkSaveAsConnectionPanel.AutoSize = false;
+            this.chkSaveAsConnectionPanel.Location = new System.Drawing.Point(12, 84);
             this.chkSaveAsConnectionPanel.Name = "chkSaveAsConnectionPanel";
-            this.chkSaveAsConnectionPanel.Size = new System.Drawing.Size(190, 17);
+            this.chkSaveAsConnectionPanel.Size = new System.Drawing.Size(224, 21);
             this.chkSaveAsConnectionPanel.TabIndex = 15;
             this.chkSaveAsConnectionPanel.Text = "Save as this connection's panel";
             this.chkSaveAsConnectionPanel.UseVisualStyleBackColor = true;
@@ -96,7 +97,7 @@ namespace mRemoteNG.UI.Forms
             this.AcceptButton = this.btnOK;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(245, 137);
+            this.ClientSize = new System.Drawing.Size(248, 147);
             this.Controls.Add(this.lblDescription);
             this.Controls.Add(this.btnNew);
             this.Controls.Add(this.btnOK);

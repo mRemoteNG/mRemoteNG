@@ -40,9 +40,6 @@ namespace mRemoteNG.UI.Forms
         /// <summary>True when the user asked to store the chosen panel in the connection's config.</summary>
         public bool SaveAsConnectionPanel => _canSaveToConnection && chkSaveAsConnectionPanel.Checked;
 
-        /// <summary>Initial state of the "save as this connection's panel" checkbox.</summary>
-        public bool SaveAsConnectionPanelByDefault { get; set; }
-
         private void frmChoosePanel_Load(object sender, System.EventArgs e)
         {
             ApplyLanguage();
@@ -53,7 +50,7 @@ namespace mRemoteNG.UI.Forms
 
         private void SetUpSaveAsConnectionPanel()
         {
-            chkSaveAsConnectionPanel.Checked = SaveAsConnectionPanelByDefault;
+            chkSaveAsConnectionPanel.Checked = false;
             if (_canSaveToConnection) return;
 
             // Nothing to save to: hide the checkbox and close the gap it leaves
