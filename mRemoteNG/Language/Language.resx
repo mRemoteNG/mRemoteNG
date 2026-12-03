@@ -728,6 +728,9 @@ See the Microsoft Support article at http://support.microsoft.com/kb/811833 for 
   <data name="SelectPanel" xml:space="preserve">
     <value>Select a panel from the list below or click New to add a new one. Click OK to continue.</value>
   </data>
+  <data name="SaveAsConnectionPanel" xml:space="preserve">
+    <value>Save as this connection's panel</value>
+  </data>
   <data name="ServerStatus" xml:space="preserve">
     <value>Server status:</value>
   </data>

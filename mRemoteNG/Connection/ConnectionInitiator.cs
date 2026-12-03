@@ -346,10 +346,36 @@ namespace mRemoteNG.Connection
                 return PanelAdder.DefaultPanelName;
             }
 
-            FrmChoosePanel frmPnl = new();
-            return frmPnl.ShowDialog() == DialogResult.OK
-                ? frmPnl.Panel
-                : null;
+            using FrmChoosePanel frmPnl = new(connectionInfo.Panel, CanSavePanelTo(connectionInfo));
+            if (frmPnl.ShowDialog() != DialogResult.OK)
+                return null;
+
+            string panel = frmPnl.Panel;
+            if (frmPnl.SaveAsConnectionPanel)
+                SavePanelToConnection(connectionInfo, panel);
+            return panel;
+        }
+
+        /// <summary>
+        /// Only connections stored in the connection tree have a config to save to; quick connects,
+        /// PuTTY sessions and external tool connections (which are unparented clones) don't.
+        /// </summary>
+        private static bool CanSavePanelTo(ConnectionInfo connectionInfo)
+        {
+            return connectionInfo.Parent != null &&
+                   !connectionInfo.IsQuickConnect &&
+                   connectionInfo is not PuttySessionInfo;
+        }
+
+        private static void SavePanelToConnection(ConnectionInfo connectionInfo, string panel)
+        {
+            // An inherited Panel ignores the connection's own value, so stop inheriting it
+            // for this connection; otherwise the saved panel would never be used.
+            if (connectionInfo.Inheritance.Panel)
+                connectionInfo.Inheritance.Panel = false;
+
+            // Raises PropertyChanged, so the connection file is saved the same way as an edit in the Config panel
+            connectionInfo.Panel = panel;
         }
 
         private ConnectionWindow SetConnectionForm(ConnectionWindow conForm, string connectionPanel)
