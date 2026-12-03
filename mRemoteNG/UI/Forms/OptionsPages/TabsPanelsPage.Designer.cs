@@ -44,6 +44,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkCreateEmptyPanelOnStart = new MrngCheckBox();
             chkBindConnectionsAndConfigPanels = new MrngCheckBox();
             chkSendToScreenRdpFullscreen = new MrngCheckBox();
+            chkAskForPanelWhenNotSet = new MrngCheckBox();
             txtBoxPanelName = new MrngTextBox();
             lblPanelName = new MrngLabel();
             pnlOptions = new System.Windows.Forms.Panel();
@@ -185,6 +186,18 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkSendToScreenRdpFullscreen.Text = "\"Send To\" a screen switches RDP connections to fullscreen";
             chkSendToScreenRdpFullscreen.UseVisualStyleBackColor = true;
             // 
+            // chkAskForPanelWhenNotSet
+            // 
+            chkAskForPanelWhenNotSet._mice = MrngCheckBox.MouseState.OUT;
+            chkAskForPanelWhenNotSet.AutoSize = true;
+            chkAskForPanelWhenNotSet.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+            chkAskForPanelWhenNotSet.Location = new System.Drawing.Point(3, 256);
+            chkAskForPanelWhenNotSet.Name = "chkAskForPanelWhenNotSet";
+            chkAskForPanelWhenNotSet.Size = new System.Drawing.Size(398, 17);
+            chkAskForPanelWhenNotSet.TabIndex = 11;
+            chkAskForPanelWhenNotSet.Text = "Ask which panel to use when a connection has no panel (empty or General)";
+            chkAskForPanelWhenNotSet.UseVisualStyleBackColor = true;
+            // 
             // txtBoxPanelName
             // 
             txtBoxPanelName.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
@@ -212,6 +225,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             pnlOptions.Controls.Add(chkCreateEmptyPanelOnStart);
             pnlOptions.Controls.Add(chkBindConnectionsAndConfigPanels);
             pnlOptions.Controls.Add(chkSendToScreenRdpFullscreen);
+            pnlOptions.Controls.Add(chkAskForPanelWhenNotSet);
             pnlOptions.Controls.Add(chkShowLogonInfoOnTabs);
             pnlOptions.Controls.Add(chkAlwaysShowPanelSelectionDlg);
             pnlOptions.Controls.Add(chkAlwaysShowConnectionTabs);
@@ -220,7 +234,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             pnlOptions.Dock = System.Windows.Forms.DockStyle.Top;
             pnlOptions.Location = new System.Drawing.Point(0, 30);
             pnlOptions.Name = "pnlOptions";
-            pnlOptions.Size = new System.Drawing.Size(610, 263);
+            pnlOptions.Size = new System.Drawing.Size(610, 286);
             pnlOptions.TabIndex = 10;
             // 
             // lblRegistrySettingsUsedInfo
@@ -260,6 +274,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         private MrngCheckBox chkCreateEmptyPanelOnStart;
         private MrngCheckBox chkBindConnectionsAndConfigPanels;
         private MrngCheckBox chkSendToScreenRdpFullscreen;
+        private MrngCheckBox chkAskForPanelWhenNotSet;
         private Controls.MrngTextBox txtBoxPanelName;
         private Controls.MrngLabel lblPanelName;
         private System.Windows.Forms.Panel pnlOptions;

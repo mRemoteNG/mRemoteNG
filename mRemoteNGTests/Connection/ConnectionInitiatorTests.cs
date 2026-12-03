@@ -33,6 +33,31 @@ namespace mRemoteNGTests.Connection
             _messageCollector?.ClearMessages();
         }
 
+        [TestCase("", true)]
+        [TestCase("   ", true)]
+        [TestCase(null, true)]
+        [TestCase("General", true)]
+        [TestCase("general", true)]
+        [TestCase("Prod 10", false)]
+        [TestCase("Portrait", false)]
+        public void IsPanelNotSet_TreatsEmptyAndGeneralAsNotSet(string panel, bool expected)
+        {
+            Assert.That(ConnectionInitiator.IsPanelNotSet(panel), Is.EqualTo(expected));
+        }
+
+        // panelNotSet, choosePanelRequested, alwaysAsk, askWhenNotSet -> ask?
+        [TestCase(false, false, false, false, false, TestName = "Panel set, nothing asked for: opens in its panel")]
+        [TestCase(true, false, false, false, false, TestName = "No panel, option off: opens in General as before")]
+        [TestCase(true, false, false, true, true, TestName = "No panel, option on: asks")]
+        [TestCase(false, false, false, true, false, TestName = "Panel set, option on: does not ask")]
+        [TestCase(false, true, false, false, true, TestName = "Choose panel before connecting: always asks")]
+        [TestCase(false, false, true, false, true, TestName = "Always show panel selection: always asks")]
+        public void ShouldAskForPanel(bool panelNotSet, bool choosePanelRequested, bool alwaysAsk, bool askWhenNotSet, bool expected)
+        {
+            Assert.That(ConnectionInitiator.ShouldAskForPanel(panelNotSet, choosePanelRequested, alwaysAsk, askWhenNotSet),
+                        Is.EqualTo(expected));
+        }
+
         [Test]
         public void OpenConnection_WithEmptyHostname_AddsWarningMessage()
         {

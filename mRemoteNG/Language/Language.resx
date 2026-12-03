@@ -731,6 +731,9 @@ See the Microsoft Support article at http://support.microsoft.com/kb/811833 for 
   <data name="SaveAsConnectionPanel" xml:space="preserve">
     <value>Save as this connection's panel</value>
   </data>
+  <data name="AskForPanelWhenNotSet" xml:space="preserve">
+    <value>Ask which panel to use when a connection has no panel (empty or General)</value>
+  </data>
   <data name="ServerStatus" xml:space="preserve">
     <value>Server status:</value>
   </data>
