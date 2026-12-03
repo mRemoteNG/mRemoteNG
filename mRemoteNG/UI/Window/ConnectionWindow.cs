@@ -169,6 +169,8 @@ namespace mRemoteNG.UI.Window
                     conTab.DockTo(targetPane, DockStyle.Fill, contentIndex);
                 }
 
+                // The panel may be floating somewhere that is no longer on screen
+                FloatingPanelRecovery.MoveIntoViewIfEnabled(this);
                 FrmMain.Default?.ShowHidePanelTabs();
                 conTab.Focus();
                 return conTab;

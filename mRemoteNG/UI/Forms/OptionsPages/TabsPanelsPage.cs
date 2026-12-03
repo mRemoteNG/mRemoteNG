@@ -2,6 +2,7 @@
 using mRemoteNG.Config.Settings.Registry;
 using mRemoteNG.Properties;
 using mRemoteNG.Resources.Language;
+using mRemoteNG.UI.Panels;
 using System;
 using System.Runtime.Versioning;
 
@@ -48,6 +49,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkCreateEmptyPanelOnStart.Text = Language.CreateEmptyPanelOnStartUp;
             chkBindConnectionsAndConfigPanels.Text = Language.BindConnectionsAndConfigPanels;
             chkSendToScreenRdpFullscreen.Text = Language.SendToScreenUsesRdpFullscreen;
+            chkMoveOffscreenPanelsIntoView.Text = Language.MoveOffscreenPanelsIntoView;
             lblPanelName.Text = $@"{Language.PanelName}:";
 
             lblRegistrySettingsUsedInfo.Text = Language.OptionsCompanyPolicyMessage;
@@ -80,6 +82,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkCreateEmptyPanelOnStart.Checked = Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp;
             chkBindConnectionsAndConfigPanels.Checked = Properties.OptionsTabsPanelsPage.Default.BindConnectionsAndConfigPanels;
             chkSendToScreenRdpFullscreen.Checked = Properties.OptionsTabsPanelsPage.Default.SendToScreenRdpFullscreen;
+            chkMoveOffscreenPanelsIntoView.Checked = Properties.OptionsTabsPanelsPage.Default.MoveOffscreenPanelsIntoView;
             txtBoxPanelName.Text = Properties.OptionsTabsPanelsPage.Default.StartUpPanelName;
             UpdatePanelNameTextBox();
         }
@@ -114,6 +117,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             Properties.OptionsTabsPanelsPage.Default.BindConnectionsAndConfigPanels = chkBindConnectionsAndConfigPanels.Checked;
             Properties.OptionsTabsPanelsPage.Default.SendToScreenRdpFullscreen = chkSendToScreenRdpFullscreen.Checked;
             Properties.OptionsTabsPanelsPage.Default.StartUpPanelName = txtBoxPanelName.Text;
+
+            Properties.OptionsTabsPanelsPage.Default.MoveOffscreenPanelsIntoView = chkMoveOffscreenPanelsIntoView.Checked;
+            // Rescue anything that is already lost as soon as the option is turned on
+            FloatingPanelRecovery.MoveOffscreenWindowsIntoViewIfEnabled(FrmMain.Default.pnlDock);
         }
 
         public override void LoadRegistrySettings()
