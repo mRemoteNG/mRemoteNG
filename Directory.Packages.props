@@ -96,9 +96,9 @@
     <PackageVersion Include="System.Diagnostics.EventLog" Version="11.0.0" />
     <PackageVersion Include="System.DirectoryServices" Version="11.0.0" />
     <PackageVersion Include="System.Dynamic.Runtime" Version="4.3.0" />
-    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.23.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
     <PackageVersion Include="System.IO.Pipelines" Version="11.0.0" />
     <PackageVersion Include="System.Formats.Asn1" Version="11.0.0" />
     <PackageVersion Include="System.Management" Version="11.0.0" />
