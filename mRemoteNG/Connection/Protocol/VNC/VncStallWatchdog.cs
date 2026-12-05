@@ -25,13 +25,14 @@ namespace mRemoteNG.Connection.Protocol.VNC
     /// A healthy session is never silent for long, even on a static screen: VncSharp's
     /// 15 second socket read timeout makes it request a full frame, which the server
     /// answers. So no frame for <see cref="StallTimeout"/> means the session is stuck,
-    /// not idle.
+    /// not idle. The default of 20 seconds leaves 5 seconds of margin over that 15 second
+    /// refresh, because every stall freezes the screen for the full timeout.
     ///
     /// The clock is injected so the policy can be tested without timers or sockets.
     /// </remarks>
     public sealed class VncStallWatchdog
     {
-        public static readonly TimeSpan DefaultStallTimeout = TimeSpan.FromSeconds(30);
+        public static readonly TimeSpan DefaultStallTimeout = TimeSpan.FromSeconds(20);
         public const int DefaultMaxReconnects = 3;
 
         private readonly Func<TimeSpan> _now;

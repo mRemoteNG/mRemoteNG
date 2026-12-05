@@ -176,4 +176,13 @@ public class VncStallWatchdogTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new VncStallWatchdog(() => _now, TimeSpan.Zero, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new VncStallWatchdog(() => _now, Timeout, -1));
     }
+
+    [Test]
+    public void DefaultStallTimeout_OutlastsTheIdleFullFrameRefresh()
+    {
+        // VncSharp's 15 s read timeout forces a full frame on an idle session, so a
+        // shorter default would reconnect healthy, static screens.
+        Assert.That(VncStallWatchdog.DefaultStallTimeout, Is.GreaterThan(TimeSpan.FromSeconds(15)));
+        Assert.That(VncStallWatchdog.DefaultStallTimeout, Is.EqualTo(TimeSpan.FromSeconds(20)));
+    }
 }
