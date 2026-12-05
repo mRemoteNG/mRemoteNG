@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Threading;
@@ -52,6 +53,33 @@ namespace mRemoteNG.Connection.Protocol.RDP
         protected readonly uint DeviceScaleFactor = 100;
         protected readonly uint Orientation = 0;
         private AxHost AxHost => (AxHost)Control;
+
+        private static readonly HashSet<RdpProtocol> LiveSessions = new();
+
+        /// <summary>
+        /// True if any open RDP session is currently showing in the ActiveX control's full screen window.
+        /// </summary>
+        internal static bool AnySessionInFullscreen()
+        {
+            RdpProtocol[] sessions;
+            lock (LiveSessions)
+                sessions = LiveSessions.ToArray();
+
+            foreach (RdpProtocol session in sessions)
+            {
+                try
+                {
+                    if (session._rdpClient != null && session._rdpClient.FullScreen)
+                        return true;
+                }
+                catch
+                {
+                    // the control may already be gone
+                }
+            }
+
+            return false;
+        }
 
 
         #region Properties
@@ -176,6 +204,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
                 SetRdpClientProperties();
 
+                lock (LiveSessions)
+                    LiveSessions.Add(this);
+
                 return true;
             }
             catch (Exception ex)
@@ -257,6 +288,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public override void Close()
         {
+            lock (LiveSessions)
+                LiveSessions.Remove(this);
+
             try
             {
                 if (_rdpClient != null)
