@@ -338,18 +338,69 @@ namespace mRemoteNG.Connection
 
         private static string SetConnectionPanel(ConnectionInfo connectionInfo, ConnectionInfo.Force force)
         {
-            if (connectionInfo.Panel != "" && !force.HasFlag(ConnectionInfo.Force.OverridePanel) && !Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelSelectionDlg)
-                return connectionInfo.Panel;
+            bool panelNotSet = IsPanelNotSet(connectionInfo.Panel);
+            bool askForPanel = ShouldAskForPanel(
+                panelNotSet,
+                force.HasFlag(ConnectionInfo.Force.OverridePanel),
+                Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelSelectionDlg,
+                Properties.OptionsTabsPanelsPage.Default.AskForPanelWhenNotSet);
 
-            if (!Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelSelectionDlg)
-            {
-                return PanelAdder.DefaultPanelName;
-            }
+            if (!askForPanel)
+                return string.IsNullOrEmpty(connectionInfo.Panel) ? PanelAdder.DefaultPanelName : connectionInfo.Panel;
 
-            FrmChoosePanel frmPnl = new();
-            return frmPnl.ShowDialog() == DialogResult.OK
-                ? frmPnl.Panel
-                : null;
+            using FrmChoosePanel frmPnl = new(connectionInfo.Panel, CanSavePanelTo(connectionInfo));
+            if (frmPnl.ShowDialog() != DialogResult.OK)
+                return null;
+
+            string panel = frmPnl.Panel;
+            if (frmPnl.SaveAsConnectionPanel)
+                SavePanelToConnection(connectionInfo, panel);
+            return panel;
+        }
+
+        /// <summary>
+        /// Whether to show the Select Panel dialog before opening a connection.
+        /// </summary>
+        /// <param name="panelNotSet">The connection has no panel of its own (see <see cref="IsPanelNotSet"/>).</param>
+        /// <param name="choosePanelRequested">The user picked "Choose panel before connecting".</param>
+        /// <param name="alwaysAsk">"Always show panel selection dialog when opening connections".</param>
+        /// <param name="askWhenNotSet">"Ask which panel to use when a connection has no panel".</param>
+        internal static bool ShouldAskForPanel(bool panelNotSet, bool choosePanelRequested, bool alwaysAsk, bool askWhenNotSet)
+        {
+            return alwaysAsk || choosePanelRequested || (askWhenNotSet && panelNotSet);
+        }
+
+        /// <summary>
+        /// New connections, quick connects and files without a panel get the General panel, so General
+        /// (in English or the current UI language) means no panel was chosen, the same as an empty one.
+        /// </summary>
+        internal static bool IsPanelNotSet(string panel)
+        {
+            return string.IsNullOrWhiteSpace(panel) ||
+                   string.Equals(panel, PanelAdder.DefaultPanelName, StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(panel, Language.General, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Only connections stored in the connection tree have a config to save to; quick connects,
+        /// PuTTY sessions and external tool connections (which are unparented clones) don't.
+        /// </summary>
+        private static bool CanSavePanelTo(ConnectionInfo connectionInfo)
+        {
+            return connectionInfo.Parent != null &&
+                   !connectionInfo.IsQuickConnect &&
+                   connectionInfo is not PuttySessionInfo;
+        }
+
+        private static void SavePanelToConnection(ConnectionInfo connectionInfo, string panel)
+        {
+            // An inherited Panel ignores the connection's own value, so stop inheriting it
+            // for this connection; otherwise the saved panel would never be used.
+            if (connectionInfo.Inheritance.Panel)
+                connectionInfo.Inheritance.Panel = false;
+
+            // Raises PropertyChanged, so the connection file is saved the same way as an edit in the Config panel
+            connectionInfo.Panel = panel;
         }
 
         private ConnectionWindow SetConnectionForm(ConnectionWindow conForm, string connectionPanel)

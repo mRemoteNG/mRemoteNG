@@ -6783,6 +6783,24 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Save as this connection&apos;s panel.
+        /// </summary>
+        internal static string SaveAsConnectionPanel {
+            get {
+                return ResourceManager.GetString("SaveAsConnectionPanel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask which panel to use when a connection has no panel (empty or General).
+        /// </summary>
+        internal static string AskForPanelWhenNotSet {
+            get {
+                return ResourceManager.GetString("AskForPanelWhenNotSet", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Send Special Keys (VNC).
         /// </summary>
         internal static string SendSpecialKeys {
