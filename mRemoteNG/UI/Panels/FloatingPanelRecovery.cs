@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -21,9 +22,10 @@ namespace mRemoteNG.UI.Panels
     public static class FloatingPanelRecovery
     {
         /// <summary>
-        /// How much of a window's title bar must be on a screen for it to count as reachable.
+        /// How much of a window's draggable title bar (excluding the caption buttons) must be on a
+        /// screen for it to count as reachable, in pixels at 96 DPI.
         /// </summary>
-        private const int MinVisibleTitleBarWidth = 100;
+        public const int MinVisibleTitleBarWidth = 100;
 
         /// <summary>
         /// Windows raises several display change events in a burst and may still be
@@ -77,17 +79,19 @@ namespace mRemoteNG.UI.Panels
         }
 
         /// <summary>
-        /// Moves the window hosting <paramref name="content"/> into view if it is floating
-        /// off screen and the user opted in.
+        /// If the user opted in, moves the window hosting <paramref name="content"/> into view when it is
+        /// floating off screen. For a connection panel this also covers the connection tabs floated out of
+        /// it, whether the panel itself is floating or docked.
         /// </summary>
         public static void MoveIntoViewIfEnabled(IDockContent content)
         {
             if (!OptionsTabsPanelsPage.Default.MoveOffscreenPanelsIntoView) return;
-            if (content?.DockHandler.DockState != DockState.Float) return;
+            if (content == null) return;
 
             try
             {
-                MoveIntoViewIfNeeded(content.DockHandler.FloatPane?.FloatWindow);
+                foreach (FloatWindow floatWindow in GetFloatWindows(content).ToArray())
+                    MoveIntoViewIfNeeded(floatWindow);
             }
             catch (Exception ex)
             {
@@ -144,15 +148,22 @@ namespace mRemoteNG.UI.Panels
         }
 
         /// <summary>
-        /// Returns <paramref name="bounds"/> unchanged if at least part of its title bar is on one of the
+        /// Returns <paramref name="bounds"/> unchanged if enough of its draggable title bar is on one of the
         /// <paramref name="workingAreas"/>; otherwise returns bounds moved (and shrunk if needed) to fit
         /// entirely inside the nearest working area.
         /// </summary>
+        /// <param name="captionButtonsWidth">
+        /// Width of the minimize/maximize/close buttons at the right end of the title bar. They can't be used
+        /// to drag the window, so they don't count towards the visible part of the title bar.
+        /// </param>
+        /// <param name="minVisibleWidth">How much of the draggable title bar must be on one screen.</param>
         public static Rectangle GetBoundsInView(Rectangle bounds, IReadOnlyCollection<Rectangle> workingAreas,
-                                                int titleBarHeight)
+                                                int titleBarHeight, int captionButtonsWidth = 0,
+                                                int minVisibleWidth = MinVisibleTitleBarWidth)
         {
             if (workingAreas == null || workingAreas.Count == 0) return bounds;
-            if (IsTitleBarReachable(bounds, workingAreas, titleBarHeight)) return bounds;
+            if (IsTitleBarReachable(bounds, workingAreas, titleBarHeight, captionButtonsWidth, minVisibleWidth))
+                return bounds;
 
             Point titleBarCenter = new(bounds.X + bounds.Width / 2, bounds.Y + titleBarHeight / 2);
             Rectangle target = workingAreas.OrderBy(area => DistanceSquared(area, titleBarCenter)).First();
@@ -169,17 +180,40 @@ namespace mRemoteNG.UI.Panels
             if (window == null || window.IsDisposed || !window.Visible) return;
             if (window.WindowState != FormWindowState.Normal) return;
 
+            Rectangle bounds = window.Bounds;
             Rectangle[] workingAreas = Screen.AllScreens.Select(screen => screen.WorkingArea).ToArray();
-            Rectangle newBounds = GetBoundsInView(window.Bounds, workingAreas, SystemInformation.ToolWindowCaptionHeight);
-            if (newBounds != window.Bounds)
+
+            // Measure the real frame, which depends on the border style and the DPI of the window's monitor
+            int titleBarHeight = window.RectangleToScreen(window.ClientRectangle).Top - bounds.Top;
+            int minVisibleWidth = MinVisibleTitleBarWidth * window.DeviceDpi / 96;
+
+            Rectangle newBounds = GetBoundsInView(bounds, workingAreas, titleBarHeight,
+                                                  GetCaptionButtonsWidth(window), minVisibleWidth);
+            if (newBounds != bounds)
                 window.Bounds = newBounds;
         }
 
-        private static bool IsTitleBarReachable(Rectangle bounds, IEnumerable<Rectangle> workingAreas,
-                                                int titleBarHeight)
+        private static int GetCaptionButtonsWidth(Form window)
         {
-            Rectangle titleBar = new(bounds.X, bounds.Y, bounds.Width, Math.Max(1, titleBarHeight));
-            int minVisibleWidth = Math.Min(MinVisibleTitleBarWidth, titleBar.Width);
+            if (!window.ControlBox) return 0;
+
+            // Ask DWM where the buttons actually are (relative to the window rectangle)
+            if (DwmGetWindowAttribute(window.Handle, DwmwaCaptionButtonBounds, out Win32Rect buttons,
+                                      Marshal.SizeOf<Win32Rect>()) == 0 && buttons.Right > buttons.Left)
+                return Math.Max(0, window.Width - buttons.Left);
+
+            // Fall back to the system metrics: close, plus minimize and maximize unless both are hidden
+            int buttonCount = window.MinimizeBox || window.MaximizeBox ? 3 : 1;
+            return buttonCount * GetSystemMetricsForDpi(SmCxSize, (uint)window.DeviceDpi);
+        }
+
+        private static bool IsTitleBarReachable(Rectangle bounds, IEnumerable<Rectangle> workingAreas,
+                                                int titleBarHeight, int captionButtonsWidth, int minVisibleWidth)
+        {
+            // Only the part of the title bar left of the caption buttons can be used to drag the window
+            int draggableWidth = Math.Max(1, bounds.Width - Math.Max(0, captionButtonsWidth));
+            Rectangle titleBar = new(bounds.X, bounds.Y, draggableWidth, Math.Max(1, titleBarHeight));
+            minVisibleWidth = Math.Max(1, Math.Min(minVisibleWidth, titleBar.Width));
             int minVisibleHeight = Math.Max(1, titleBar.Height / 2);
 
             return workingAreas.Any(area =>
@@ -231,6 +265,20 @@ namespace mRemoteNG.UI.Panels
             }
         }
 
+        private static IEnumerable<FloatWindow> GetFloatWindows(IDockContent content)
+        {
+            DockContentHandler handler = content.DockHandler;
+            if (handler.DockState == DockState.Float && handler.FloatPane?.FloatWindow is { } floatWindow)
+                yield return floatWindow;
+
+            // Tabs floated out of a connection panel float in the panel's own dock panel
+            if (content is ConnectionWindow { IsDisposed: false } connectionWindow)
+            {
+                foreach (FloatWindow tabFloatWindow in connectionWindow.connDock.FloatWindows)
+                    yield return tabFloatWindow;
+            }
+        }
+
         private static IEnumerable<IDockContent> GetFloatingContents(DockPanel dockPanel)
         {
             return dockPanel.Contents.Where(content => content.DockHandler.DockState == DockState.Float);
@@ -252,5 +300,25 @@ namespace mRemoteNG.UI.Panels
                     yield return connectionWindow.connDock;
             }
         }
+
+        private const int DwmwaCaptionButtonBounds = 5;
+        private const int SmCxSize = 30;
+
+        // NativeMethods.RECT declares its fields as long, which doesn't match the Win32 RECT layout
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Win32Rect
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out Win32Rect pvAttribute,
+                                                        int cbAttribute);
+
+        [DllImport("user32.dll")]
+        private static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
     }
 }

@@ -8,6 +8,9 @@ namespace mRemoteNGTests.UI.Panels
     {
         private const int TitleBarHeight = 20;
 
+        // Minimize, maximize and close at 46px each
+        private const int CaptionButtonsWidth = 138;
+
         // Two side by side 1920x1040 working areas (taskbar takes the bottom 40px)
         private static readonly Rectangle LeftScreen = new Rectangle(0, 0, 1920, 1040);
         private static readonly Rectangle RightScreen = new Rectangle(1920, 0, 1920, 1040);
@@ -78,6 +81,42 @@ namespace mRemoteNGTests.UI.Panels
             var bounds = new Rectangle(1910, 100, 800, 600);
             var result = FloatingPanelRecovery.GetBoundsInView(bounds, LeftScreenOnly, TitleBarHeight);
             Assert.That(result, Is.EqualTo(new Rectangle(1120, 100, 800, 600)));
+        }
+
+        [Test]
+        public void WindowWithOnlyCaptionButtonsOnScreenIsMoved()
+        {
+            // Pushed off the left edge: the 100px still on screen are all minimize/maximize/close buttons
+            var bounds = new Rectangle(-700, 100, 800, 600);
+            var result = FloatingPanelRecovery.GetBoundsInView(bounds, LeftScreenOnly, TitleBarHeight, CaptionButtonsWidth);
+            Assert.That(result, Is.EqualTo(new Rectangle(0, 100, 800, 600)));
+        }
+
+        [Test]
+        public void WindowWithEnoughDraggableTitleBarOnLeftEdgeIsNotMoved()
+        {
+            // 300px on screen, of which 162px is draggable title bar left of the caption buttons
+            var bounds = new Rectangle(-500, 100, 800, 600);
+            var result = FloatingPanelRecovery.GetBoundsInView(bounds, LeftScreenOnly, TitleBarHeight, CaptionButtonsWidth);
+            Assert.That(result, Is.EqualTo(bounds));
+        }
+
+        [Test]
+        public void CaptionButtonsDoNotMatterWhenClippedOnTheRight()
+        {
+            // The visible part is the left end of the title bar, which can be dragged
+            var bounds = new Rectangle(1800, 100, 800, 600);
+            var result = FloatingPanelRecovery.GetBoundsInView(bounds, LeftScreenOnly, TitleBarHeight, CaptionButtonsWidth);
+            Assert.That(result, Is.EqualTo(bounds));
+        }
+
+        [Test]
+        public void MinimumVisibleWidthIsScaledByCaller()
+        {
+            // 120px of title bar is enough at 96 DPI but not at 192 DPI, where the caller asks for 200px
+            var bounds = new Rectangle(1800, 100, 800, 600);
+            Assert.That(FloatingPanelRecovery.GetBoundsInView(bounds, LeftScreenOnly, TitleBarHeight, 0, 200),
+                        Is.EqualTo(new Rectangle(1120, 100, 800, 600)));
         }
 
         [Test]
