@@ -185,4 +185,48 @@ public class VncStallWatchdogTests
         Assert.That(VncStallWatchdog.DefaultStallTimeout, Is.GreaterThan(TimeSpan.FromSeconds(15)));
         Assert.That(VncStallWatchdog.DefaultStallTimeout, Is.EqualTo(TimeSpan.FromSeconds(20)));
     }
+
+    [Test]
+    public void StreamDesynced_WhenArmed_ReconnectsAtOnce()
+    {
+        _watchdog.Start();
+        Advance(1);
+        Assert.That(_watchdog.StreamDesynced(), Is.EqualTo(VncStallAction.Reconnect));
+        Assert.That(_watchdog.IsArmed, Is.False);
+    }
+
+    [Test]
+    public void StreamDesynced_WhenNotArmed_DoesNothing()
+    {
+        Assert.That(_watchdog.StreamDesynced(), Is.EqualTo(VncStallAction.None));
+        _watchdog.Start();
+        _watchdog.StreamDesynced();
+        // A burst of reports while the reconnect is under way must not spend more budget.
+        Assert.That(_watchdog.StreamDesynced(), Is.EqualTo(VncStallAction.None));
+    }
+
+    [Test]
+    public void StreamDesynced_SharesTheReconnectBudget()
+    {
+        // maxReconnects is 2: desync, stall, then the third attempt gives up.
+        _watchdog.Start();
+        Assert.That(_watchdog.StreamDesynced(), Is.EqualTo(VncStallAction.Reconnect));
+        _watchdog.Start();
+        Advance(30);
+        Assert.That(_watchdog.Check(), Is.EqualTo(VncStallAction.Reconnect));
+        _watchdog.Start();
+        Assert.That(_watchdog.StreamDesynced(), Is.EqualTo(VncStallAction.GiveUp));
+    }
+
+    [Test]
+    public void StreamDesynced_AfterAFrame_HasAFreshBudget()
+    {
+        _watchdog.Start();
+        _watchdog.StreamDesynced();
+        _watchdog.Start();
+        _watchdog.StreamDesynced();
+        _watchdog.Start();
+        _watchdog.FrameReceived();
+        Assert.That(_watchdog.StreamDesynced(), Is.EqualTo(VncStallAction.Reconnect));
+    }
 }

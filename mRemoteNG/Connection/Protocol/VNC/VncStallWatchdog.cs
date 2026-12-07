@@ -109,6 +109,17 @@ namespace mRemoteNG.Connection.Protocol.VNC
             return _armed ? SpendReconnect() : VncStallAction.None;
         }
 
+        /// <summary>
+        /// Called when VncSharp has lost its place in the RFB stream (see
+        /// <see cref="VncDesyncMonitor"/>). Nothing in the stream can be trusted after that,
+        /// so this reconnects at once instead of waiting for <see cref="StallTimeout"/>, on the
+        /// same reconnect budget. Returns <see cref="VncStallAction.None"/> when not armed.
+        /// </summary>
+        public VncStallAction StreamDesynced()
+        {
+            return _armed ? SpendReconnect() : VncStallAction.None;
+        }
+
         private VncStallAction SpendReconnect()
         {
             _armed = false; // re-armed by Start() once the new connection completes
