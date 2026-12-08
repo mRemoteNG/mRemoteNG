@@ -121,6 +121,18 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Modem")]
+        public string ConDefaultNetworkConnectionType {
+            get {
+                return ((string)(this["ConDefaultNetworkConnectionType"]));
+            }
+            set {
+                this["ConDefaultNetworkConnectionType"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool ConDefaultCacheBitmaps {
             get {
@@ -368,6 +380,18 @@ namespace mRemoteNG.Properties {
             }
             set {
                 this["InhDefaultColors"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultNetworkConnectionType {
+            get {
+                return ((bool)(this["InhDefaultNetworkConnectionType"]));
+            }
+            set {
+                this["InhDefaultNetworkConnectionType"] = value;
             }
         }
         
