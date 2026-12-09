@@ -89,7 +89,13 @@ namespace mRemoteNG.Connection.Protocol.RDP
         public virtual bool Fullscreen
         {
             get => _rdpClient.FullScreen;
-            protected set => _rdpClient.FullScreen = value;
+            protected set
+            {
+                // The control goes full screen on the monitor it is on
+                if (value) RememberFullscreenScreen();
+                _rdpClient.FullScreen = value;
+                if (!value) FullscreenScreenBounds = null;
+            }
         }
 
         /// <summary>
@@ -312,7 +318,6 @@ namespace mRemoteNG.Connection.Protocol.RDP
             {
                 if (_rdpClient == null || !Fullscreen) return false;
                 Fullscreen = false;
-                FullscreenScreenBounds = null;
                 return true;
             }
             catch (Exception ex)
@@ -1173,13 +1178,18 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         private void RDPEvent_OnEnterFullscreenMode()
         {
+            RememberFullscreenScreen();
+        }
+
+        private void RememberFullscreenScreen()
+        {
             // The control goes full screen on the monitor it is on
-            FullscreenScreenBounds = Control is { IsDisposed: false } ? Screen.FromControl(Control).Bounds : null;
+            if (Control is { IsDisposed: false })
+                FullscreenScreenBounds = Screen.FromControl(Control).Bounds;
         }
 
         private void RDPEvent_OnLeaveFullscreenMode()
         {
-            FullscreenScreenBounds = null;
             Fullscreen = false;
             _leaveFullscreenEvent?.Invoke(this, EventArgs.Empty);
         }

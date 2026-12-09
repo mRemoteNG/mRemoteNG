@@ -9,6 +9,7 @@ using Microsoft.Win32;
 using mRemoteNG.App;
 using mRemoteNG.Connection;
 using mRemoteNG.Connection.Protocol.RDP;
+using mRemoteNG.Messages;
 using mRemoteNG.Properties;
 using mRemoteNG.Resources.Language;
 using mRemoteNG.UI.Tabs;
@@ -48,8 +49,8 @@ namespace mRemoteNG.UI.Panels
         public static void DockAllFloatingPanels(DockPanel mainDockPanel)
         {
             bool leftFullscreen = false;
-            foreach (RdpProtocol session in GetRdpSessions(mainDockPanel).ToArray())
-                leftFullscreen |= session.ExitFullscreen();
+            foreach (RdpSessionHost host in GetRdpSessionHosts(mainDockPanel))
+                leftFullscreen |= host.Session.ExitFullscreen();
 
             if (!leftFullscreen)
             {
@@ -77,26 +78,74 @@ namespace mRemoteNG.UI.Panels
         public static bool HasFloatingPanels(DockPanel mainDockPanel)
         {
             return GetDockPanels(mainDockPanel).Any(dockPanel => GetFloatingContents(dockPanel).Any()) ||
-                   GetRdpSessions(mainDockPanel).Any(IsFullscreen);
+                   GetRdpSessionHosts(mainDockPanel).Any(host => IsFullscreen(host.Session));
         }
 
         /// <summary>
-        /// Moves every floating window whose title bar is not reachable back onto the nearest screen, and
-        /// takes RDP sessions out of full screen when the screen they were full screen on is gone or their
-        /// panel had to be moved.
+        /// Recovers what a display change left out of reach:
+        /// <list type="bullet">
+        /// <item>An RDP session that is full screen on a screen that is gone (or whose floating panel or tab
+        /// is off screen) leaves full screen, and its floating tab and panel are docked again, the same as
+        /// Dock all floating panels does for them.</item>
+        /// <item>Any other floating window whose title bar can't be reached is moved onto the nearest screen.
+        /// For a minimized window this is the position it will be restored to.</item>
+        /// </list>
         /// </summary>
         public static void MoveOffscreenWindowsIntoView(DockPanel mainDockPanel)
         {
+            if (mainDockPanel == null || mainDockPanel.IsDisposed) return;
+
+            Rectangle[] screens = Screen.AllScreens.Select(screen => screen.Bounds).ToArray();
+            Log($"Checking floating panels. Screens: {string.Join(", ", screens.Select(Format))}");
+
+            RdpSessionHost[] lostSessions = GetRdpSessionHosts(mainDockPanel)
+                .Where(host => IsFullscreen(host.Session) &&
+                               (IsFullscreenScreenGone(host.Session.FullscreenScreenBounds, screens) ||
+                                GetFloatWindows(host).Any(IsOffscreen)))
+                .ToArray();
+
+            // Tabs before panels, so a floated tab goes back into its panel before the panel is docked
+            IDockContent[] contentsToDock = lostSessions
+                .SelectMany(host => new IDockContent[] {host.Tab, host.Panel})
+                .Where(content => content.DockHandler.DockState == DockState.Float)
+                .Distinct()
+                .ToArray();
+
+            foreach (RdpSessionHost host in lostSessions)
+            {
+                string screen = host.Session.FullscreenScreenBounds is { } bounds ? Format(bounds) : "an unknown screen";
+                Log($"'{host.Tab.TabText}' in panel '{host.Panel.TabText}' was full screen on {screen}, " +
+                    "which is gone or off screen: leaving full screen and docking it");
+                host.Session.ExitFullscreen();
+            }
+
             foreach (DockPanel dockPanel in GetDockPanels(mainDockPanel))
             foreach (FloatWindow floatWindow in dockPanel.FloatWindows.ToArray())
             {
-                if (MoveIntoViewIfNeeded(floatWindow))
-                    ExitFullscreen(GetRdpSessions(floatWindow));
+                if (!GetContents(floatWindow).Any(contentsToDock.Contains))
+                    MoveIntoViewIfNeeded(floatWindow);
             }
 
-            Rectangle[] screens = Screen.AllScreens.Select(screen => screen.Bounds).ToArray();
-            ExitFullscreen(GetRdpSessions(mainDockPanel)
-                               .Where(session => IsFullscreenScreenGone(session.FullscreenScreenBounds, screens)));
+            if (contentsToDock.Length == 0) return;
+
+            // Let the RDP control finish moving the session back into its panel before the panel moves
+            mainDockPanel.BeginInvoke((Action)(() =>
+            {
+                try
+                {
+                    foreach (IDockContent content in contentsToDock)
+                    {
+                        if (content is Control { IsDisposed: true } || content.DockHandler.DockState != DockState.Float)
+                            continue;
+                        Log($"Docking '{content.DockHandler.TabText}'");
+                        Dock(content.DockHandler);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Runtime.MessageCollector.AddExceptionMessage("Docking panels after a display change failed", ex);
+                }
+            }));
         }
 
         /// <summary>
@@ -140,10 +189,7 @@ namespace mRemoteNG.UI.Panels
             try
             {
                 foreach (FloatWindow floatWindow in GetFloatWindows(content).ToArray())
-                {
-                    if (MoveIntoViewIfNeeded(floatWindow))
-                        ExitFullscreen(GetRdpSessions(floatWindow));
-                }
+                    MoveIntoViewIfNeeded(floatWindow);
             }
             catch (Exception ex)
             {
@@ -196,6 +242,7 @@ namespace mRemoteNG.UI.Panels
         private static void DisplayChangeTimer_Tick(object sender, EventArgs e)
         {
             _displayChangeTimer?.Stop();
+            Log("Display settings changed");
             MoveOffscreenWindowsIntoViewIfEnabled(_watchedDockPanel);
         }
 
@@ -227,33 +274,115 @@ namespace mRemoteNG.UI.Panels
             return new Rectangle(x, y, width, height);
         }
 
-        /// <summary>
-        /// Returns true if the window was moved.
-        /// </summary>
-        private static bool MoveIntoViewIfNeeded(Form window)
+        private static void MoveIntoViewIfNeeded(Form window)
         {
-            if (window == null || window.IsDisposed || !window.Visible) return false;
-            if (window.WindowState != FormWindowState.Normal) return false;
+            if (!TryGetBoundsInView(window, out Rectangle bounds, out Rectangle newBounds, out bool minimized))
+                return;
 
-            Rectangle bounds = window.Bounds;
-            Rectangle[] workingAreas = Screen.AllScreens.Select(screen => screen.WorkingArea).ToArray();
+            Log($"Moving floating window '{window.Text}'{(minimized ? " (minimized: its restore position)" : "")} " +
+                $"from {Format(bounds)} to {Format(newBounds)}");
 
-            // Measure the real frame, which depends on the border style and the DPI of the window's monitor
-            int titleBarHeight = window.RectangleToScreen(window.ClientRectangle).Top - bounds.Top;
-            int minVisibleWidth = MinVisibleTitleBarWidth * window.DeviceDpi / 96;
-
-            Rectangle newBounds = GetBoundsInView(bounds, workingAreas, titleBarHeight,
-                                                  GetCaptionButtonsWidth(window), minVisibleWidth);
-            if (newBounds == bounds) return false;
-
-            window.Bounds = newBounds;
-            return true;
+            if (minimized)
+                SetRestoreBounds(window, newBounds);
+            else
+                window.Bounds = newBounds;
         }
 
-        private static void ExitFullscreen(IEnumerable<RdpProtocol> sessions)
+        private static bool IsOffscreen(Form window)
         {
-            foreach (RdpProtocol session in sessions.ToArray())
-                session.ExitFullscreen();
+            return TryGetBoundsInView(window, out _, out _, out _);
+        }
+
+        /// <summary>
+        /// True if the window's title bar can't be reached, with its current bounds (for a minimized window, the
+        /// bounds it will be restored to) and the bounds that would bring it into view.
+        /// </summary>
+        private static bool TryGetBoundsInView(Form window, out Rectangle bounds, out Rectangle newBounds,
+                                               out bool minimized)
+        {
+            bounds = newBounds = Rectangle.Empty;
+            minimized = false;
+            if (window == null || window.IsDisposed || !window.IsHandleCreated || !window.Visible) return false;
+
+            // Ask Windows rather than Form.WindowState: Windows minimizes the windows on a monitor that is
+            // disconnected, and a minimized window's bounds are the small placeholder it shows instead
+            if (IsZoomed(window.Handle)) return false;
+            minimized = IsIconic(window.Handle);
+
+            int titleBarHeight;
+            int captionButtonsWidth;
+            if (minimized)
+            {
+                if (!TryGetRestoreBounds(window, out bounds)) return false;
+                uint dpi = (uint)window.DeviceDpi;
+                titleBarHeight = GetSystemMetricsForDpi(SmCyCaption, dpi) + GetSystemMetricsForDpi(SmCyFrame, dpi) +
+                                 GetSystemMetricsForDpi(SmCxPaddedBorder, dpi);
+                captionButtonsWidth = GetCaptionButtonsWidthFromMetrics(window);
+            }
+            else
+            {
+                bounds = window.Bounds;
+                // Measure the real frame, which depends on the border style and the DPI of the window's monitor
+                titleBarHeight = window.RectangleToScreen(window.ClientRectangle).Top - bounds.Top;
+                captionButtonsWidth = GetCaptionButtonsWidth(window);
+            }
+
+            Rectangle[] workingAreas = Screen.AllScreens.Select(screen => screen.WorkingArea).ToArray();
+            int minVisibleWidth = MinVisibleTitleBarWidth * window.DeviceDpi / 96;
+            newBounds = GetBoundsInView(bounds, workingAreas, titleBarHeight, captionButtonsWidth, minVisibleWidth);
+            return newBounds != bounds;
+        }
+
+        /// <summary>
+        /// Where a minimized window will be restored to, in screen coordinates.
+        /// </summary>
+        private static bool TryGetRestoreBounds(Form window, out Rectangle bounds)
+        {
+            bounds = Rectangle.Empty;
+            WindowPlacement placement = new() {Length = Marshal.SizeOf<WindowPlacement>()};
+            if (!GetWindowPlacement(window.Handle, ref placement)) return false;
+
+            Point offset = GetWorkspaceOffset(window);
+            Win32Rect normal = placement.NormalPosition;
+            bounds = Rectangle.FromLTRB(normal.Left + offset.X, normal.Top + offset.Y,
+                                        normal.Right + offset.X, normal.Bottom + offset.Y);
+            return bounds.Width > 0 && bounds.Height > 0;
+        }
+
+        private static void SetRestoreBounds(Form window, Rectangle bounds)
+        {
+            WindowPlacement placement = new() {Length = Marshal.SizeOf<WindowPlacement>()};
+            if (!GetWindowPlacement(window.Handle, ref placement)) return;
+
+            Point offset = GetWorkspaceOffset(window);
+            placement.NormalPosition = new Win32Rect
+            {
+                Left = bounds.Left - offset.X, Top = bounds.Top - offset.Y,
+                Right = bounds.Right - offset.X, Bottom = bounds.Bottom - offset.Y
+            };
+            SetWindowPlacement(window.Handle, ref placement);
+        }
+
+        /// <summary>
+        /// The restore position in WINDOWPLACEMENT is relative to the primary monitor's working area,
+        /// unless the window is a tool window.
+        /// </summary>
+        private static Point GetWorkspaceOffset(Form window)
+        {
+            if ((GetWindowLong(window.Handle, GwlExStyle) & WsExToolWindow) != 0) return Point.Empty;
+            Screen primary = Screen.PrimaryScreen;
+            if (primary == null) return Point.Empty;
+            return new Point(primary.WorkingArea.Left - primary.Bounds.Left, primary.WorkingArea.Top - primary.Bounds.Top);
+        }
+
+        private static void Log(string message)
+        {
+            Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg, $"[FloatingPanelRecovery] {message}", true);
+        }
+
+        private static string Format(Rectangle bounds)
+        {
+            return $"({bounds.X},{bounds.Y} {bounds.Width}x{bounds.Height})";
         }
 
         private static bool IsFullscreen(RdpProtocol session)
@@ -270,40 +399,48 @@ namespace mRemoteNG.UI.Panels
         }
 
         /// <summary>
+        /// An RDP session with the connection tab and the connection panel it is in.
+        /// </summary>
+        private sealed record RdpSessionHost(ConnectionWindow Panel, ConnectionTab Tab, RdpProtocol Session);
+
+        /// <summary>
         /// The RDP sessions in every connection panel, including tabs floated out of a panel.
         /// </summary>
-        private static IEnumerable<RdpProtocol> GetRdpSessions(DockPanel mainDockPanel)
+        private static RdpSessionHost[] GetRdpSessionHosts(DockPanel mainDockPanel)
         {
-            return GetDockPanels(mainDockPanel).Skip(1).SelectMany(GetRdpSessionsOfDockPanel);
+            if (mainDockPanel == null || mainDockPanel.IsDisposed) return Array.Empty<RdpSessionHost>();
+
+            var hosts = new List<RdpSessionHost>();
+            foreach (ConnectionWindow panel in mainDockPanel.Contents.OfType<ConnectionWindow>().ToArray())
+            {
+                if (panel.IsDisposed) continue;
+                foreach (ConnectionTab tab in panel.connDock.Contents.OfType<ConnectionTab>().ToArray())
+                {
+                    if (!tab.IsDisposed && InterfaceControl.FindInterfaceControl(tab)?.Protocol is RdpProtocol session)
+                        hosts.Add(new RdpSessionHost(panel, tab, session));
+                }
+            }
+
+            return hosts.ToArray();
         }
 
         /// <summary>
-        /// The RDP sessions shown in a floating window: a floating connection panel or connection tab.
+        /// The floating windows a session is shown in: its tab's, if the tab is floated out of the panel,
+        /// and its panel's, if the panel is floating.
         /// </summary>
-        private static IEnumerable<RdpProtocol> GetRdpSessions(FloatWindow floatWindow)
+        private static IEnumerable<FloatWindow> GetFloatWindows(RdpSessionHost host)
         {
-            foreach (IDockContent content in floatWindow.NestedPanes.SelectMany(pane => pane.Contents).ToArray())
+            foreach (IDockContent content in new IDockContent[] {host.Tab, host.Panel})
             {
-                switch (content)
-                {
-                    case ConnectionWindow { IsDisposed: false } connectionWindow:
-                        foreach (RdpProtocol session in GetRdpSessionsOfDockPanel(connectionWindow.connDock))
-                            yield return session;
-                        break;
-                    case ConnectionTab { IsDisposed: false } tab
-                        when InterfaceControl.FindInterfaceControl(tab)?.Protocol is RdpProtocol session:
-                        yield return session;
-                        break;
-                }
+                DockContentHandler handler = content.DockHandler;
+                if (handler.DockState == DockState.Float && handler.FloatPane?.FloatWindow is { } floatWindow)
+                    yield return floatWindow;
             }
         }
 
-        private static IEnumerable<RdpProtocol> GetRdpSessionsOfDockPanel(DockPanel connectionDockPanel)
+        private static IEnumerable<IDockContent> GetContents(FloatWindow floatWindow)
         {
-            return connectionDockPanel.Contents.OfType<ConnectionTab>()
-                                      .Where(tab => !tab.IsDisposed)
-                                      .Select(tab => InterfaceControl.FindInterfaceControl(tab)?.Protocol)
-                                      .OfType<RdpProtocol>();
+            return floatWindow.NestedPanes.SelectMany(pane => pane.Contents).ToArray();
         }
 
         private static int GetCaptionButtonsWidth(Form window)
@@ -315,7 +452,14 @@ namespace mRemoteNG.UI.Panels
                                       Marshal.SizeOf<Win32Rect>()) == 0 && buttons.Right > buttons.Left)
                 return Math.Max(0, window.Width - buttons.Left);
 
-            // Fall back to the system metrics: close, plus minimize and maximize unless both are hidden
+            return GetCaptionButtonsWidthFromMetrics(window);
+        }
+
+        private static int GetCaptionButtonsWidthFromMetrics(Form window)
+        {
+            if (!window.ControlBox) return 0;
+
+            // Close, plus minimize and maximize unless both are hidden
             int buttonCount = window.MinimizeBox || window.MaximizeBox ? 3 : 1;
             return buttonCount * GetSystemMetricsForDpi(SmCxSize, (uint)window.DeviceDpi);
         }
@@ -423,7 +567,49 @@ namespace mRemoteNG.UI.Panels
         }
 
         private const int DwmwaCaptionButtonBounds = 5;
+        private const int SmCyCaption = 4;
+        private const int SmCyFrame = 33;
         private const int SmCxSize = 30;
+        private const int SmCxPaddedBorder = 92;
+        private const int GwlExStyle = -20;
+        private const int WsExToolWindow = 0x80;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Win32Point
+        {
+            public int X;
+            public int Y;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct WindowPlacement
+        {
+            public int Length;
+            public int Flags;
+            public int ShowCmd;
+            public Win32Point MinPosition;
+            public Win32Point MaxPosition;
+            public Win32Rect NormalPosition;
+        }
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsIconic(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsZoomed(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetWindowPlacement(IntPtr hWnd, ref WindowPlacement lpwndpl);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetWindowPlacement(IntPtr hWnd, ref WindowPlacement lpwndpl);
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+        private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
 
         // NativeMethods.RECT declares its fields as long, which doesn't match the Win32 RECT layout
         [StructLayout(LayoutKind.Sequential)]
