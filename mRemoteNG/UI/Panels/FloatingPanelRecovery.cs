@@ -7,7 +7,11 @@ using System.Runtime.Versioning;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using mRemoteNG.App;
+using mRemoteNG.Connection;
+using mRemoteNG.Connection.Protocol.RDP;
 using mRemoteNG.Properties;
+using mRemoteNG.Resources.Language;
+using mRemoteNG.UI.Tabs;
 using mRemoteNG.UI.Window;
 using WeifenLuo.WinFormsUI.Docking;
 using Timer = System.Windows.Forms.Timer;
@@ -38,27 +42,72 @@ namespace mRemoteNG.UI.Panels
 
         /// <summary>
         /// Docks every floating panel back into the main window, and every floating
-        /// connection tab back into its panel.
+        /// connection tab back into its panel. Full screen RDP sessions are taken out of
+        /// full screen first, which puts them back into their panel.
         /// </summary>
         public static void DockAllFloatingPanels(DockPanel mainDockPanel)
         {
-            foreach (DockPanel dockPanel in GetDockPanels(mainDockPanel))
-                DockFloatingContents(dockPanel);
-        }
+            bool leftFullscreen = false;
+            foreach (RdpProtocol session in GetRdpSessions(mainDockPanel).ToArray())
+                leftFullscreen |= session.ExitFullscreen();
 
-        public static bool HasFloatingPanels(DockPanel mainDockPanel)
-        {
-            return GetDockPanels(mainDockPanel).Any(dockPanel => GetFloatingContents(dockPanel).Any());
+            if (!leftFullscreen)
+            {
+                DockFloatingContentsOfAllDockPanels(mainDockPanel);
+                return;
+            }
+
+            // Let the RDP control finish moving the session back into its panel before the panel moves
+            mainDockPanel.BeginInvoke((Action)(() =>
+            {
+                try
+                {
+                    DockFloatingContentsOfAllDockPanels(mainDockPanel);
+                }
+                catch (Exception ex)
+                {
+                    Runtime.MessageCollector.AddExceptionMessage(Language.DockAllFloatingPanels, ex, logOnly: false);
+                }
+            }));
         }
 
         /// <summary>
-        /// Moves every floating window whose title bar is not reachable back onto the nearest screen.
+        /// True if any panel or connection tab is floating, or any RDP session is full screen.
+        /// </summary>
+        public static bool HasFloatingPanels(DockPanel mainDockPanel)
+        {
+            return GetDockPanels(mainDockPanel).Any(dockPanel => GetFloatingContents(dockPanel).Any()) ||
+                   GetRdpSessions(mainDockPanel).Any(IsFullscreen);
+        }
+
+        /// <summary>
+        /// Moves every floating window whose title bar is not reachable back onto the nearest screen, and
+        /// takes RDP sessions out of full screen when the screen they were full screen on is gone or their
+        /// panel had to be moved.
         /// </summary>
         public static void MoveOffscreenWindowsIntoView(DockPanel mainDockPanel)
         {
             foreach (DockPanel dockPanel in GetDockPanels(mainDockPanel))
             foreach (FloatWindow floatWindow in dockPanel.FloatWindows.ToArray())
-                MoveIntoViewIfNeeded(floatWindow);
+            {
+                if (MoveIntoViewIfNeeded(floatWindow))
+                    ExitFullscreen(GetRdpSessions(floatWindow));
+            }
+
+            Rectangle[] screens = Screen.AllScreens.Select(screen => screen.Bounds).ToArray();
+            ExitFullscreen(GetRdpSessions(mainDockPanel)
+                               .Where(session => IsFullscreenScreenGone(session.FullscreenScreenBounds, screens)));
+        }
+
+        /// <summary>
+        /// True if a session went full screen on a screen that no longer exists with the same bounds
+        /// (unplugged, rearranged or resized), so its full screen window no longer fits any screen.
+        /// </summary>
+        public static bool IsFullscreenScreenGone(Rectangle? fullscreenScreenBounds,
+                                                  IReadOnlyCollection<Rectangle> screenBounds)
+        {
+            if (fullscreenScreenBounds == null || screenBounds == null || screenBounds.Count == 0) return false;
+            return !screenBounds.Contains(fullscreenScreenBounds.Value);
         }
 
         /// <summary>
@@ -91,7 +140,10 @@ namespace mRemoteNG.UI.Panels
             try
             {
                 foreach (FloatWindow floatWindow in GetFloatWindows(content).ToArray())
-                    MoveIntoViewIfNeeded(floatWindow);
+                {
+                    if (MoveIntoViewIfNeeded(floatWindow))
+                        ExitFullscreen(GetRdpSessions(floatWindow));
+                }
             }
             catch (Exception ex)
             {
@@ -175,10 +227,13 @@ namespace mRemoteNG.UI.Panels
             return new Rectangle(x, y, width, height);
         }
 
-        private static void MoveIntoViewIfNeeded(Form window)
+        /// <summary>
+        /// Returns true if the window was moved.
+        /// </summary>
+        private static bool MoveIntoViewIfNeeded(Form window)
         {
-            if (window == null || window.IsDisposed || !window.Visible) return;
-            if (window.WindowState != FormWindowState.Normal) return;
+            if (window == null || window.IsDisposed || !window.Visible) return false;
+            if (window.WindowState != FormWindowState.Normal) return false;
 
             Rectangle bounds = window.Bounds;
             Rectangle[] workingAreas = Screen.AllScreens.Select(screen => screen.WorkingArea).ToArray();
@@ -189,8 +244,66 @@ namespace mRemoteNG.UI.Panels
 
             Rectangle newBounds = GetBoundsInView(bounds, workingAreas, titleBarHeight,
                                                   GetCaptionButtonsWidth(window), minVisibleWidth);
-            if (newBounds != bounds)
-                window.Bounds = newBounds;
+            if (newBounds == bounds) return false;
+
+            window.Bounds = newBounds;
+            return true;
+        }
+
+        private static void ExitFullscreen(IEnumerable<RdpProtocol> sessions)
+        {
+            foreach (RdpProtocol session in sessions.ToArray())
+                session.ExitFullscreen();
+        }
+
+        private static bool IsFullscreen(RdpProtocol session)
+        {
+            try
+            {
+                return session.Fullscreen;
+            }
+            catch
+            {
+                // the ActiveX control may already be gone
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// The RDP sessions in every connection panel, including tabs floated out of a panel.
+        /// </summary>
+        private static IEnumerable<RdpProtocol> GetRdpSessions(DockPanel mainDockPanel)
+        {
+            return GetDockPanels(mainDockPanel).Skip(1).SelectMany(GetRdpSessionsOfDockPanel);
+        }
+
+        /// <summary>
+        /// The RDP sessions shown in a floating window: a floating connection panel or connection tab.
+        /// </summary>
+        private static IEnumerable<RdpProtocol> GetRdpSessions(FloatWindow floatWindow)
+        {
+            foreach (IDockContent content in floatWindow.NestedPanes.SelectMany(pane => pane.Contents).ToArray())
+            {
+                switch (content)
+                {
+                    case ConnectionWindow { IsDisposed: false } connectionWindow:
+                        foreach (RdpProtocol session in GetRdpSessionsOfDockPanel(connectionWindow.connDock))
+                            yield return session;
+                        break;
+                    case ConnectionTab { IsDisposed: false } tab
+                        when InterfaceControl.FindInterfaceControl(tab)?.Protocol is RdpProtocol session:
+                        yield return session;
+                        break;
+                }
+            }
+        }
+
+        private static IEnumerable<RdpProtocol> GetRdpSessionsOfDockPanel(DockPanel connectionDockPanel)
+        {
+            return connectionDockPanel.Contents.OfType<ConnectionTab>()
+                                      .Where(tab => !tab.IsDisposed)
+                                      .Select(tab => InterfaceControl.FindInterfaceControl(tab)?.Protocol)
+                                      .OfType<RdpProtocol>();
         }
 
         private static int GetCaptionButtonsWidth(Form window)
@@ -228,6 +341,14 @@ namespace mRemoteNG.UI.Panels
             long dx = Math.Max(0, Math.Max(area.Left - point.X, point.X - (area.Right - 1)));
             long dy = Math.Max(0, Math.Max(area.Top - point.Y, point.Y - (area.Bottom - 1)));
             return dx * dx + dy * dy;
+        }
+
+        private static void DockFloatingContentsOfAllDockPanels(DockPanel mainDockPanel)
+        {
+            if (mainDockPanel == null || mainDockPanel.IsDisposed) return;
+
+            foreach (DockPanel dockPanel in GetDockPanels(mainDockPanel).ToArray())
+                DockFloatingContents(dockPanel);
         }
 
         private static void DockFloatingContents(DockPanel dockPanel)

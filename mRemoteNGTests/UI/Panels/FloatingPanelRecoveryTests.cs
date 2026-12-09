@@ -125,5 +125,41 @@ namespace mRemoteNGTests.UI.Panels
             var bounds = new Rectangle(100, 100, 800, 600);
             Assert.That(FloatingPanelRecovery.GetBoundsInView(bounds, new Rectangle[0], TitleBarHeight), Is.EqualTo(bounds));
         }
+
+        // Full screen sessions are compared with the full screen bounds, not the working areas
+        private static readonly Rectangle LeftMonitor = new Rectangle(0, 0, 1920, 1080);
+        private static readonly Rectangle RightMonitor = new Rectangle(1920, 0, 1920, 1080);
+
+        [Test]
+        public void FullscreenOnAConnectedScreenIsKept()
+        {
+            Assert.That(FloatingPanelRecovery.IsFullscreenScreenGone(RightMonitor, new[] {LeftMonitor, RightMonitor}),
+                        Is.False);
+        }
+
+        [Test]
+        public void FullscreenOnADisconnectedScreenIsGone()
+        {
+            Assert.That(FloatingPanelRecovery.IsFullscreenScreenGone(RightMonitor, new[] {LeftMonitor}), Is.True);
+        }
+
+        [Test]
+        public void FullscreenOnAMovedOrResizedScreenIsGone()
+        {
+            // Same monitor, now arranged to the left of the other one
+            var moved = new[] {LeftMonitor, new Rectangle(-1920, 0, 1920, 1080)};
+            Assert.That(FloatingPanelRecovery.IsFullscreenScreenGone(RightMonitor, moved), Is.True);
+
+            // Same position, different resolution
+            var resized = new[] {LeftMonitor, new Rectangle(1920, 0, 2560, 1440)};
+            Assert.That(FloatingPanelRecovery.IsFullscreenScreenGone(RightMonitor, resized), Is.True);
+        }
+
+        [Test]
+        public void UnknownFullscreenScreenOrNoScreensIsNotGone()
+        {
+            Assert.That(FloatingPanelRecovery.IsFullscreenScreenGone(null, new[] {LeftMonitor}), Is.False);
+            Assert.That(FloatingPanelRecovery.IsFullscreenScreenGone(RightMonitor, new Rectangle[0]), Is.False);
+        }
     }
 }

@@ -92,6 +92,12 @@ namespace mRemoteNG.Connection.Protocol.RDP
             protected set => _rdpClient.FullScreen = value;
         }
 
+        /// <summary>
+        /// Bounds of the screen the session went full screen on, or null when it isn't full screen
+        /// (or the control didn't report entering full screen).
+        /// </summary>
+        public System.Drawing.Rectangle? FullscreenScreenBounds { get; private set; }
+
         private bool RedirectKeys
         {
             set
@@ -267,6 +273,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
                     _rdpClient.OnFatalError -= RDPEvent_OnFatalError;
                     _rdpClient.OnDisconnected -= RDPEvent_OnDisconnected;
                     _rdpClient.OnIdleTimeoutNotification -= RDPEvent_OnIdleTimeoutNotification;
+                    _rdpClient.OnEnterFullScreenMode -= RDPEvent_OnEnterFullscreenMode;
                     _rdpClient.OnLeaveFullScreenMode -= RDPEvent_OnLeaveFullscreenMode;
                 }
 
@@ -292,6 +299,26 @@ namespace mRemoteNG.Connection.Protocol.RDP
             catch (Exception ex)
             {
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.RdpToggleFullscreenFailed, ex);
+            }
+        }
+
+        /// <summary>
+        /// Takes the session out of full screen, which puts it back into its connection tab.
+        /// Returns true if it was full screen.
+        /// </summary>
+        public bool ExitFullscreen()
+        {
+            try
+            {
+                if (_rdpClient == null || !Fullscreen) return false;
+                Fullscreen = false;
+                FullscreenScreenBounds = null;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Runtime.MessageCollector.AddExceptionStackTrace(Language.RdpToggleFullscreenFailed, ex);
+                return false;
             }
         }
 
@@ -1077,6 +1104,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
                 _rdpClient.OnFatalError += RDPEvent_OnFatalError;
                 _rdpClient.OnDisconnected += RDPEvent_OnDisconnected;
                 _rdpClient.OnIdleTimeoutNotification += RDPEvent_OnIdleTimeoutNotification;
+                _rdpClient.OnEnterFullScreenMode += RDPEvent_OnEnterFullscreenMode;
                 _rdpClient.OnLeaveFullScreenMode += RDPEvent_OnLeaveFullscreenMode;
             }
             catch (Exception ex)
@@ -1143,8 +1171,15 @@ namespace mRemoteNG.Connection.Protocol.RDP
             loginComplete = true;
         }
 
+        private void RDPEvent_OnEnterFullscreenMode()
+        {
+            // The control goes full screen on the monitor it is on
+            FullscreenScreenBounds = Control is { IsDisposed: false } ? Screen.FromControl(Control).Bounds : null;
+        }
+
         private void RDPEvent_OnLeaveFullscreenMode()
         {
+            FullscreenScreenBounds = null;
             Fullscreen = false;
             _leaveFullscreenEvent?.Invoke(this, EventArgs.Empty);
         }
