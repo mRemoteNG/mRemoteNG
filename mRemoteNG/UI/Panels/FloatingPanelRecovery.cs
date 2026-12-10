@@ -49,12 +49,20 @@ namespace mRemoteNG.UI.Panels
         public static void DockAllFloatingPanels(DockPanel mainDockPanel)
         {
             bool leftFullscreen = false;
+            var sessionsToResize = new List<RdpSessionHost>();
             foreach (RdpSessionHost host in GetRdpSessionHosts(mainDockPanel))
-                leftFullscreen |= host.Session.ExitFullscreen();
+            {
+                bool floating = GetFloatWindows(host).Any();
+                bool wasFullscreen = host.Session.ExitFullscreen();
+                leftFullscreen |= wasFullscreen;
+                if (floating || wasFullscreen)
+                    sessionsToResize.Add(host);
+            }
 
             if (!leftFullscreen)
             {
                 DockFloatingContentsOfAllDockPanels(mainDockPanel);
+                ResizeSessionsToTheirPanels(mainDockPanel, sessionsToResize);
                 return;
             }
 
@@ -64,6 +72,7 @@ namespace mRemoteNG.UI.Panels
                 try
                 {
                     DockFloatingContentsOfAllDockPanels(mainDockPanel);
+                    ResizeSessionsToTheirPanels(mainDockPanel, sessionsToResize);
                 }
                 catch (Exception ex)
                 {
@@ -126,7 +135,11 @@ namespace mRemoteNG.UI.Panels
                     MoveIntoViewIfNeeded(floatWindow);
             }
 
-            if (contentsToDock.Length == 0) return;
+            if (contentsToDock.Length == 0)
+            {
+                ResizeSessionsToTheirPanels(mainDockPanel, lostSessions);
+                return;
+            }
 
             // Let the RDP control finish moving the session back into its panel before the panel moves
             mainDockPanel.BeginInvoke((Action)(() =>
@@ -140,6 +153,8 @@ namespace mRemoteNG.UI.Panels
                         Log($"Docking '{content.DockHandler.TabText}'");
                         Dock(content.DockHandler);
                     }
+
+                    ResizeSessionsToTheirPanels(mainDockPanel, lostSessions);
                 }
                 catch (Exception ex)
                 {
@@ -485,6 +500,35 @@ namespace mRemoteNG.UI.Panels
             long dx = Math.Max(0, Math.Max(area.Left - point.X, point.X - (area.Right - 1)));
             long dy = Math.Max(0, Math.Max(area.Top - point.Y, point.Y - (area.Bottom - 1)));
             return dx * dx + dy * dy;
+        }
+
+        /// <summary>
+        /// Docking changes the size of a panel without resizing a window its sessions follow, and a session
+        /// leaving full screen while its panel was still floating sized itself to that floating panel. Tell
+        /// each session it was resized once the docked layout is in place, so it fits its panel again.
+        /// </summary>
+        private static void ResizeSessionsToTheirPanels(DockPanel mainDockPanel, IReadOnlyCollection<RdpSessionHost> hosts)
+        {
+            if (hosts.Count == 0 || mainDockPanel.FindForm() is not { } mainForm) return;
+
+            mainDockPanel.BeginInvoke((Action)(() =>
+            {
+                foreach (RdpSessionHost host in hosts)
+                {
+                    if (host.Tab.IsDisposed || host.Panel.IsDisposed) continue;
+                    try
+                    {
+                        InterfaceControl interfaceControl = InterfaceControl.FindInterfaceControl(host.Tab);
+                        Log($"Resizing '{host.Tab.TabText}' to fit panel '{host.Panel.TabText}' ({interfaceControl?.Size.Width}x{interfaceControl?.Size.Height}, " +
+                            $"resolution {interfaceControl?.Info?.Resolution}, automatic resize {interfaceControl?.Info?.AutomaticResize})");
+                        host.Session.HostResizeEnd(mainForm, EventArgs.Empty);
+                    }
+                    catch (Exception ex)
+                    {
+                        Runtime.MessageCollector.AddExceptionMessage($"Resizing '{host.Tab.TabText}' after docking failed", ex);
+                    }
+                }
+            }));
         }
 
         private static void DockFloatingContentsOfAllDockPanels(DockPanel mainDockPanel)
