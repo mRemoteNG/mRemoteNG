@@ -24,7 +24,7 @@
       <Value Profile="(Default)">SmartSize</Value>
     </Setting>
     <Setting Name="ConDefaultColors" Type="System.String" Scope="User">
-      <Value Profile="(Default)">Colors16Bit</Value>
+      <Value Profile="(Default)">Colors32Bit</Value>
     </Setting>
     <Setting Name="ConDefaultNetworkConnectionType" Type="System.String" Scope="User">
       <Value Profile="(Default)">Modem</Value>
@@ -330,7 +330,7 @@
       <Value Profile="(Default)" />
     </Setting>
     <Setting Name="ConDefaultEnableFontSmoothing" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">False</Value>
+      <Value Profile="(Default)">True</Value>
     </Setting>
     <Setting Name="InhDefaultEnableFontSmoothing" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>

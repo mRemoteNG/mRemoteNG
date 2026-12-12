@@ -1207,7 +1207,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public enum Defaults
         {
-            Colors = RDPColors.Colors16Bit,
+            Colors = RDPColors.Colors32Bit,
             Sounds = RDPSounds.DoNotPlay,
             Resolution = RDPResolutions.SmartSize,
             Port = 3389
