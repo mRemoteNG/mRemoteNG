@@ -38,8 +38,11 @@ namespace mRemoteNG.Connection.Protocol.RDP
             if (!screensToLeaveAlone.Contains(cursorScreen))
                 screensToLeaveAlone.Add(cursorScreen);
 
-            foreach (var hWnd in GetFullscreenNativeWindowsOfCurrentThread())
+            var fullscreenWindows = GetFullscreenNativeWindowsOfCurrentThread();
+            // EnumWindows returns top-to-bottom, so raise from the bottom to preserve relative order.
+            for (var index = fullscreenWindows.Count - 1; index >= 0; index--)
             {
+                var hWnd = fullscreenWindows[index];
                 if (screensToLeaveAlone.Contains(Screen.FromHandle(hWnd)))
                     continue;
 
@@ -50,14 +53,16 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         /// <summary>
         /// Top-level windows of the UI thread that aren't WinForms windows (so were created by an
-        /// ActiveX control) and exactly cover the monitor they are on.
+        /// ActiveX control) and exactly cover the monitor they are on, in top-to-bottom z-order.
         /// </summary>
         private static List<IntPtr> GetFullscreenNativeWindowsOfCurrentThread()
         {
             var result = new List<IntPtr>();
-            EnumThreadWindows(GetCurrentThreadId(), (hWnd, lParam) =>
+            var currentThreadId = GetCurrentThreadId();
+            EnumWindows((hWnd, lParam) =>
             {
-                if (IsWindowVisible(hWnd) && !IsIconic(hWnd) && Control.FromHandle(hWnd) == null &&
+                if (GetWindowThreadProcessId(hWnd, IntPtr.Zero) == currentThreadId &&
+                    IsWindowVisible(hWnd) && !IsIconic(hWnd) && Control.FromHandle(hWnd) == null &&
                     GetWindowRect(hWnd, out var rect))
                 {
                     var bounds = Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom);
@@ -81,14 +86,17 @@ namespace mRemoteNG.Connection.Protocol.RDP
             public int Bottom;
         }
 
-        private delegate bool EnumThreadWndProc(IntPtr hWnd, IntPtr lParam);
+        private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool EnumThreadWindows(uint dwThreadId, EnumThreadWndProc lpfn, IntPtr lParam);
+        private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
 
         [DllImport("kernel32.dll")]
         private static extern uint GetCurrentThreadId();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr lpdwProcessId);
 
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
