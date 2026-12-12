@@ -113,7 +113,14 @@ namespace mRemoteNG.UI.Window
         {
             // The search bar may be in the search window, which can be floating or auto-hidden
             if (!SearchBarIsHostedHere && searchBoxLayoutPanel.Parent is DockContent searchWindow)
+            {
+                if (searchWindow.DockPanel != null &&
+                    searchWindow.DockState is DockState.DockLeftAutoHide or DockState.DockRightAutoHide or
+                                              DockState.DockTopAutoHide or DockState.DockBottomAutoHide)
+                    searchWindow.DockPanel.ActiveAutoHideContent = searchWindow;
+
                 searchWindow.Activate();
+            }
 
             txtSearch.Focus();
         }
