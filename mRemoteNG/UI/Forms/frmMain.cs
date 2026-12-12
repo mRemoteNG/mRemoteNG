@@ -710,7 +710,10 @@ namespace mRemoteNG.UI.Forms
                             // which can cover full screen RDP sessions on other monitors. Wait until
                             // activation has finished, then put those sessions back on top.
                             BeginInvoke(new MethodInvoker(() =>
-                                RdpFullscreenZOrder.RaiseFullscreenWindowsOnOtherScreens(this)));
+                            {
+                                if (!IsDisposed && NativeMethods.GetForegroundWindow() == Handle)
+                                    RdpFullscreenZOrder.RaiseFullscreenWindowsOnOtherScreens(this);
+                            }));
                         }
 
                         // Only handle this msg if it was triggered by a click
