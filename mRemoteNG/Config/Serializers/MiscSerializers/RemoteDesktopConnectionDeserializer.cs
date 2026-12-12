@@ -95,6 +95,11 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
                             break;
                     }
                     break;
+                case "connection type":
+                    if (int.TryParse(value, out int connectionType) &&
+                        Enum.IsDefined(typeof(RdpNetworkConnectionType), connectionType))
+                        connectionInfo.NetworkConnectionType = (RdpNetworkConnectionType)connectionType;
+                    break;
                 case "bitmapcachepersistenable":
                     connectionInfo.CacheBitmaps = value == "1";
                     break;

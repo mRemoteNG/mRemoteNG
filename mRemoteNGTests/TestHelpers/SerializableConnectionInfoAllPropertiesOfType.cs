@@ -37,6 +37,7 @@
 		public TType Resolution { get; set; }
 		public TType AutomaticResize { get; set; }
 		public TType Colors { get; set; }
+		public TType NetworkConnectionType { get; set; }
 		public TType CacheBitmaps { get; set; }
 		public TType DisplayWallpaper { get; set; }
 		public TType DisplayThemes { get; set; }

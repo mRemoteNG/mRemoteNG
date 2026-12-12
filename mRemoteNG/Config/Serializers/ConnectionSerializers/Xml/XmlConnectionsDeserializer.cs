@@ -226,6 +226,12 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
             }
         }
 
+        private static RdpNetworkConnectionType ReadNetworkConnectionType(XmlNode xmlnode)
+        {
+            RdpNetworkConnectionType type = xmlnode.GetAttributeAsEnum("NetworkConnectionType", RdpNetworkConnectionType.Modem);
+            return Enum.IsDefined(type) ? type : RdpNetworkConnectionType.Modem;
+        }
+
         private ConnectionInfo GetConnectionInfoFromXml(XmlNode xmlnode)
         {
             if (xmlnode?.Attributes == null)
@@ -602,6 +608,11 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.RedirectWebAuthn = xmlnode.GetAttributeAsBool("RedirectWebAuthn");
                     connectionInfo.Inheritance.RedirectWebAuthn = xmlnode.GetAttributeAsBool("InheritRedirectWebAuthn");
                 }
+
+                // Missing from files saved before the option existed, whatever their version: keep the type
+                // those builds always connected with rather than the default for new connections
+                connectionInfo.NetworkConnectionType = ReadNetworkConnectionType(xmlnode);
+                connectionInfo.Inheritance.NetworkConnectionType = xmlnode.GetAttributeAsBool("InheritNetworkConnectionType");
 
                 switch (_confVersion)
                 {

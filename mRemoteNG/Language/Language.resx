@@ -3079,4 +3079,31 @@ Nightly Channel includes Alphas, Betas &amp; Release Candidates.</value>
   <data name="LogOffFailed" xml:space="preserve">
     <value>Could not log off {0}</value>
   </data>
+  <data name="NetworkConnectionType" xml:space="preserve">
+    <value>Network Connection Type</value>
+  </data>
+  <data name="PropertyDescriptionNetworkConnectionType" xml:space="preserve">
+    <value>The connection speed the RDP client reports to the server. With any fixed type the server uses this connection's appearance settings (colors, wallpaper, themes, font smoothing, desktop composition and the other visual options). With "Detect connection quality automatically" the server measures the network and chooses the visual experience itself, ignoring those settings.</value>
+  </data>
+  <data name="RdpNetworkModem" xml:space="preserve">
+    <value>Modem (56 Kbps)</value>
+  </data>
+  <data name="RdpNetworkBroadbandLow" xml:space="preserve">
+    <value>Low-speed broadband (256 Kbps - 2 Mbps)</value>
+  </data>
+  <data name="RdpNetworkSatellite" xml:space="preserve">
+    <value>Satellite (2 Mbps - 16 Mbps with high latency)</value>
+  </data>
+  <data name="RdpNetworkBroadbandHigh" xml:space="preserve">
+    <value>High-speed broadband (2 Mbps - 10 Mbps)</value>
+  </data>
+  <data name="RdpNetworkWan" xml:space="preserve">
+    <value>WAN (10 Mbps or higher with high latency)</value>
+  </data>
+  <data name="RdpNetworkLan" xml:space="preserve">
+    <value>LAN (10 Mbps or higher)</value>
+  </data>
+  <data name="RdpNetworkAutoDetect" xml:space="preserve">
+    <value>Detect connection quality automatically</value>
+  </data>
 </root>

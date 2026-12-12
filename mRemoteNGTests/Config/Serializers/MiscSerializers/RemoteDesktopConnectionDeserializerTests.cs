@@ -220,6 +220,25 @@ public class RemoteDesktopConnectionDeserializerTests
         Assert.That(connectionInfo.UseCredSsp, Is.EqualTo(expected));
     }
 
+    [TestCase("1", RdpNetworkConnectionType.Modem)]
+    [TestCase("6", RdpNetworkConnectionType.Lan)]
+    [TestCase("7", RdpNetworkConnectionType.AutoDetect)]
+    public void ConnectionTypeImported(string value, RdpNetworkConnectionType expected)
+    {
+        var connectionInfo = Import("full address:s:host", $"connection type:i:{value}");
+        Assert.That(connectionInfo.NetworkConnectionType, Is.EqualTo(expected));
+    }
+
+    [TestCase("0")]
+    [TestCase("9")]
+    [TestCase("fast")]
+    public void UnknownConnectionTypeIsIgnored(string value)
+    {
+        var withoutIt = Import("full address:s:host");
+        var connectionInfo = Import("full address:s:host", $"connection type:i:{value}");
+        Assert.That(connectionInfo.NetworkConnectionType, Is.EqualTo(withoutIt.NetworkConnectionType));
+    }
+
     [TestCase("0", false)]
     [TestCase("1", true)]
     public void WebAuthnRedirectionImported(string value, bool expected)

@@ -26,6 +26,9 @@
     <Setting Name="ConDefaultColors" Type="System.String" Scope="User">
       <Value Profile="(Default)">Colors16Bit</Value>
     </Setting>
+    <Setting Name="ConDefaultNetworkConnectionType" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Modem</Value>
+    </Setting>
     <Setting Name="ConDefaultCacheBitmaps" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
@@ -87,6 +90,9 @@
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="InhDefaultColors" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="InhDefaultNetworkConnectionType" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="InhDefaultDescription" Type="System.Boolean" Scope="User">

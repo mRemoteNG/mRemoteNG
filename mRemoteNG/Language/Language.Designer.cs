@@ -8483,5 +8483,86 @@ namespace mRemoteNG.Resources.Language {
                 return ResourceManager.GetString("LogOffFailed", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Network Connection Type.
+        /// </summary>
+        internal static string NetworkConnectionType {
+            get {
+                return ResourceManager.GetString("NetworkConnectionType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connection speed the RDP client reports to the server. With any fixed type the server uses this connection's appearance settings (colors, wallpaper, themes, font smoothing, desktop composition and the other visual options). With "Detect connection quality automatically" the server measures the network and chooses the visual experience itself, ignoring those settings..
+        /// </summary>
+        internal static string PropertyDescriptionNetworkConnectionType {
+            get {
+                return ResourceManager.GetString("PropertyDescriptionNetworkConnectionType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modem (56 Kbps).
+        /// </summary>
+        internal static string RdpNetworkModem {
+            get {
+                return ResourceManager.GetString("RdpNetworkModem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Low-speed broadband (256 Kbps - 2 Mbps).
+        /// </summary>
+        internal static string RdpNetworkBroadbandLow {
+            get {
+                return ResourceManager.GetString("RdpNetworkBroadbandLow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Satellite (2 Mbps - 16 Mbps with high latency).
+        /// </summary>
+        internal static string RdpNetworkSatellite {
+            get {
+                return ResourceManager.GetString("RdpNetworkSatellite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to High-speed broadband (2 Mbps - 10 Mbps).
+        /// </summary>
+        internal static string RdpNetworkBroadbandHigh {
+            get {
+                return ResourceManager.GetString("RdpNetworkBroadbandHigh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WAN (10 Mbps or higher with high latency).
+        /// </summary>
+        internal static string RdpNetworkWan {
+            get {
+                return ResourceManager.GetString("RdpNetworkWan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to LAN (10 Mbps or higher).
+        /// </summary>
+        internal static string RdpNetworkLan {
+            get {
+                return ResourceManager.GetString("RdpNetworkLan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Detect connection quality automatically.
+        /// </summary>
+        internal static string RdpNetworkAutoDetect {
+            get {
+                return ResourceManager.GetString("RdpNetworkAutoDetect", resourceCulture);
+            }
+        }
     }
 }

@@ -432,6 +432,10 @@ namespace mRemoteNG.Connection
                 : RDPResolutions.SmartSize;
             AutomaticResize = Settings.Default.ConDefaultAutomaticResize;
             Colors = (RDPColors)Enum.Parse(typeof(RDPColors), Settings.Default.ConDefaultColors);
+            NetworkConnectionType = Enum.TryParse(Settings.Default.ConDefaultNetworkConnectionType, out RdpNetworkConnectionType networkConnectionType)
+                                    && Enum.IsDefined(networkConnectionType)
+                ? networkConnectionType
+                : RdpNetworkConnectionType.Modem;
             CacheBitmaps = Settings.Default.ConDefaultCacheBitmaps;
             DisplayWallpaper = Settings.Default.ConDefaultDisplayWallpaper;
             DisplayThemes = Settings.Default.ConDefaultDisplayThemes;
