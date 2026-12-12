@@ -338,6 +338,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                     connectionRecord.Colors = value;
             }
 
+            connectionRecord.NetworkConnectionType = RdpNetworkConnectionType.Modem;
+            connectionRecord.Inheritance.NetworkConnectionType = false;
             if (headers.Contains("NetworkConnectionType"))
             {
                 if (Enum.TryParse(connectionCsv[headers.IndexOf("NetworkConnectionType")], out RdpNetworkConnectionType value)
