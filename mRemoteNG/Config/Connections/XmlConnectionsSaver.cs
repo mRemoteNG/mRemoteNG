@@ -52,7 +52,8 @@ namespace mRemoteNG.Config.Connections
             FileDataProviderWithRollingBackup fileDataProvider = new(_connectionFileName);
             fileDataProvider.Save(xml);
 
-            DefaultKeyWarning.ForConnectionsFile(connectionTreeModel, cryptographyProvider is DpapiCryptographyProvider, Runtime.MessageCollector);
+            if (_saveFilter.SavePassword)
+                DefaultKeyWarning.ForConnectionsFile(connectionTreeModel, cryptographyProvider is DpapiCryptographyProvider, Runtime.MessageCollector);
         }
     }
 }
