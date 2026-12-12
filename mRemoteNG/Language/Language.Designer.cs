@@ -6819,6 +6819,24 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Dock all floating panels.
+        /// </summary>
+        internal static string DockAllFloatingPanels {
+            get {
+                return ResourceManager.GetString("DockAllFloatingPanels", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Automatically move off-screen floating panels back into view.
+        /// </summary>
+        internal static string MoveOffscreenPanelsIntoView {
+            get {
+                return ResourceManager.GetString("MoveOffscreenPanelsIntoView", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to &quot;Send To&quot; a screen switches RDP connections to fullscreen.
         /// </summary>
         internal static string SendToScreenUsesRdpFullscreen {
