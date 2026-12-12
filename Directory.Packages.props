@@ -45,7 +45,7 @@
     <PackageVersion Include="OpenTelemetry.Api" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.PersistentStorage.FileSystem" Version="1.2.0" />
-    <PackageVersion Include="SQLite" Version="3.54.1" />
+    <PackageVersion Include="SQLite" Version="3.55.0" />
     <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
     <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
     <PackageVersion Include="Microsoft.Data.SqlClient.SNI" Version="8.0.0" />
