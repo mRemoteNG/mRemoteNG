@@ -109,13 +109,25 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Colors16Bit")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Colors32Bit")]
         public string ConDefaultColors {
             get {
                 return ((string)(this["ConDefaultColors"]));
             }
             set {
                 this["ConDefaultColors"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Modem")]
+        public string ConDefaultNetworkConnectionType {
+            get {
+                return ((string)(this["ConDefaultNetworkConnectionType"]));
+            }
+            set {
+                this["ConDefaultNetworkConnectionType"] = value;
             }
         }
         
@@ -368,6 +380,18 @@ namespace mRemoteNG.Properties {
             }
             set {
                 this["InhDefaultColors"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultNetworkConnectionType {
+            get {
+                return ((bool)(this["InhDefaultNetworkConnectionType"]));
+            }
+            set {
+                this["InhDefaultNetworkConnectionType"] = value;
             }
         }
         
@@ -1309,7 +1333,7 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool ConDefaultEnableFontSmoothing {
             get {
                 return ((bool)(this["ConDefaultEnableFontSmoothing"]));
