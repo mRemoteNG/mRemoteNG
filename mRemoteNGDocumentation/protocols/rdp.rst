@@ -57,6 +57,8 @@ RDP 6
   		- Specific resolutions are also provided which will guarantee the resolution of the connection. Scroll bars or grey space will be shown if the connection size does not match the connection window size.
 	* - Colors
 	  - Allows you the specify the color quality to use for the connection. Higher values look better but increases network utilization.
+	* - Network Connection Type
+	  - The connection speed reported to the server. With any fixed type (the default is Modem) the server uses the connection's Colors, Display Wallpaper, Display Themes, Font Smoothing, Desktop Composition and other visual options as set. With ``Detect connection quality automatically`` the server measures the network and picks the visual experience itself, ignoring those options.
 	* - Cache Bitmaps
 	  - Uses additional system memory to reduce network bandwidth usage.
 	* - Display Wallpaper

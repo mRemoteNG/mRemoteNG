@@ -171,6 +171,7 @@ namespace mRemoteNGTests.Config.Serializers.ConnectionSerializers.Csv
                 TerminalBackend = TerminalBackend.WindowsTerminal,
                 RDPAuthenticationLevel = AuthenticationLevel.WarnOnFailedAuth,
                 Colors = RDPColors.Colors16Bit,
+                NetworkConnectionType = RdpNetworkConnectionType.AutoDetect,
                 Resolution = RDPResolutions.SmartSize,
                 AutomaticResize = true,
                 DisplayWallpaper = true,
