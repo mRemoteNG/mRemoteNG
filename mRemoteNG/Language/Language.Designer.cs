@@ -2429,6 +2429,15 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The database was not upgraded: the password does not decrypt it, and moving its passwords under a wrong one would lose them..
+        /// </summary>
+        internal static string ErrorDatabaseNotUpgradedWrongPassword {
+            get {
+                return ResourceManager.GetString("ErrorDatabaseNotUpgradedWrongPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Decryption failed. {0}.
         /// </summary>
         internal static string ErrorDecryptionFailed {

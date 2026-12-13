@@ -57,9 +57,12 @@ namespace mRemoteNG.Config.Connections
             if (!decryptionKey.Any())
                 throw new Exception("Could not load SQL connections");
 
-            // Upgrading to 3.4 moves the stored passwords to a key derived with a new salt.
+            // Upgrading to 3.4 moves the stored passwords to a key derived with a new salt. The
+            // root row is read again even when this client did not upgrade the database: another
+            // one may have, and the passwords read with the old key would be taken as they are.
             SqlDatabaseVersionVerifier databaseVersionVerifier = new(connector, decryptionKey.First());
-            if (databaseVersionVerifier.VerifyDatabaseVersion(metaData.ConfVersion) && metaData.KdfSalt == null)
+            databaseVersionVerifier.VerifyDatabaseVersion(metaData.ConfVersion);
+            if (metaData.KdfSalt == null)
                 metaData = metaDataRetriever.GetDatabaseMetaData(connector) ?? metaData;
 
             System.Data.DataTable dataTable = dataProvider.Load();
@@ -76,7 +79,7 @@ namespace mRemoteNG.Config.Connections
         {
             ICryptographyProvider cryptographyProvider = metaData.CryptographyProvider();
             string cipherText = metaData.Protected;
-            PasswordAuthenticator authenticator = new(cryptographyProvider, cipherText, AuthenticationRequestor);
+            PasswordAuthenticator authenticator = new(cryptographyProvider, cipherText, AuthenticationRequestor, SqlDatabaseMetaDataRetriever.IsRootMarker);
             bool authenticated = authenticator.Authenticate(new RootNodeInfo(RootNodeType.Connection).DefaultPassword.ConvertToSecureString());
 
             return authenticated ? authenticator.LastAuthenticatedPassword : Optional<SecureString>.Empty;

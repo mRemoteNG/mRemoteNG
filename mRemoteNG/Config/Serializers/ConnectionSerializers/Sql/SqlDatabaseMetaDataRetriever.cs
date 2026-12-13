@@ -17,6 +17,20 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
     [SupportedOSPlatform("windows")]
     public class SqlDatabaseMetaDataRetriever
     {
+        /// <summary>What Protected in tblRoot holds, encrypted, when the database has a password of its own.</summary>
+        internal const string ProtectedMarker = "ThisIsProtected";
+
+        /// <summary>What Protected in tblRoot holds, encrypted, when it has none.</summary>
+        internal const string NotProtectedMarker = "ThisIsNotProtected";
+
+        /// <summary>
+        /// Whether a decrypted Protected value is one this database could have written. The
+        /// legacy provider has no integrity check, so a wrong password decrypts about one value
+        /// in 256 without an error: only the marker proves the password.
+        /// </summary>
+        internal static bool IsRootMarker(string plainText) =>
+            plainText is ProtectedMarker or NotProtectedMarker;
+
         public SqlConnectionListMetaData GetDatabaseMetaData(IDatabaseConnector databaseConnector)
         {
             SqlConnectionListMetaData metaData;
@@ -94,11 +108,11 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             {
                 SecureString password = rootTreeNode.PasswordString.ConvertToSecureString();
 
-                strProtected = cryptographyProvider.Encrypt("ThisIsProtected", password);
+                strProtected = cryptographyProvider.Encrypt(ProtectedMarker, password);
             }
             else
             {
-                strProtected = cryptographyProvider.Encrypt("ThisIsNotProtected", Runtime.EncryptionKey);
+                strProtected = cryptographyProvider.Encrypt(NotProtectedMarker, Runtime.EncryptionKey);
             }
 
             // The root row holds the salt of every password in the database. Emptying the table
@@ -302,7 +316,7 @@ CREATE TABLE [dbo].[tblCons] (
     [MacAddress] varchar(32),
     [OpeningCommand] varchar(512),
     [Panel] varchar(128) NOT NULL,
-    [Password] varchar(1024),
+    [Password] varchar(8000),
     [Port] int NOT NULL,
     [PostExtApp] varchar(256),
     [PreExtApp] varchar(256),
@@ -310,7 +324,7 @@ CREATE TABLE [dbo].[tblCons] (
     [PuttySession] varchar(128),
     [RDGatewayDomain] varchar(512),
     [RDGatewayHostname] varchar(512),
-    [RDGatewayPassword] varchar(1024),
+    [RDGatewayPassword] varchar(8000),
     [RDGatewayUsageMethod] varchar(32) NOT NULL,
     [RDGatewayUseConnectionCredentials] varchar(32) NOT NULL,
     [RDGatewayUsername] varchar(512),
@@ -344,7 +358,7 @@ CREATE TABLE [dbo].[tblCons] (
     [VNCCompression] varchar(10) NULL,
     [VNCEncoding] varchar(20) NULL,
     [VNCProxyIP] varchar(128) NULL,
-    [VNCProxyPassword] varchar(1024) NULL,
+    [VNCProxyPassword] varchar(8000) NULL,
     [VNCProxyPort] int NULL,
     [VNCProxyType] varchar(20) NULL,
     [VNCProxyUsername] varchar(512) NULL,
@@ -512,7 +526,7 @@ CREATE TABLE `tblCons` (
     `MacAddress` varchar(32) DEFAULT NULL,
     `OpeningCommand` varchar(512) DEFAULT NULL,
     `Panel` varchar(128) NOT NULL,
-    `Password` varchar(1024) DEFAULT NULL,
+    `Password` text DEFAULT NULL,
     `Port` int NOT NULL,
     `PluginData` longtext,
     `PostExtApp` varchar(256) DEFAULT NULL,
@@ -521,7 +535,7 @@ CREATE TABLE `tblCons` (
     `PuttySession` varchar(128) DEFAULT NULL,
     `RDGatewayDomain` varchar(512) DEFAULT NULL,
     `RDGatewayHostname` varchar(512) DEFAULT NULL,
-    `RDGatewayPassword` varchar(1024) DEFAULT NULL,
+    `RDGatewayPassword` text DEFAULT NULL,
     `RDGatewayUsageMethod` varchar(32) NOT NULL,
     `RDGatewayUseConnectionCredentials` varchar(32) NOT NULL,
     `RDGatewayUsername` varchar(512) DEFAULT NULL,
@@ -555,7 +569,7 @@ CREATE TABLE `tblCons` (
     `VNCCompression` varchar(10) DEFAULT NULL,
     `VNCEncoding` varchar(20) DEFAULT NULL,
     `VNCProxyIP` varchar(128) DEFAULT NULL,
-    `VNCProxyPassword` varchar(1024) DEFAULT NULL,
+    `VNCProxyPassword` text DEFAULT NULL,
     `VNCProxyPort` int DEFAULT NULL,
     `VNCProxyType` varchar(20) DEFAULT NULL,
     `VNCProxyUsername` varchar(512) DEFAULT NULL,

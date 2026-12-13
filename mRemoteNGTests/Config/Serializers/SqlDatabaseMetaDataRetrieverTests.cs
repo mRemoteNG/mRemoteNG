@@ -81,6 +81,18 @@ public class SqlDatabaseMetaDataRetrieverTests
         Assert.That(resolved, Is.EqualTo("FromSettings"));
     }
 
+    // The legacy key has no integrity check, so only the marker proves a password: a wrong one
+    // decrypts about one value in 256 without an error.
+    [TestCase("ThisIsProtected", true)]
+    [TestCase("ThisIsNotProtected", true)]
+    [TestCase("", false)]
+    [TestCase("thisisprotected", false)]
+    [TestCase("ThisIsProtected ", false)]
+    public void OnlyTheTwoMarkersConfirmThePassword(string plainText, bool confirms)
+    {
+        Assert.That(SqlDatabaseMetaDataRetriever.IsRootMarker(plainText), Is.EqualTo(confirms));
+    }
+
     private sealed class StubDatabaseConnector(string database) : IDatabaseConnector
     {
         private readonly SqlConnection _connection = new($"Server=unused;Database={database};");

@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
+using System.Linq;
 using System.Runtime.Versioning;
 using System.Security;
 using mRemoteNG.App;
 using mRemoteNG.Config.DatabaseConnectors;
+using mRemoteNG.Config.Serializers.ConnectionSerializers.Sql;
 using mRemoteNG.Messages;
+using mRemoteNG.Resources.Language;
 using mRemoteNG.Security;
 using mRemoteNG.Security.SymmetricEncryption;
 
@@ -23,6 +26,15 @@ namespace mRemoteNG.Config.Serializers.Versioning
     public class SqlVersion33To34Upgrader : IVersionUpgrader
     {
         private static readonly string[] PasswordColumns = ["Password", "RDGatewayPassword", "VNCProxyPassword"];
+
+        /// <summary>
+        /// The width of the password columns on SQL Server from version 3.4 on. A value takes
+        /// more room in the new form than in the old one: a password of 751 bytes, the longest
+        /// the old form fits in 1,024 characters, takes 1,040, and a value the old key does not
+        /// open is kept as it is, so 1,024 characters of up to 3 bytes each in UTF-8 take 4,136.
+        /// On MySQL the columns become text, which also keeps them out of the row size limit.
+        /// </summary>
+        internal const int PasswordColumnLength = 8000;
 
         private readonly Version _version = new(3, 4);
         private readonly IDatabaseConnector _databaseConnector;
@@ -43,10 +55,12 @@ namespace mRemoteNG.Config.Serializers.Versioning
         {
             Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg, $"Upgrading database to version {_version}.");
 
-            // Outside the transaction: MySQL commits on ALTER TABLE anyway. Each column is added
-            // only when missing, so a migration that failed after this step can run again.
+            // Outside the transaction: MySQL commits on ALTER TABLE anyway. Each step can run
+            // again, so a migration that failed after it can be started over.
             AddColumnIfMissing("KdfSalt", "varchar(64)");
             AddColumnIfMissing("KdfIterations", "int");
+            foreach (string statement in WidenPasswordColumnStatements(IsMsSql))
+                Execute(statement);
 
             LegacyRijndaelCryptographyProvider oldProvider = new();
             DerivedKeyCryptographyProvider newProvider = DerivedKeyCryptographyProvider.WithNewSalt();
@@ -65,8 +79,11 @@ namespace mRemoteNG.Config.Serializers.Versioning
                     return currentVersion;
                 }
             }
+
+            string protectedValue = ReadProtected(transaction);
+            EnsurePasswordOpensRoot(protectedValue, oldProvider, _password);
             ReencryptConnections(transaction, oldProvider, newProvider);
-            UpdateRoot(transaction, oldProvider, newProvider);
+            UpdateRoot(transaction, protectedValue, oldProvider, newProvider);
             transaction.Commit();
 
             return _version;
@@ -93,25 +110,79 @@ namespace mRemoteNG.Config.Serializers.Versioning
             return newProvider.Encrypt(plainText, password);
         }
 
+        /// <summary>
+        /// Refuses a password the root marker does not confirm. The old key has no integrity
+        /// check: about one wrong password in 256 decrypts without an error, and moving the
+        /// passwords under it would lose them. It is checked against the root as it is inside
+        /// the transaction, when nobody else can change it.
+        /// </summary>
+        internal static void EnsurePasswordOpensRoot(string protectedValue, ICryptographyProvider oldProvider, SecureString password)
+        {
+            string marker;
+            try
+            {
+                marker = oldProvider.Decrypt(protectedValue, password);
+            }
+            catch (EncryptionException ex)
+            {
+                throw new EncryptionException(Language.ErrorDatabaseNotUpgradedWrongPassword, ex);
+            }
+
+            if (!SqlDatabaseMetaDataRetriever.IsRootMarker(marker))
+                throw new EncryptionException(Language.ErrorDatabaseNotUpgradedWrongPassword);
+        }
+
+        internal static IEnumerable<string> WidenPasswordColumnStatements(bool isMsSql) =>
+            PasswordColumns.Select(column => isMsSql
+                ? $"ALTER TABLE tblCons ALTER COLUMN [{column}] varchar({PasswordColumnLength}) NULL"
+                : $"ALTER TABLE tblCons MODIFY COLUMN `{column}` text DEFAULT NULL");
+
         private bool IsMsSql => _databaseConnector is MSSqlDatabaseConnector;
 
+        /// <summary>
+        /// Adds a column when it is missing. Two clients that open the database at the same time
+        /// can both find it missing; the ALTER of the second then fails, and the column is there.
+        /// </summary>
+        internal static void AddColumnIfMissing(Func<bool> columnExists, Action addColumn)
+        {
+            if (columnExists())
+                return;
+
+            try
+            {
+                addColumn();
+            }
+            catch (DbException) when (columnExists())
+            {
+                // Another client added it between the probe and the ALTER.
+            }
+        }
+
         private void AddColumnIfMissing(string column, string type)
+        {
+            string alter = IsMsSql
+                ? $"ALTER TABLE tblRoot ADD {column} {type} NULL"
+                : $"ALTER TABLE tblRoot ADD COLUMN `{column}` {type} DEFAULT NULL";
+            AddColumnIfMissing(() => ColumnExists(column), () => Execute(alter));
+        }
+
+        private bool ColumnExists(string column)
         {
             try
             {
                 using DbCommand probe = _databaseConnector.DbCommand($"SELECT {column} FROM tblRoot WHERE 1 = 0");
                 probe.ExecuteNonQuery();
-                return;
+                return true;
             }
             catch (DbException)
             {
-                // The column does not exist yet.
+                return false;
             }
+        }
 
-            string alter = IsMsSql
-                ? $"ALTER TABLE tblRoot ADD {column} {type} NULL"
-                : $"ALTER TABLE tblRoot ADD COLUMN `{column}` {type} DEFAULT NULL";
-            using DbCommand command = _databaseConnector.DbCommand(alter);
+        private void Execute(string sql)
+        {
+            using DbCommand command = _databaseConnector.DbCommand(sql);
             command.ExecuteNonQuery();
         }
 
@@ -144,12 +215,14 @@ namespace mRemoteNG.Config.Serializers.Versioning
             }
         }
 
-        private void UpdateRoot(DbTransaction transaction, ICryptographyProvider oldProvider, DerivedKeyCryptographyProvider newProvider)
+        private string ReadProtected(DbTransaction transaction)
         {
-            string protectedValue;
-            using (DbCommand select = Command("SELECT Protected FROM tblRoot", transaction))
-                protectedValue = select.ExecuteScalar() as string ?? "";
+            using DbCommand select = Command("SELECT Protected FROM tblRoot", transaction);
+            return select.ExecuteScalar() as string ?? "";
+        }
 
+        private void UpdateRoot(DbTransaction transaction, string protectedValue, ICryptographyProvider oldProvider, DerivedKeyCryptographyProvider newProvider)
+        {
             const string update = "UPDATE tblRoot SET Protected = @Protected, KdfSalt = @KdfSalt, KdfIterations = @KdfIterations, ConfVersion = @ConfVersion;";
             using DbCommand command = Command(IsMsSql ? update : $"SET SQL_SAFE_UPDATES=0; {update} SET SQL_SAFE_UPDATES=1;", transaction);
             AddParameter(command, "@Protected", Reencrypt(protectedValue, oldProvider, newProvider, _password));

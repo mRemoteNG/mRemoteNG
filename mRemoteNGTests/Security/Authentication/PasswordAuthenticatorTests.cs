@@ -3,6 +3,7 @@ using mRemoteNG.Security;
 using mRemoteNG.Security.Authentication;
 using mRemoteNG.Security.SymmetricEncryption;
 using mRemoteNG.Tools;
+using mRemoteNGTests.TestHelpers;
 using NUnit.Framework;
 
 
@@ -118,6 +119,44 @@ namespace mRemoteNGTests.Security.Authentication
                 };
             authenticator.Authenticate(_wrongPassword);
             Assert.That(authAttempts == customMaxAttempts);
+        }
+
+        // The legacy provider has no integrity check: about one wrong password in 256 decrypts
+        // without an error, and only the plain text it gives shows it is wrong.
+        [Test]
+        public void WrongPasswordThatDecryptsIsRefusedWhenThePlainTextIsChecked()
+        {
+            var provider = new LegacyRijndaelCryptographyProvider();
+            string cipherText = provider.Encrypt("the expected value", _correctPassword);
+            SecureString wrongPassword = LegacyPasswordHelpers.WrongPasswordThatDecrypts(cipherText);
+
+            var authenticator = new PasswordAuthenticator(provider, cipherText, () => Optional<SecureString>.Empty, plainText => plainText == "the expected value");
+
+            Assert.That(authenticator.Authenticate(wrongPassword), Is.False);
+        }
+
+        [Test]
+        public void PasswordIsAskedForWhenThePlainTextIsNotTheExpectedOne()
+        {
+            var provider = new LegacyRijndaelCryptographyProvider();
+            string cipherText = provider.Encrypt("the expected value", _correctPassword);
+            SecureString wrongPassword = LegacyPasswordHelpers.WrongPasswordThatDecrypts(cipherText);
+
+            var authenticator = new PasswordAuthenticator(provider, cipherText, () => _correctPassword, plainText => plainText == "the expected value");
+
+            Assert.That(authenticator.Authenticate(wrongPassword), Is.True);
+            Assert.That(authenticator.LastAuthenticatedPassword, Is.SameAs(_correctPassword));
+        }
+
+        [Test]
+        public void RightPasswordPassesTheCheckOfThePlainText()
+        {
+            var provider = new LegacyRijndaelCryptographyProvider();
+            string cipherText = provider.Encrypt("the expected value", _correctPassword);
+
+            var authenticator = new PasswordAuthenticator(provider, cipherText, () => Optional<SecureString>.Empty, plainText => plainText == "the expected value");
+
+            Assert.That(authenticator.Authenticate(_correctPassword), Is.True);
         }
     }
 }
