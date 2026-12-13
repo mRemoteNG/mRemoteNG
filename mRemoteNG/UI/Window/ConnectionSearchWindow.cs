@@ -53,7 +53,7 @@ namespace mRemoteNG.UI.Window
             if (_treeWindow.DockPanel == dockPanel && treePane != null && !_treeWindow.IsHidden &&
                 IsSplittable(_treeWindow.DockState) && treePane.Height > 0)
             {
-                double proportion = Math.Clamp((double)PreferredPaneHeight / treePane.Height, 0.05, 0.5);
+                double proportion = Math.Clamp((double)_treeWindow.LogicalToDeviceUnits(PreferredPaneHeight) / treePane.Height, 0.05, 0.5);
                 Show(treePane, DockAlignment.Bottom, proportion);
             }
             else
