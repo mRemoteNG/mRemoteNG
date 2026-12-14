@@ -5,13 +5,26 @@ using mRemoteNG.Tools;
 
 namespace mRemoteNG.Security.Authentication
 {
+    /// <param name="acceptsPlainText">
+    /// Whether the decrypted value is the one expected, for a provider without an integrity check:
+    /// the legacy CBC one decrypts about one value in 256 under a wrong password without an error.
+    /// </param>
     public class PasswordAuthenticator(ICryptographyProvider cryptographyProvider,
                                  string cipherText,
-                                 Func<Optional<SecureString>> authenticationRequestor) : IAuthenticator
+                                 Func<Optional<SecureString>> authenticationRequestor,
+                                 Func<string, bool>? acceptsPlainText) : IAuthenticator
     {
         private readonly ICryptographyProvider _cryptographyProvider = cryptographyProvider.ThrowIfNull(nameof(cryptographyProvider));
         private readonly string _cipherText = cipherText.ThrowIfNullOrEmpty(nameof(cipherText));
         private readonly Func<Optional<SecureString>> _authenticationRequestor = authenticationRequestor.ThrowIfNull(nameof(authenticationRequestor));
+        private readonly Func<string, bool>? _acceptsPlainText = acceptsPlainText;
+
+        public PasswordAuthenticator(ICryptographyProvider cryptographyProvider,
+                                     string cipherText,
+                                     Func<Optional<SecureString>> authenticationRequestor)
+            : this(cryptographyProvider, cipherText, authenticationRequestor, null)
+        {
+        }
 
         public int MaxAttempts { get; set; } = 3;
         public SecureString? LastAuthenticatedPassword { get; private set; }
@@ -22,13 +35,12 @@ namespace mRemoteNG.Security.Authentication
             int attempts = 0;
             while (!authenticated && attempts < MaxAttempts)
             {
-                try
+                if (Opens(password))
                 {
-                    _cryptographyProvider.Decrypt(_cipherText, password);
                     authenticated = true;
                     LastAuthenticatedPassword = password;
                 }
-                catch
+                else
                 {
                     Optional<SecureString> providedPassword = _authenticationRequestor();
                     if (!providedPassword.Any())
@@ -42,6 +54,21 @@ namespace mRemoteNG.Security.Authentication
             }
 
             return authenticated;
+        }
+
+        private bool Opens(SecureString password)
+        {
+            string plainText;
+            try
+            {
+                plainText = _cryptographyProvider.Decrypt(_cipherText, password);
+            }
+            catch
+            {
+                return false;
+            }
+
+            return _acceptsPlainText?.Invoke(plainText) ?? true;
         }
     }
 }
