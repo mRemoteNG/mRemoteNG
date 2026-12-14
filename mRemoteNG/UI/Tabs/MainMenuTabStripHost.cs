@@ -12,7 +12,8 @@ namespace mRemoteNG.UI.Tabs
     /// Moves the main menu into the row of the top-left document (panel) tab strip, so the menu
     /// and the panel tabs share one row and the separate menu row is no longer needed.
     /// When no document tab strip is showing (for example when only one panel is open and
-    /// "Always show panel tabs" is off) the menu goes back to its usual toolbar row.
+    /// "Always show panel tabs" is off), or when that strip is too narrow to fit the menu beside
+    /// its tabs, the menu goes back to the toolbar row it came from.
     /// </summary>
     [SupportedOSPlatform("windows")]
     internal sealed class MainMenuTabStripHost
@@ -22,6 +23,11 @@ namespace mRemoteNG.UI.Tabs
         private readonly ToolStripPanel _homePanel;
         private readonly Func<bool> _lockToolbars;
         private readonly Dictionary<ToolStripItem, Padding> _savedItemMargins = new();
+        private readonly HashSet<DockPaneStripNG> _watchedStrips = new();
+
+        // Where the menu was in the toolbars before it moved into a tab strip.
+        private ToolStripPanel _restorePanel;
+        private Point _restoreLocation;
 
         private DockPaneStripNG _hostStrip;
         private bool _enabled;
@@ -87,9 +93,20 @@ namespace mRemoteNG.UI.Tabs
                 return;
             }
 
+            // Not hosted and staying that way: the menu is wherever the user put it in the
+            // toolbars (it can be dragged to any toolbar panel), so leave it there.
+            if (target == null && _hostStrip == null && _menu.Parent is ToolStripPanel)
+                return;
+
             _moving = true;
             try
             {
+                if (_menu.Parent is ToolStripPanel currentPanel)
+                {
+                    _restorePanel = currentPanel;
+                    _restoreLocation = _menu.Location;
+                }
+
                 if (_hostStrip != null && !_hostStrip.IsDisposed)
                     _hostStrip.HostedControl = null;
                 _hostStrip = null;
@@ -103,8 +120,8 @@ namespace mRemoteNG.UI.Tabs
                 else
                 {
                     SetCompactLayout(false);
-                    if (_menu.Parent != _homePanel)
-                        _homePanel.Join(_menu, 0);
+                    if (_menu.Parent is not ToolStripPanel)
+                        RestoreToToolbars();
                 }
 
                 ApplyGripStyle();
@@ -115,9 +132,17 @@ namespace mRemoteNG.UI.Tabs
             }
         }
 
+        private void RestoreToToolbars()
+        {
+            if (_restorePanel != null && !_restorePanel.IsDisposed)
+                _restorePanel.Join(_menu, _restoreLocation);
+            else
+                _homePanel.Join(_menu, 0);
+        }
+
         /// <summary>
         /// The document tab strip nearest the top-left of the dock panel, or null when no
-        /// document tab strip is visible.
+        /// document tab strip is visible or that strip is too narrow for the menu.
         /// </summary>
         private DockPaneStripNG FindTargetStrip()
         {
@@ -133,7 +158,11 @@ namespace mRemoteNG.UI.Tabs
                     continue;
 
                 DockPaneStripNG strip = pane.Controls.OfType<DockPaneStripNG>().FirstOrDefault();
-                if (strip == null || strip.IsDisposed || !strip.Visible || strip.Height <= 0 || strip.Width <= 0 || !strip.IsHandleCreated)
+                if (strip == null || strip.IsDisposed)
+                    continue;
+
+                WatchSize(strip);
+                if (!strip.Visible || strip.Height <= 0 || strip.Width <= 0 || !strip.IsHandleCreated)
                     continue;
 
                 Point location = _dockPanel.PointToClient(strip.PointToScreen(Point.Empty));
@@ -144,8 +173,30 @@ namespace mRemoteNG.UI.Tabs
                 }
             }
 
+            if (best != null && best.MaxHostedControlWidth < _menu.GetPreferredSize(Size.Empty).Width)
+                return null;
+
             return best;
         }
+
+        /// <summary>
+        /// Panes can be resized without a layout of the dock panel (e.g. by dragging the splitter
+        /// between two of them), and a strip's width decides whether the menu fits in it.
+        /// </summary>
+        private void WatchSize(DockPaneStripNG strip)
+        {
+            if (!_watchedStrips.Add(strip))
+                return;
+
+            strip.SizeChanged += Strip_SizeChanged;
+            strip.Disposed += (_, _) =>
+            {
+                strip.SizeChanged -= Strip_SizeChanged;
+                _watchedStrips.Remove(strip);
+            };
+        }
+
+        private void Strip_SizeChanged(object sender, EventArgs e) => ScheduleUpdate();
 
         /// <summary>
         /// The menu's items have 3px top/bottom margins for the toolbar row. Drop them while the

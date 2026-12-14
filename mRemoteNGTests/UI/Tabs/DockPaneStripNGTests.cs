@@ -787,7 +787,7 @@ namespace mRemoteNGTests.UI.Tabs
             return null;
         }
 
-        private static object GetTabAtIndex(DockPaneStripNG dockPaneStrip, int index)
+        internal static object GetTabAtIndex(DockPaneStripNG dockPaneStrip, int index)
         {
             PropertyInfo tabsProperty = typeof(DockPaneStripBase).GetProperty("Tabs", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(tabsProperty, Is.Not.Null, "Could not find Tabs property");

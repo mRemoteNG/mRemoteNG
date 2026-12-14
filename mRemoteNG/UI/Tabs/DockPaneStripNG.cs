@@ -64,6 +64,7 @@ namespace mRemoteNG.UI.Tabs
         private const int _DocumentStripGapTop = 0;
         private const int _DocumentStripGapBottom = 1;
         private const int _HostedControlGapRight = 4;
+        private const int _HostedControlMinTabsWidth = 100;
         private const int _DocumentTabMaxWidth = 200;
         private const int _DocumentButtonGapTop = 3;
         private const int _DocumentButtonGapBottom = 3;
@@ -194,6 +195,16 @@ namespace mRemoteNG.UI.Tabs
             Appearance == DockPane.AppearanceStyle.Document && m_hostedControl is { Visible: true }
                 ? m_hostedControl.Width + LogicalToDeviceUnits(_HostedControlGapRight)
                 : 0;
+
+        /// <summary>
+        /// The widest control this strip can host while still leaving room for its tabs.
+        /// Negative when the strip is too narrow to host anything.
+        /// </summary>
+        internal int MaxHostedControlWidth =>
+            Appearance == DockPane.AppearanceStyle.Document
+                ? TabsRectangle.Width + HostedControlReservedWidth
+                  - LogicalToDeviceUnits(_HostedControlGapRight + _HostedControlMinTabsWidth)
+                : -1;
 
         private void HostedControl_SizeChanged(object sender, EventArgs e)
         {
@@ -1646,7 +1657,8 @@ namespace mRemoteNG.UI.Tabs
 
         protected override int HitTest(Point point)
         {
-            if (!TabsRectangle.Contains(point))
+            // The tabs are drawn mirrored in a right-to-left layout, so test against the mirrored area.
+            if (!DrawHelper.RtlTransform(this, TabsRectangle).Contains(point))
                 return -1;
 
             foreach (Tab tab in Tabs)

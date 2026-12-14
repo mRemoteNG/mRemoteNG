@@ -1,4 +1,5 @@
-using System.Drawing;
+﻿using System.Drawing;
+using System.Reflection;
 using System.Windows.Forms;
 using mRemoteNG.Themes;
 using mRemoteNG.UI.Tabs;
@@ -16,6 +17,7 @@ namespace mRemoteNGTests.UI.Tabs
             public Form Form { get; }
             public DockPanel DockPanel { get; }
             public ToolStripPanel TopPanel { get; }
+            public ToolStripPanel LeftPanel { get; }
             public MenuStrip Menu { get; }
             public MainMenuTabStripHost Host { get; }
 
@@ -39,12 +41,14 @@ namespace mRemoteNGTests.UI.Tabs
                 DockPanel.Theme.Extender.DockPaneStripFactory = new MremoteDockPaneStripFactory();
 
                 TopPanel = new ToolStripPanel { Dock = DockStyle.Top };
+                LeftPanel = new ToolStripPanel { Dock = DockStyle.Left };
                 Menu = new MenuStrip { Dock = DockStyle.None, Stretch = false, GripStyle = ToolStripGripStyle.Visible };
                 Menu.Items.Add(new ToolStripMenuItem("&File") { Margin = new Padding(0, 3, 0, 3) });
                 Menu.Items.Add(new ToolStripMenuItem("&View") { Margin = new Padding(0, 3, 0, 3) });
                 TopPanel.Join(Menu, 0);
 
                 Form.Controls.Add(DockPanel);
+                Form.Controls.Add(LeftPanel);
                 Form.Controls.Add(TopPanel);
                 Form.Show();
 
@@ -173,6 +177,103 @@ namespace mRemoteNGTests.UI.Tabs
             Harness.Settle();
 
             Assert.That(h.Host.IsHosted, Is.True, "Showing the menu again should put it back in the tab row");
+        });
+
+        [Test]
+        public void WhenDisabled_AMenuDraggedToAnotherToolbarStaysThere() => DockPaneStripNGTests.RunWithMessagePump(() =>
+        {
+            using var h = new Harness();
+            h.AddDocument("General");
+
+            h.LeftPanel.Join(h.Menu, 0);
+            Harness.Settle();
+
+            Assert.That(h.Menu.Parent, Is.SameAs(h.LeftPanel));
+        });
+
+        [Test]
+        public void Disabled_PutsTheMenuBackInTheToolbarItCameFrom() => DockPaneStripNGTests.RunWithMessagePump(() =>
+        {
+            using var h = new Harness();
+            h.AddDocument("General");
+            h.LeftPanel.Join(h.Menu, 0);
+            Harness.Settle();
+
+            h.Host.Enabled = true;
+            Harness.Settle();
+            Assert.That(h.Host.IsHosted, Is.True);
+
+            h.Host.Enabled = false;
+            Harness.Settle();
+
+            Assert.That(h.Menu.Parent, Is.SameAs(h.LeftPanel));
+        });
+
+        [Test]
+        public void APaneTooNarrowForTheMenu_LeavesItInTheToolbarRowUntilItWidens() => DockPaneStripNGTests.RunWithMessagePump(() =>
+        {
+            using var h = new Harness();
+            DockContent left = h.AddDocument("Left");
+            var right = new DockContent { Text = "Right" };
+            right.Show(left.Pane, DockAlignment.Right, 0.9);
+            Harness.Settle();
+            DockPaneStripNG leftStrip = FindStrip(left.Pane);
+
+            h.Host.Enabled = true;
+            Harness.Settle();
+
+            Assert.That(h.Host.IsHosted, Is.False, $"A {leftStrip.Width}px wide pane cannot fit the menu beside its tabs");
+            Assert.That(h.Menu.Parent, Is.SameAs(h.TopPanel));
+
+            right.Pane.SetNestedDockingProportion(0.2); // like dragging the splitter
+            Harness.Settle();
+
+            Assert.That(h.Menu.Parent, Is.SameAs(leftStrip));
+
+            right.Pane.SetNestedDockingProportion(0.9);
+            Harness.Settle();
+
+            Assert.That(h.Menu.Parent, Is.SameAs(h.TopPanel));
+        });
+
+        [Test]
+        public void InARightToLeftLayout_ClicksReachTheMirroredTabs() => DockPaneStripNGTests.RunWithMessagePump(() =>
+        {
+            using var h = new Harness();
+            DockContent first = h.AddDocument("First document with a long name");
+            for (int i = 0; i < 6; i++)
+                h.AddDocument($"Another document with a long name {i}");
+            h.Host.Enabled = true;
+            Harness.Settle();
+            DockPaneStripNG strip = FindStrip(first.Pane);
+            Assert.That(h.Menu.Parent, Is.SameAs(strip));
+
+            strip.RightToLeft = RightToLeft.Yes;
+            Harness.Settle();
+
+            // The visually leftmost tab sits where the menu is in a left-to-right layout.
+            int index = -1;
+            Rectangle visual = Rectangle.Empty;
+            for (int i = 0; i < first.Pane.Contents.Count; i++)
+            {
+                object tab = DockPaneStripNGTests.GetTabAtIndex(strip, i);
+                var rect = (Rectangle?)tab.GetType().GetProperty("Rectangle")?.GetValue(tab);
+                if (rect is not { Width: > 0 })
+                    continue;
+                Rectangle mirrored = DrawHelper.RtlTransform(strip, rect.Value);
+                if (index < 0 || mirrored.Left < visual.Left)
+                {
+                    index = i;
+                    visual = mirrored;
+                }
+            }
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "No tab is showing");
+
+            Point point = new(visual.Left + 8, visual.Top + visual.Height / 2);
+            Assert.That(point.X, Is.LessThan(h.Menu.Width), "The test needs a tab where the menu would be in a left-to-right layout");
+
+            MethodInfo hitTest = typeof(DockPaneStripNG).GetMethod("HitTest", BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(Point) }, null);
+            Assert.That(hitTest.Invoke(strip, new object[] { point }), Is.EqualTo(index));
         });
 
         private static DockPaneStripNG FindStrip(DockPane pane)
