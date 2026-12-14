@@ -26,6 +26,7 @@ namespace mRemoteNG.UI.Menu
         public ToolStripMenuItem _mMenViewMultiSshToolbar;
         private ToolStripMenuItem _mMenViewResetLayout;
         public ToolStripMenuItem _mMenViewLockToolbars;
+        private ToolStripMenuItem _mMenViewMenuInPanelTabRow;
         private readonly PanelAdder _panelAdder;
 
 
@@ -51,6 +52,7 @@ namespace mRemoteNG.UI.Menu
             _mMenViewErrorsAndInfos = new ToolStripMenuItem();
             _mMenViewResetLayout = new ToolStripMenuItem();
             _mMenViewLockToolbars = new ToolStripMenuItem();
+            _mMenViewMenuInPanelTabRow = new ToolStripMenuItem();
             _mMenViewSep2 = new ToolStripSeparator();
             _mMenViewQuickConnectToolbar = new ToolStripMenuItem();
             _mMenReconnectAll = new ToolStripMenuItem();
@@ -74,6 +76,7 @@ namespace mRemoteNG.UI.Menu
                 _mMenViewConnectionPanels,
                 _mMenViewResetLayout,
                 _mMenViewLockToolbars,
+                _mMenViewMenuInPanelTabRow,
                 _mMenViewSep2,
                 _mMenViewFullscreen
             });
@@ -142,6 +145,13 @@ namespace mRemoteNG.UI.Menu
             _mMenViewLockToolbars.Text = Language.LockToolbars;
             _mMenViewLockToolbars.Click += mMenViewLockToolbars_Click;
             // 
+            // mMenViewMenuInPanelTabRow
+            // 
+            _mMenViewMenuInPanelTabRow.Name = "mMenViewMenuInPanelTabRow";
+            _mMenViewMenuInPanelTabRow.Size = new System.Drawing.Size(228, 22);
+            _mMenViewMenuInPanelTabRow.Text = Language.ShowMenuInPanelTabRow;
+            _mMenViewMenuInPanelTabRow.Click += mMenViewMenuInPanelTabRow_Click;
+            // 
             // mMenViewSep2
             // 
             _mMenViewSep2.Name = "mMenViewSep2";
@@ -188,6 +198,7 @@ namespace mRemoteNG.UI.Menu
             _mMenViewErrorsAndInfos.Text = Language.Notifications;
             _mMenViewResetLayout.Text = Language.ResetLayout;
             _mMenViewLockToolbars.Text = Language.LockToolbars;
+            _mMenViewMenuInPanelTabRow.Text = Language.ShowMenuInPanelTabRow;
             _mMenViewQuickConnectToolbar.Text = Language.QuickConnectToolbar;
             _mMenViewExtAppsToolbar.Text = Language.ExternalToolsToolbar;
             _mMenViewMultiSshToolbar.Text = Language.MultiSshToolbar;
@@ -200,6 +211,7 @@ namespace mRemoteNG.UI.Menu
         {
             _mMenViewErrorsAndInfos.Checked = !AppWindows.ErrorsForm.IsHidden;
             _mMenViewLockToolbars.Checked = Settings.Default.LockToolbars;
+            _mMenViewMenuInPanelTabRow.Checked = Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow;
 
             _mMenViewExtAppsToolbar.Checked = TsExternalTools.Visible;
             _mMenViewQuickConnectToolbar.Checked = TsQuickConnect.Visible;
@@ -270,6 +282,15 @@ namespace mRemoteNG.UI.Menu
                 Settings.Default.LockToolbars = true;
                 _mMenViewLockToolbars.Checked = true;
             }
+        }
+
+        private void mMenViewMenuInPanelTabRow_Click(object sender, EventArgs e)
+        {
+            bool showInTabRow = !Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow;
+            Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow = showInTabRow;
+            _mMenViewMenuInPanelTabRow.Checked = showInTabRow;
+            // Move the menu after its drop-down has closed.
+            MainForm.BeginInvoke(new MethodInvoker(MainForm.ApplyMenuInPanelTabRow));
         }
 
         private void mMenViewAddConnectionPanel_Click(object sender, EventArgs e)
