@@ -6846,6 +6846,15 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Show the main menu in the panel tab row.
+        /// </summary>
+        internal static string ShowMenuInPanelTabRow {
+            get {
+                return ResourceManager.GetString("ShowMenuInPanelTabRow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Server &amp; Credentials.
         /// </summary>
         internal static string ServerAndCredentials {

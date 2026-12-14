@@ -1778,6 +1778,9 @@ If you run into such an error, please create a new connection file!</value>
   <data name="SendToScreenUsesRdpFullscreen" xml:space="preserve">
     <value>"Send To" a screen switches RDP connections to fullscreen</value>
   </data>
+  <data name="ShowMenuInPanelTabRow" xml:space="preserve">
+    <value>Show the main menu in the panel tab row</value>
+  </data>
   <data name="PrimaryScreen" xml:space="preserve">
     <value>Primary</value>
   </data>

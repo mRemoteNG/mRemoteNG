@@ -102,6 +102,7 @@ namespace mRemoteNG.UI.Forms
         private readonly IList<IMessageWriter> _messageWriters = [];
         private readonly ThemeManager _themeManager;
         private readonly FileBackupPruner _backupPruner = new();
+        private MainMenuTabStripHost _menuTabStripHost;
         public static FrmOptions OptionsForm;
 
         /// <summary>
@@ -263,6 +264,8 @@ namespace mRemoteNG.UI.Forms
             DockPanelLayoutLoader uiLoader = new(this, messageCollector);
             uiLoader.LoadPanelsFromXml();
 
+            _menuTabStripHost = new MainMenuTabStripHost(pnlDock, msMain, tsContainer.TopToolStripPanel,
+                                                         () => Properties.Settings.Default.LockToolbars);
             LockToolbarPositions(Properties.Settings.Default.LockToolbars);
             Properties.Settings.Default.PropertyChanged += OnApplicationSettingChanged;
 
@@ -315,6 +318,7 @@ namespace mRemoteNG.UI.Forms
 
             EnsureGeneralPanel();
             ShowHidePanelTabs();
+            ApplyMenuInPanelTabRow();
 
             if (!Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp)
             {
@@ -391,6 +395,22 @@ namespace mRemoteNG.UI.Forms
             {
                 toolbar.GripStyle = shouldBeLocked ? ToolStripGripStyle.Hidden : ToolStripGripStyle.Visible;
             }
+
+            // The menu has no grip while it sits in the panel tab row.
+            _menuTabStripHost?.ApplyGripStyle();
+        }
+
+        /// <summary>
+        /// Shows the main menu in the panel tab row, or back in its own toolbar row, as the
+        /// "Show the main menu in the panel tab row" option says.
+        /// </summary>
+        public void ApplyMenuInPanelTabRow()
+        {
+            if (_menuTabStripHost == null)
+                return;
+
+            _menuTabStripHost.Enabled = Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow;
+            _menuTabStripHost.Update();
         }
 
         private void ConnectionsServiceOnConnectionsLoaded(object? sender, ConnectionsLoadedEventArgs connectionsLoadedEventArgs)
@@ -470,6 +490,9 @@ namespace mRemoteNG.UI.Forms
 
         private async void FrmMain_Shown(object sender, EventArgs e)
         {
+            // The menu only reports itself visible once the form is, so place it now.
+            ApplyMenuInPanelTabRow();
+
             // Bring the main window to the front before showing any startup dialogs.
             Activate();
             BringToFront();
@@ -1046,7 +1069,15 @@ namespace mRemoteNG.UI.Forms
             pnlDock.Visible = true;
         }
 
-        public void ShowHideMenu() => tsContainer.TopToolStripPanelVisible = !tsContainer.TopToolStripPanelVisible;
+        public void ShowHideMenu()
+        {
+            bool show = !tsContainer.TopToolStripPanelVisible;
+            tsContainer.TopToolStripPanelVisible = show;
+
+            // In the panel tab row the menu is outside the toolbar panel, so hide it on its own.
+            if (_menuTabStripHost is { Enabled: true })
+                msMain.Visible = show;
+        }
 
         #endregion
 

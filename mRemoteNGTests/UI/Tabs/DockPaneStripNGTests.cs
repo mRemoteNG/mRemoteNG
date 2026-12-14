@@ -25,7 +25,7 @@ namespace mRemoteNGTests.UI.Tabs
         /// Runs <paramref name="testAction"/> on an STA thread with a real message loop, so
         /// docking layout work that relies on posted messages completes.
         /// </summary>
-        private static void RunWithMessagePump(Action testAction)
+        internal static void RunWithMessagePump(Action testAction)
         {
             Exception caught = null;
             Form pump = null;
