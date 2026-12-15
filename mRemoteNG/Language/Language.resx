@@ -1778,6 +1778,12 @@ If you run into such an error, please create a new connection file!</value>
   <data name="SendToScreenUsesRdpFullscreen" xml:space="preserve">
     <value>"Send To" a screen switches RDP connections to fullscreen</value>
   </data>
+  <data name="MoveOffscreenPanelsIntoView" xml:space="preserve">
+    <value>Automatically move off-screen floating panels back into view</value>
+  </data>
+  <data name="DockAllFloatingPanels" xml:space="preserve">
+    <value>Dock all floating panels</value>
+  </data>
   <data name="PrimaryScreen" xml:space="preserve">
     <value>Primary</value>
   </data>

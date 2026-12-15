@@ -178,5 +178,17 @@ namespace mRemoteNG.Properties {
                 this["SendToScreenRdpFullscreen"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool MoveOffscreenPanelsIntoView {
+            get {
+                return ((bool)(this["MoveOffscreenPanelsIntoView"]));
+            }
+            set {
+                this["MoveOffscreenPanelsIntoView"] = value;
+            }
+        }
     }
 }

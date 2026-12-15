@@ -292,6 +292,7 @@ namespace mRemoteNG.UI.Forms
 
             _advancedWindowMenu.BuildAdditionalMenuItems();
             SystemEvents.DisplaySettingsChanged += _advancedWindowMenu.OnDisplayChanged;
+            FloatingPanelRecovery.StartWatchingDisplayChanges(pnlDock);
             ApplyLanguage();
             toolsMenu.RefreshPluginItems();
 
@@ -475,6 +476,9 @@ namespace mRemoteNG.UI.Forms
             BringToFront();
             NativeMethods.SetForegroundWindow(Handle);
 
+            // Floating windows restored from the saved layout may sit on a monitor that is no longer connected
+            FloatingPanelRecovery.MoveOffscreenWindowsIntoViewIfEnabled(pnlDock);
+
             // Close the splash screen now that the main window is already visible, then
             // prompt for the profile password before the connection set is loaded.
             ProgramRoot.CloseSplash();
@@ -609,6 +613,7 @@ namespace mRemoteNG.UI.Forms
 
             NativeMethods.ChangeClipboardChain(Handle, _fpChainedWindowHandle);
             SystemEvents.DisplaySettingsChanged -= _advancedWindowMenu.OnDisplayChanged;
+            FloatingPanelRecovery.StopWatchingDisplayChanges();
             Shutdown.Cleanup(_quickConnectToolStrip, _externalToolsToolStrip, _multiSshToolStrip, this);
 
             Shutdown.StartUpdate();
