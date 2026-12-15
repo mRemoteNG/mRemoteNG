@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using mRemoteNG.App;
@@ -38,6 +39,16 @@ namespace mRemoteNG.UI.Panels
         /// </summary>
         private const int DisplayChangeSettleMilliseconds = 1000;
 
+        /// <summary>
+        /// How often to check that a session taken out of full screen really left it, and how long to keep
+        /// asking. The control ignores the request while it is still reconnecting, e.g. after sleep.
+        /// </summary>
+        private const int FullscreenExitCheckMilliseconds = 2000;
+        private static readonly TimeSpan FullscreenExitRetryLimit = TimeSpan.FromMinutes(10);
+
+        private static Timer _fullscreenExitTimer;
+        private static readonly List<PendingFullscreenExit> PendingFullscreenExits = new();
+
         private static Timer _displayChangeTimer;
         private static DockPanel _watchedDockPanel;
 
@@ -53,7 +64,7 @@ namespace mRemoteNG.UI.Panels
             foreach (RdpSessionHost host in GetRdpSessionHosts(mainDockPanel))
             {
                 bool floating = GetFloatWindows(host).Any();
-                bool wasFullscreen = host.Session.ExitFullscreen();
+                bool wasFullscreen = LeaveFullscreen(mainDockPanel, host);
                 leftFullscreen |= wasFullscreen;
                 if (floating || wasFullscreen)
                     sessionsToResize.Add(host);
@@ -125,7 +136,7 @@ namespace mRemoteNG.UI.Panels
                 string screen = host.Session.FullscreenScreenBounds is { } bounds ? Format(bounds) : "an unknown screen";
                 Log($"'{host.Tab.TabText}' in panel '{host.Panel.TabText}' was full screen on {screen}, " +
                     "which is gone or off screen: leaving full screen and docking it");
-                host.Session.ExitFullscreen();
+                LeaveFullscreen(mainDockPanel, host);
             }
 
             foreach (DockPanel dockPanel in GetDockPanels(mainDockPanel))
@@ -233,6 +244,9 @@ namespace mRemoteNG.UI.Panels
             _displayChangeTimer?.Dispose();
             _displayChangeTimer = null;
             _watchedDockPanel = null;
+            _fullscreenExitTimer?.Dispose();
+            _fullscreenExitTimer = null;
+            PendingFullscreenExits.Clear();
         }
 
         private static void SystemEvents_DisplaySettingsChanged(object sender, EventArgs e)
@@ -531,6 +545,125 @@ namespace mRemoteNG.UI.Panels
             }));
         }
 
+        /// <summary>
+        /// Takes a session out of full screen, and keeps checking that it really left until it has.
+        /// </summary>
+        /// <returns>True if the session was full screen.</returns>
+        private static bool LeaveFullscreen(DockPanel mainDockPanel, RdpSessionHost host)
+        {
+            Rectangle? fullscreenScreen = host.Session.FullscreenScreenBounds;
+            if (!host.Session.ExitFullscreen()) return false;
+
+            PendingFullscreenExits.RemoveAll(pending => pending.Host.Session == host.Session);
+            PendingFullscreenExits.Add(new PendingFullscreenExit(mainDockPanel, host, fullscreenScreen));
+            if (_fullscreenExitTimer == null)
+            {
+                _fullscreenExitTimer = new Timer {Interval = FullscreenExitCheckMilliseconds};
+                _fullscreenExitTimer.Tick += FullscreenExitTimer_Tick;
+            }
+
+            _fullscreenExitTimer.Start();
+            return true;
+        }
+
+        private static void FullscreenExitTimer_Tick(object sender, EventArgs e)
+        {
+            foreach (PendingFullscreenExit pending in PendingFullscreenExits.ToArray())
+            {
+                try
+                {
+                    if (CheckFullscreenExit(pending))
+                        PendingFullscreenExits.Remove(pending);
+                }
+                catch (Exception ex)
+                {
+                    PendingFullscreenExits.Remove(pending);
+                    Runtime.MessageCollector.AddExceptionMessage(
+                        $"Taking '{pending.Host.Tab.TabText}' out of full screen failed", ex);
+                }
+            }
+
+            if (PendingFullscreenExits.Count == 0)
+                _fullscreenExitTimer?.Stop();
+        }
+
+        /// <summary>
+        /// Asks a session that is still full screen to leave it again.
+        /// </summary>
+        /// <returns>True when there is nothing more to do for this session.</returns>
+        private static bool CheckFullscreenExit(PendingFullscreenExit pending)
+        {
+            RdpSessionHost host = pending.Host;
+            if (host.Tab.IsDisposed || host.Panel.IsDisposed || pending.MainDockPanel.IsDisposed) return true;
+
+            if (!IsFullscreen(host.Session))
+            {
+                if (pending.Attempts > 0)
+                {
+                    Log($"'{host.Tab.TabText}' left full screen after {pending.Attempts} more attempt(s)");
+                    ResizeSessionsToTheirPanels(pending.MainDockPanel, new[] {host});
+                }
+
+                LogLeftoverFullscreenWindows(host, pending.FullscreenScreen);
+                return true;
+            }
+
+            if (DateTime.Now - pending.Since > FullscreenExitRetryLimit)
+            {
+                Log($"'{host.Tab.TabText}' is still full screen after {FullscreenExitRetryLimit.TotalMinutes:0} minutes " +
+                    $"(connected: {host.Session.IsConnected}), giving up");
+                return true;
+            }
+
+            pending.Attempts++;
+            if (pending.Attempts == 1 || pending.Attempts % 15 == 0)
+                Log($"'{host.Tab.TabText}' is still full screen (connected: {host.Session.IsConnected}), asking it to leave again");
+            host.Session.ExitFullscreen();
+            return false;
+        }
+
+        /// <summary>
+        /// Logs any window the RDP control left behind the size of the full screen it was in, to diagnose a
+        /// session that reports it left full screen but is still shown outside its panel.
+        /// </summary>
+        private static void LogLeftoverFullscreenWindows(RdpSessionHost host, Rectangle? fullscreenScreen)
+        {
+            uint threadId = GetCurrentThreadId();
+            EnumWindows((hWnd, lParam) =>
+            {
+                if (GetWindowThreadProcessId(hWnd, IntPtr.Zero) != threadId || !IsWindowVisible(hWnd) ||
+                    Control.FromHandle(hWnd) != null || !GetWindowRect(hWnd, out Win32Rect rect))
+                    return true;
+
+                Rectangle bounds = Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom);
+                if (bounds.Size == fullscreenScreen?.Size || bounds == Screen.FromHandle(hWnd).Bounds)
+                {
+                    var className = new StringBuilder(256);
+                    GetClassName(hWnd, className, className.Capacity);
+                    Log($"'{host.Tab.TabText}' left full screen, but window '{className}' {Format(bounds)} " +
+                        $"(full screen was {(fullscreenScreen is { } screen ? Format(screen) : "unknown")}) is still shown");
+                }
+
+                return true;
+            }, IntPtr.Zero);
+        }
+
+        private sealed class PendingFullscreenExit
+        {
+            public PendingFullscreenExit(DockPanel mainDockPanel, RdpSessionHost host, Rectangle? fullscreenScreen)
+            {
+                MainDockPanel = mainDockPanel;
+                Host = host;
+                FullscreenScreen = fullscreenScreen;
+            }
+
+            public DockPanel MainDockPanel { get; }
+            public RdpSessionHost Host { get; }
+            public Rectangle? FullscreenScreen { get; }
+            public DateTime Since { get; } = DateTime.Now;
+            public int Attempts { get; set; }
+        }
+
         private static void DockFloatingContentsOfAllDockPanels(DockPanel mainDockPanel)
         {
             if (mainDockPanel == null || mainDockPanel.IsDisposed) return;
@@ -671,5 +804,28 @@ namespace mRemoteNG.UI.Panels
 
         [DllImport("user32.dll")]
         private static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
+
+        private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr lpdwProcessId);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetWindowRect(IntPtr hWnd, out Win32Rect lpRect);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
     }
 }

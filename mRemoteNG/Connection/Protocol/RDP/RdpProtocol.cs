@@ -122,7 +122,27 @@ namespace mRemoteNG.Connection.Protocol.RDP
                 // The control goes full screen on the monitor it is on
                 if (value) RememberFullscreenScreen();
                 _rdpClient.FullScreen = value;
-                if (!value) FullscreenScreenBounds = null;
+                // The control can ignore the request (e.g. while it reconnects after sleep), so only
+                // forget the screen once it really left full screen
+                if (!value && !_rdpClient.FullScreen) FullscreenScreenBounds = null;
+            }
+        }
+
+        /// <summary>
+        /// Whether the control is connected to the remote computer (not connecting, reconnecting or disconnected).
+        /// </summary>
+        public bool IsConnected
+        {
+            get
+            {
+                try
+                {
+                    return _rdpClient != null && _rdpClient.Connected == 1;
+                }
+                catch
+                {
+                    return false;
+                }
             }
         }
 
@@ -1225,6 +1245,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
         private void RDPEvent_OnLeaveFullscreenMode()
         {
             Fullscreen = false;
+            FullscreenScreenBounds = null;
             _leaveFullscreenEvent?.Invoke(this, EventArgs.Empty);
         }
 
