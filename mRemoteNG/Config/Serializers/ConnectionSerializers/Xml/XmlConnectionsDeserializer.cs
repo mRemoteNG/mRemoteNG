@@ -37,6 +37,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
         private double _confVersion;
         private XmlConnectionsDecryptor _decryptor;
         private bool _isDpapiProtected;
+
+        /// <summary>True when the file just read is protected with DPAPI instead of a key derived from a password.</summary>
+        internal bool IsDpapiProtected => _isDpapiProtected;
         private readonly string ConnectionFileName = "";
         // Must match the newest version written by XmlConnectionSerializerFactory,
         // otherwise the app refuses to open files it saved itself
@@ -221,6 +224,12 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.AddNodeFromXmlFailed, ex);
                 throw;
             }
+        }
+
+        private static RdpNetworkConnectionType ReadNetworkConnectionType(XmlNode xmlnode)
+        {
+            RdpNetworkConnectionType type = xmlnode.GetAttributeAsEnum("NetworkConnectionType", RdpNetworkConnectionType.Modem);
+            return Enum.IsDefined(type) ? type : RdpNetworkConnectionType.Modem;
         }
 
         private ConnectionInfo GetConnectionInfoFromXml(XmlNode xmlnode)
@@ -599,6 +608,11 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.RedirectWebAuthn = xmlnode.GetAttributeAsBool("RedirectWebAuthn");
                     connectionInfo.Inheritance.RedirectWebAuthn = xmlnode.GetAttributeAsBool("InheritRedirectWebAuthn");
                 }
+
+                // Missing from files saved before the option existed, whatever their version: keep the type
+                // those builds always connected with rather than the default for new connections
+                connectionInfo.NetworkConnectionType = ReadNetworkConnectionType(xmlnode);
+                connectionInfo.Inheritance.NetworkConnectionType = xmlnode.GetAttributeAsBool("InheritNetworkConnectionType");
 
                 switch (_confVersion)
                 {

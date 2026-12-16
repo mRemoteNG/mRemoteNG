@@ -338,6 +338,15 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                     connectionRecord.Colors = value;
             }
 
+            connectionRecord.NetworkConnectionType = RdpNetworkConnectionType.Modem;
+            connectionRecord.Inheritance.NetworkConnectionType = false;
+            if (headers.Contains("NetworkConnectionType"))
+            {
+                if (Enum.TryParse(connectionCsv[headers.IndexOf("NetworkConnectionType")], out RdpNetworkConnectionType value)
+                    && Enum.IsDefined(value))
+                    connectionRecord.NetworkConnectionType = value;
+            }
+
             if (headers.Contains("Resolution"))
             {
                 if (Enum.TryParse(connectionCsv[headers.IndexOf("Resolution")], out RDPResolutions value))
@@ -557,6 +566,12 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
             {
                 if (bool.TryParse(connectionCsv[headers.IndexOf("InheritColors")], out bool value))
                     connectionRecord.Inheritance.Colors = value;
+            }
+
+            if (headers.Contains("InheritNetworkConnectionType"))
+            {
+                if (bool.TryParse(connectionCsv[headers.IndexOf("InheritNetworkConnectionType")], out bool value))
+                    connectionRecord.Inheritance.NetworkConnectionType = value;
             }
 
             if (headers.Contains("InheritDescription"))

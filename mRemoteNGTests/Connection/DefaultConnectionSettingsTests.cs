@@ -29,6 +29,15 @@ public class DefaultConnectionSettingsTests
         Assert.That(errors, Is.Empty);
     }
 
+    // RdpProtocol7 always reports a modem link so the performance flags are applied as set,
+    // which means a new connection's font smoothing and color depth are exactly what it gets
+    [Test]
+    public void NewRdpConnectionsDefaultToFontSmoothingAnd32BitColor()
+    {
+        Assert.That(Settings.Default.Properties["ConDefaultEnableFontSmoothing"].DefaultValue, Is.EqualTo("True"));
+        Assert.That(Settings.Default.Properties["ConDefaultColors"].DefaultValue, Is.EqualTo(nameof(RDPColors.Colors32Bit)));
+    }
+
     [TestCase(RDPDiskDrives.None)]
     [TestCase(RDPDiskDrives.Local)]
     [TestCase(RDPDiskDrives.All)]

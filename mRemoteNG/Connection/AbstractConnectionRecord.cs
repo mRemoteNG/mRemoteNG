@@ -78,6 +78,7 @@ namespace mRemoteNG.Connection
         private RDPResolutions _resolution;
         private bool _automaticResize;
         private RDPColors _colors;
+        private RdpNetworkConnectionType _networkConnectionType;
         private bool _cacheBitmaps;
         private bool _displayWallpaper;
         private bool _displayThemes;
@@ -708,6 +709,17 @@ namespace mRemoteNG.Connection
         {
             get => GetPropertyValue("Colors", _colors);
             set => SetField(ref _colors, value, "Colors");
+        }
+
+        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
+         LocalizedAttributes.LocalizedDisplayName(nameof(Language.NetworkConnectionType)),
+         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionNetworkConnectionType)),
+         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
+         AttributeUsedInProtocol(ProtocolType.RDP)]
+        public RdpNetworkConnectionType NetworkConnectionType
+        {
+            get => GetPropertyValue("NetworkConnectionType", _networkConnectionType);
+            set => SetField(ref _networkConnectionType, value, "NetworkConnectionType");
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),

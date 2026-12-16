@@ -39,6 +39,18 @@ public class XmlConnectionsDeserializerTests
 
     [TestCaseSource(typeof(XmlConnectionsDeserializerFixtureData),
         nameof(XmlConnectionsDeserializerFixtureData.FixtureParams))]
+    public void ConnectionsFromFilesWithoutANetworkTypeKeepTheModemType(Datagram testData)
+    {
+        // these files predate the option; the builds that wrote them always connected with Modem
+        Setup(testData.ConfCons, testData.Password);
+        var connections = _connectionTreeModel.GetRecursiveChildList();
+        Assert.That(connections, Is.Not.Empty);
+        Assert.That(connections.Select(c => c.NetworkConnectionType),
+            Is.All.EqualTo(mRemoteNG.Connection.Protocol.RDP.RdpNetworkConnectionType.Modem));
+    }
+
+    [TestCaseSource(typeof(XmlConnectionsDeserializerFixtureData),
+        nameof(XmlConnectionsDeserializerFixtureData.FixtureParams))]
     public void RootNodeHasThreeChildren(Datagram testData)
     {
         Setup(testData.ConfCons, testData.Password);

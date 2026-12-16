@@ -4378,11 +4378,29 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Generate an encrypted password suitable for registry settings..
+        ///   Looks up a localized string similar to Generate an encrypted password for the registry settings of this computer. Only this computer can decrypt it, so generate it on each computer that uses it..
         /// </summary>
         internal static string PasswdGenDescription {
             get {
                 return ResourceManager.GetString("PasswdGenDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The {0} value in the registry is encrypted with the default key, which is public, so anyone with a copy of the value can decrypt it, on any computer. Generate it again on this computer with the Secure Key Generator in Options &gt; Security, or with the script in the documentation of the registry settings..
+        /// </summary>
+        internal static string RegistryPasswordOldForm {
+            get {
+                return ResourceManager.GetString("RegistryPasswordOldForm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The {0} value in the registry was protected on another computer and cannot be read on this one, so it is not used. Generate it on this computer..
+        /// </summary>
+        internal static string RegistryPasswordOtherComputer {
+            get {
+                return ResourceManager.GetString("RegistryPasswordOtherComputer", resourceCulture);
             }
         }
         
@@ -8296,6 +8314,24 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The passwords in the connections file are encrypted with the default key, which is public: anyone who gets a copy of the file can decrypt them. To protect them, set a password on the root node of the connection tree (Password protect), or turn on DPAPI protection in Options &gt; Security..
+        /// </summary>
+        internal static string WarningDefaultKeyConnectionsFile {
+            get {
+                return ResourceManager.GetString("WarningDefaultKeyConnectionsFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The passwords in the SQL database are encrypted with the default key, which is public: anyone who can read the database can decrypt them. To protect them, set a password on the root node of the connection tree (Password protect)..
+        /// </summary>
+        internal static string WarningDefaultKeyDatabase {
+            get {
+                return ResourceManager.GetString("WarningDefaultKeyDatabase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to WarnMeOnlyWhenClosingMultipleConnections.
         /// </summary>
         internal static string WarnMeOnlyWhenClosingMultipleConnections {
@@ -8445,6 +8481,87 @@ namespace mRemoteNG.Resources.Language {
         internal static string LogOffFailed {
             get {
                 return ResourceManager.GetString("LogOffFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Network Connection Type.
+        /// </summary>
+        internal static string NetworkConnectionType {
+            get {
+                return ResourceManager.GetString("NetworkConnectionType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connection speed the RDP client reports to the server. With any fixed type the server uses this connection's appearance settings (colors, wallpaper, themes, font smoothing, desktop composition and the other visual options). With "Detect connection quality automatically" the server measures the network and chooses the visual experience itself, ignoring those settings..
+        /// </summary>
+        internal static string PropertyDescriptionNetworkConnectionType {
+            get {
+                return ResourceManager.GetString("PropertyDescriptionNetworkConnectionType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modem (56 Kbps).
+        /// </summary>
+        internal static string RdpNetworkModem {
+            get {
+                return ResourceManager.GetString("RdpNetworkModem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Low-speed broadband (256 Kbps - 2 Mbps).
+        /// </summary>
+        internal static string RdpNetworkBroadbandLow {
+            get {
+                return ResourceManager.GetString("RdpNetworkBroadbandLow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Satellite (2 Mbps - 16 Mbps with high latency).
+        /// </summary>
+        internal static string RdpNetworkSatellite {
+            get {
+                return ResourceManager.GetString("RdpNetworkSatellite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to High-speed broadband (2 Mbps - 10 Mbps).
+        /// </summary>
+        internal static string RdpNetworkBroadbandHigh {
+            get {
+                return ResourceManager.GetString("RdpNetworkBroadbandHigh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WAN (10 Mbps or higher with high latency).
+        /// </summary>
+        internal static string RdpNetworkWan {
+            get {
+                return ResourceManager.GetString("RdpNetworkWan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to LAN (10 Mbps or higher).
+        /// </summary>
+        internal static string RdpNetworkLan {
+            get {
+                return ResourceManager.GetString("RdpNetworkLan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Detect connection quality automatically.
+        /// </summary>
+        internal static string RdpNetworkAutoDetect {
+            get {
+                return ResourceManager.GetString("RdpNetworkAutoDetect", resourceCulture);
             }
         }
     }
