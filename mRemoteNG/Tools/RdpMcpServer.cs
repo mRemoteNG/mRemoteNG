@@ -319,7 +319,7 @@ namespace mRemoteNG.Tools
                     List<RdpLogOffKeys.Key> copy = ParseShortcuts(args["select_all"]?.GetValue<bool>() == true ? "ctrl+a ctrl+c" : "ctrl+c",
                                                                   Ui(() => InputLanguage.CurrentInputLanguage.Handle));
                     // Empty the clipboard first, so the old content can't be mistaken for the copy.
-                    Sta(() => { Clipboard.Clear(); return 0; });
+                    Sta(() => { System.Windows.Forms.Clipboard.Clear(); return 0; });
                     await Task.Delay(300);
                     Ui(() => copying.SendKeyStrokes(copy));
                     for (int i = 0; i < 20; i++)
@@ -329,7 +329,7 @@ namespace mRemoteNG.Tools
                         // control (on the UI thread) is free to fetch it.
                         string copied = Sta(() =>
                         {
-                            try { return Clipboard.ContainsText() ? Clipboard.GetText() : null; }
+                            try { return System.Windows.Forms.Clipboard.ContainsText() ? System.Windows.Forms.Clipboard.GetText() : null; }
                             catch (ExternalException) { return null; } // clipboard busy: try again
                         });
                         if (copied != null) return Result(Text(Truncate(copied)));
@@ -343,7 +343,7 @@ namespace mRemoteNG.Tools
                     Ui(() => RequireClipboard(Resolve(key)));
                     RdpProtocol pasting = await FrontSessionAsync(key);
                     List<RdpLogOffKeys.Key> ctrlV = ParseShortcuts("ctrl+v", Ui(() => InputLanguage.CurrentInputLanguage.Handle));
-                    Sta(() => { Clipboard.SetDataObject(paste, true, 10, 100); return 0; });
+                    Sta(() => { System.Windows.Forms.Clipboard.SetDataObject(paste, true, 10, 100); return 0; });
                     await Task.Delay(300); // the session learns of the new clipboard asynchronously
                     Ui(() => pasting.SendKeyStrokes(ctrlV));
                     return Result(Text($"Pasted {paste.Length} characters."));
