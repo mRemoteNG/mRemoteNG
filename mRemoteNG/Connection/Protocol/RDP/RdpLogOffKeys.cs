@@ -91,7 +91,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
         /// The keys that type <paramref name="character"/>: modifiers down, the key down and up,
         /// modifiers up again (in reverse), so no modifier is left held in the session.
         /// </summary>
-        private static IEnumerable<Key> Type(char character, IntPtr keyboardLayout)
+        internal static IEnumerable<Key> Type(char character, IntPtr keyboardLayout)
         {
             short keyScan = NativeMethods.VkKeyScanEx(character, keyboardLayout);
             if (keyScan == -1)

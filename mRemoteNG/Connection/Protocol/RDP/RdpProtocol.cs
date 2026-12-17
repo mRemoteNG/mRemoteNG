@@ -424,6 +424,26 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         #endregion
 
+        #region AI automation (see Tools.RdpMcpServer)
+
+        internal static RdpProtocol FindLiveSession(ConnectionInfo info)
+        {
+            lock (LiveSessions)
+                return LiveSessions.FirstOrDefault(s => s.connectionInfo?.ConstantID == info.ConstantID);
+        }
+
+        internal bool IsConnected => CanLogOff;
+
+        internal Control RdpControl => Control;
+
+        internal void SendKeyStrokes(IEnumerable<RdpLogOffKeys.Key> keys)
+        {
+            Focus();
+            SendKeys((IMsRdpClientNonScriptable)((AxHost)Control).GetOcx(), keys);
+        }
+
+        #endregion
+
         /// <summary>
         /// Determines if this version of the RDP client
         /// is supported on this machine.
