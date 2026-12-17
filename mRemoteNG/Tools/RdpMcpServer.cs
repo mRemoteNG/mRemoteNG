@@ -269,7 +269,7 @@ namespace mRemoteNG.Tools
                     Ui(() => Runtime.ConnectionInitiator.OpenConnection(info));
                     for (int i = 0; i < 120; i++)
                     {
-                        if (Ui(() => RdpProtocol.FindLiveSession(info)?.IsConnected == true))
+                        if (Ui(() => ShowAiControl(RdpProtocol.FindLiveSession(info))))
                             return Result(Text($"Connected to {info.Name}. Take a screenshot to see the screen."));
                         await Task.Delay(500);
                     }
@@ -395,6 +395,7 @@ namespace mRemoteNG.Tools
             while (DateTime.Now < end)
             {
                 await Task.Delay(500);
+                Ui(() => ShowAiControl(session)); // the command is still the agent at work
                 if (!File.Exists(output)) continue;
                 string result = await File.ReadAllTextAsync(output);
                 File.Delete(output);
@@ -424,6 +425,14 @@ namespace mRemoteNG.Tools
             };
             if (!redirected)
                 throw new InvalidOperationException($"Drive {drive}: is not redirected for {info.Name}: set Disk Drives in its properties in mRemoteNG, then reconnect.");
+        }
+
+        /// <summary>Frames <paramref name="session"/> as driven by the agent, if it is connected.</summary>
+        private static bool ShowAiControl(RdpProtocol session)
+        {
+            if (session?.IsConnected != true) return false;
+            AiControlOverlay.Touch(session.RdpControl);
+            return true;
         }
 
         private static string ListConnections()
@@ -471,6 +480,7 @@ namespace mRemoteNG.Tools
                 RdpProtocol live = RdpProtocol.FindLiveSession(info);
                 if (live?.IsConnected != true)
                     throw new InvalidOperationException($"{info.Name} is not connected. Call connect first.");
+                AiControlOverlay.Touch(live.RdpControl);
                 if (FrmMain.Default.WindowState == FormWindowState.Minimized)
                     FrmMain.Default.WindowState = FormWindowState.Normal;
                 bool hidden = !live.RdpControl.Visible;
