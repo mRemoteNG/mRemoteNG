@@ -22,6 +22,13 @@ namespace mRemoteNG.Properties
             set => this[nameof(Port)] = value;
         }
 
+        [UserScopedSetting, DebuggerNonUserCode, DefaultSettingValue("False")]
+        public bool AllowConnectionEditing
+        {
+            get => (bool)this[nameof(AllowConnectionEditing)];
+            set => this[nameof(AllowConnectionEditing)] = value;
+        }
+
         // ponytail: plain in user.config, which only this Windows user can read; anything running as this user could send keys anyway.
         [UserScopedSetting, DebuggerNonUserCode, DefaultSettingValue("")]
         public string Token

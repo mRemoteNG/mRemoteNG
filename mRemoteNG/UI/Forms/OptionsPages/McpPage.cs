@@ -13,6 +13,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
     public sealed class McpPage : OptionsPage
     {
         private readonly MrngCheckBox _chkEnabled = new() { AutoSize = true, Text = "Enable the MCP server for AI agents (Claude Code, ...)" };
+        private readonly MrngCheckBox _chkEditing = new() { AutoSize = true, Text = "Allow agents to create connections (in an \"AI agents\" folder) and change settings of the connections they can use" };
         private readonly MrngNumericUpDown _numPort = new() { Minimum = 1024, Maximum = 65535, Width = 90 };
         private readonly MrngTextBox _txtToken = new() { ReadOnly = true, Width = 360 };
         private readonly MrngTextBox _txtCommand = new() { ReadOnly = true, Multiline = true, Height = 60, Width = 520, ScrollBars = ScrollBars.Vertical };
@@ -33,6 +34,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
             _chkEnabled.CheckedChanged += (_, _) => Changed();
             _numPort.ValueChanged += (_, _) => Changed();
+            _chkEditing.CheckedChanged += (_, _) => Changed();
 
             TableLayoutPanel layout = new() { Dock = DockStyle.Fill, ColumnCount = 2, AutoScroll = true, Padding = new Padding(8) };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -40,20 +42,22 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
             layout.Controls.Add(_chkEnabled, 0, 0);
             layout.SetColumnSpan(_chkEnabled, 2);
-            layout.Controls.Add(MakeLabel("Port (localhost only):"), 0, 1);
-            layout.Controls.Add(_numPort, 1, 1);
-            layout.Controls.Add(MakeLabel("Token:"), 0, 2);
-            layout.Controls.Add(Row(_txtToken, newToken), 1, 2);
-            layout.Controls.Add(MakeLabel("Claude Code:"), 0, 3);
-            layout.Controls.Add(Row(_txtCommand, copy), 1, 3);
+            layout.Controls.Add(_chkEditing, 0, 1);
+            layout.SetColumnSpan(_chkEditing, 2);
+            layout.Controls.Add(MakeLabel("Port (localhost only):"), 0, 2);
+            layout.Controls.Add(_numPort, 1, 2);
+            layout.Controls.Add(MakeLabel("Token:"), 0, 3);
+            layout.Controls.Add(Row(_txtToken, newToken), 1, 3);
+            layout.Controls.Add(MakeLabel("Claude Code:"), 0, 4);
+            layout.Controls.Add(Row(_txtCommand, copy), 1, 4);
             MrngLabel help = MakeLabel(
                 "The agent only sees RDP connections whose \"AI access\" property (Config panel, category \"AI agents (MCP)\") is Yes, " +
                 "set on the connection or on a folder above it. Everything else, production included, stays invisible to it.\n" +
                 "Anyone holding the token can see and type into those sessions: keep it secret, and use New token to revoke it.");
             help.MaximumSize = new Size(560, 0);
-            layout.Controls.Add(help, 0, 4);
+            layout.Controls.Add(help, 0, 5);
             layout.SetColumnSpan(help, 2);
-            layout.Controls.Add(_lblStatus, 0, 5);
+            layout.Controls.Add(_lblStatus, 0, 6);
             layout.SetColumnSpan(_lblStatus, 2);
 
             Controls.Add(layout);
@@ -69,6 +73,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         public override void LoadSettings()
         {
             _chkEnabled.Checked = OptionsMcpPage.Default.Enabled;
+            _chkEditing.Checked = OptionsMcpPage.Default.AllowConnectionEditing;
             _numPort.Value = Math.Clamp(OptionsMcpPage.Default.Port, 1024, 65535);
             _txtToken.Text = string.IsNullOrEmpty(OptionsMcpPage.Default.Token) ? RdpMcpServer.NewToken() : OptionsMcpPage.Default.Token;
             Changed();
@@ -81,6 +86,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         {
             base.SaveSettings();
             OptionsMcpPage.Default.Enabled = _chkEnabled.Checked;
+            OptionsMcpPage.Default.AllowConnectionEditing = _chkEditing.Checked;
             OptionsMcpPage.Default.Port = (int)_numPort.Value;
             OptionsMcpPage.Default.Token = _txtToken.Text;
             OptionsMcpPage.Default.Save();

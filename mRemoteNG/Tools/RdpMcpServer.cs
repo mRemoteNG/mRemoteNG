@@ -5,6 +5,9 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Reflection;
+using System.ComponentModel;
+using System.Text.Json;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
@@ -19,6 +22,7 @@ using mRemoteNG.Connection.Protocol;
 using mRemoteNG.Connection.Protocol.RDP;
 using mRemoteNG.Container;
 using mRemoteNG.Messages;
+using mRemoteNG.Tree.Root;
 using mRemoteNG.PluginContracts;
 using mRemoteNG.Properties;
 using mRemoteNG.UI.Forms;
@@ -252,7 +256,17 @@ namespace mRemoteNG.Tools
             "inputSchema": { "type": "object", "properties": { "connection": {{ConnectionArg}}, "text": { "type": "string" } }, "required": ["connection", "text"] } },
           { "name": "run_command", "description": "Runs one line of PowerShell in a new window of the remote session (opened with Win+R, as the logged-on user) and returns its output and errors. Chain commands with ';'. Needs the local drive redirected on the connection (the output comes back through \\tsclient). The session must be unlocked and idle.",
             "inputSchema": { "type": "object", "properties": { "connection": {{ConnectionArg}}, "command": { "type": "string" },
-              "timeout_seconds": { "type": "integer", "default": 60 } }, "required": ["connection", "command"] } }
+              "timeout_seconds": { "type": "integer", "default": 60 } }, "required": ["connection", "command"] } },
+          { "name": "get_connection", "description": "Shows a connection's settings, and which of them update_connection may change.",
+            "inputSchema": { "type": "object", "properties": { "connection": {{ConnectionArg}} }, "required": ["connection"] } },
+          { "name": "update_connection", "description": "Changes settings of a connection, e.g. {\"RedirectClipboard\": true, \"Resolution\": \"FitToWindow\"}. Takes effect at the next connect. Address and credentials can only be changed on connections created with create_connection. Needs 'Allow agents to create and edit connections' in mRemoteNG.",
+            "inputSchema": { "type": "object", "properties": { "connection": {{ConnectionArg}}, "properties": { "type": "object" } }, "required": ["connection", "properties"] } },
+          { "name": "create_connection", "description": "Creates an RDP connection in the 'AI agents' folder of mRemoteNG. It must carry its own username and password: it never falls back to the user's default or Windows credentials. Needs 'Allow agents to create and edit connections' in mRemoteNG.",
+            "inputSchema": { "type": "object", "properties": {
+              "name": { "type": "string" }, "hostname": { "type": "string" }, "port": { "type": "integer", "default": 3389 },
+              "username": { "type": "string" }, "password": { "type": "string" }, "domain": { "type": "string" },
+              "properties": { "type": "object", "description": "Other settings, as in update_connection." } },
+              "required": ["name", "hostname", "username", "password"] } }
         ]
         """;
 
@@ -266,6 +280,7 @@ namespace mRemoteNG.Tools
 
                 case "connect":
                     ConnectionInfo info = Ui(() => Resolve(key));
+                    Ui(() => RequireOwnCredentials(info));
                     Ui(() => Runtime.ConnectionInitiator.OpenConnection(info));
                     for (int i = 0; i < 120; i++)
                     {
@@ -351,6 +366,22 @@ namespace mRemoteNG.Tools
                 case "run_command":
                     return Result(Text(await RunCommandAsync(key, args)));
 
+                case "get_connection":
+                    return Result(Text(Ui(() => DescribeConnection(Resolve(key)))));
+
+                case "update_connection":
+                    RequireEditing();
+                    return Result(Text(Ui(() =>
+                    {
+                        ConnectionInfo edited = Resolve(key);
+                        Apply(edited, ParseSettings(args["properties"]));
+                        return $"Updated {edited.Name}. Reconnect for the changes to apply.";
+                    })));
+
+                case "create_connection":
+                    RequireEditing();
+                    return Result(Text(Ui(() => CreateConnection(args))));
+
                 default:
                     throw new ArgumentException($"Unknown tool '{name}'.");
             }
@@ -434,6 +465,147 @@ namespace mRemoteNG.Tools
             AiControlOverlay.Touch(session.RdpControl);
             return true;
         }
+
+        #region Creating and editing connections
+
+        /// <summary>What an agent may change on any connection it can use.</summary>
+        private static readonly string[] EditableProperties =
+        [
+            "Name", "Description", "Panel", "Icon", "Resolution", "AutomaticResize", "Colors", "CacheBitmaps",
+            "DisplayWallpaper", "DisplayThemes", "EnableFontSmoothing", "EnableDesktopComposition",
+            "RedirectClipboard", "RedirectDiskDrives", "RedirectDiskDrivesCustom", "RedirectPrinters", "RedirectSound",
+            "RedirectKeys", "UseConsoleSession", "RdpVersion",
+        ];
+
+        /// <summary>
+        /// Only on connections the agent created: pointing a connection the user set up at another machine
+        /// would hand that connection's saved credentials to a machine the user never allowed.
+        /// </summary>
+        private static readonly string[] AddressProperties = ["Hostname", "Port", "Username", "Password", "Domain"];
+
+        private const string CreatedByAgentKey = "McpCreatedByAgent";
+
+        private static bool CreatedByAgent(ConnectionInfo info) => info.TryGetPluginProperty(CreatedByAgentKey, out _);
+
+        private static void RequireEditing()
+        {
+            if (!OptionsMcpPage.Default.AllowConnectionEditing)
+                throw new InvalidOperationException("Creating and editing connections is off: the user can allow it in mRemoteNG, Options > AI agents (MCP).");
+        }
+
+        /// <summary>
+        /// A connection the agent created must not log on with anything the user didn't give it: with no
+        /// username or password of its own, mRemoteNG would use the Windows or default credentials.
+        /// </summary>
+        private static void RequireOwnCredentials(ConnectionInfo info)
+        {
+            if (CreatedByAgent(info) &&
+                (string.IsNullOrEmpty(info.Username) || string.IsNullOrEmpty(info.Password) || info.ExternalCredentialProvider != ExternalCredentialProvider.None))
+                throw new InvalidOperationException($"{info.Name} was created by an agent and has no username and password of its own: set them with update_connection first.");
+        }
+
+        private static string DescribeConnection(ConnectionInfo info)
+        {
+            bool created = CreatedByAgent(info);
+            StringBuilder text = new();
+            text.AppendLine(created ? "Created by an agent: every setting below can be changed." : "Settings marked [read-only] can't be changed by an agent.");
+            foreach (string name in EditableProperties.Concat(AddressProperties))
+            {
+                if (name == "Password")
+                {
+                    text.AppendLine($"Password = {(string.IsNullOrEmpty(info.Password) ? "(empty)" : "(set)")}{(created ? "" : " [read-only]")}");
+                    continue;
+                }
+                PropertyInfo property = Property(name);
+                string values = property.PropertyType.IsEnum ? $" (one of: {string.Join(", ", Enum.GetNames(property.PropertyType))})" : "";
+                bool editable = created || EditableProperties.Contains(name);
+                text.AppendLine($"{name} = {property.GetValue(info)}{values}{(editable ? "" : " [read-only]")}");
+            }
+            return text.ToString();
+        }
+
+        private static string CreateConnection(JsonNode args)
+        {
+            Dictionary<string, string> settings = ParseSettings(args["properties"]);
+            foreach ((string name, string argument) in new[] { ("Name", "name"), ("Hostname", "hostname"), ("Port", "port"), ("Username", "username"), ("Password", "password"), ("Domain", "domain") })
+                if (args[argument] is JsonNode value)
+                    settings[name] = Plain(value);
+            if (string.IsNullOrWhiteSpace(settings.GetValueOrDefault("Hostname")) ||
+                string.IsNullOrEmpty(settings.GetValueOrDefault("Username")) || string.IsNullOrEmpty(settings.GetValueOrDefault("Password")))
+                throw new ArgumentException("'hostname', 'username' and 'password' are required.");
+
+            ConnectionInfo connection = new();
+            DefaultConnectionInfo.Instance.SaveTo(connection);
+            // Its own values only: nothing inherited from the folder, no credential vault.
+            connection.Inheritance.TurnOffInheritanceCompletely();
+            connection.Protocol = ProtocolType.RDP;
+            connection.Port = 3389;
+            connection.ExternalCredentialProvider = ExternalCredentialProvider.None;
+            connection.SetPluginProperty(CreatedByAgentKey, "True");
+            Apply(connection, settings);
+            connection.SetParent(AgentFolder());
+            return $"Created {connection.Name} (id {connection.ConstantID}) in the 'AI agents' folder.";
+        }
+
+        /// <summary>The "AI agents" folder at the top of the tree, open to agents, created on first use.</summary>
+        private static ContainerInfo AgentFolder()
+        {
+            RootNodeInfo root = Runtime.ConnectionsService.ConnectionTreeModel.RootNodes.OfType<RootNodeInfo>().First();
+            ContainerInfo folder = root.Children.OfType<ContainerInfo>().FirstOrDefault(CreatedByAgent);
+            if (folder != null) return folder;
+
+            folder = new ContainerInfo();
+            DefaultConnectionInfo.Instance.SaveTo(folder);
+            folder.Name = "AI agents";
+            folder.SetPluginProperty(CreatedByAgentKey, "True");
+            folder.SetPluginProperty(AccessProperty.Key, "True");
+            folder.SetParent(root);
+            return folder;
+        }
+
+        /// <summary>Checks every setting before changing any, so a bad one leaves the connection as it was.</summary>
+        private static void Apply(ConnectionInfo connection, Dictionary<string, string> settings)
+        {
+            bool created = CreatedByAgent(connection);
+            List<(PropertyInfo property, object value)> changes = new();
+            foreach ((string name, string text) in settings)
+            {
+                bool allowed = EditableProperties.Contains(name) || (created && AddressProperties.Contains(name));
+                if (!allowed)
+                    throw new ArgumentException(AddressProperties.Contains(name)
+                        ? $"'{name}' can only be changed on connections created with create_connection."
+                        : $"'{name}' can't be changed by an agent. It may change: {string.Join(", ", EditableProperties)}.");
+
+                PropertyInfo property = Property(name);
+                object value;
+                try { value = TypeDescriptor.GetConverter(property.PropertyType).ConvertFromInvariantString(text); }
+                catch (Exception ex) { throw new ArgumentException($"'{text}' is not a valid {name}: {ex.Message}"); }
+                changes.Add((property, value));
+            }
+
+            foreach ((PropertyInfo property, object value) in changes)
+            {
+                // A setting the connection inherits would keep showing the folder's value.
+                PropertyInfo inherits = typeof(ConnectionInfoInheritance).GetProperty(property.Name);
+                if (inherits?.PropertyType == typeof(bool)) inherits.SetValue(connection.Inheritance, false);
+                property.SetValue(connection, value);
+            }
+        }
+
+        private static PropertyInfo Property(string name) =>
+            typeof(ConnectionInfo).GetProperties().First(p => p.Name == name);
+
+        private static Dictionary<string, string> ParseSettings(JsonNode properties)
+        {
+            if (properties is null) return new();
+            if (properties is not JsonObject settings) throw new ArgumentException("'properties' must be an object of setting names and values.");
+            return settings.ToDictionary(p => p.Key, p => p.Value is null ? "" : Plain(p.Value));
+        }
+
+        private static string Plain(JsonNode value) =>
+            value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString();
+
+        #endregion
 
         private static string ListConnections()
         {
