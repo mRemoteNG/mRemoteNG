@@ -19,6 +19,7 @@
 		public TType UseConsoleSession { get; set; }
 		public TType RDPAuthenticationLevel { get; set; }
 		public TType RDPMinutesToIdleTimeout { get; set; }
+		public TType RDPConnectionTimeout { get; set; }
 		public TType RDPAlertIdleTimeout { get; set; }
 		public TType LoadBalanceInfo { get; set; }
 		public TType RenderingEngine { get; set; }

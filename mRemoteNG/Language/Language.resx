@@ -2652,6 +2652,12 @@ Nightly Channel includes Alphas, Betas &amp; Release Candidates.</value>
   <data name="RdpReconnectionCount" xml:space="preserve">
     <value>RDP reconnection count:</value>
   </data>
+  <data name="RdpConnectionTimeoutSeconds" xml:space="preserve">
+    <value>Connection timeout (seconds)</value>
+  </data>
+  <data name="PropertyDescriptionRdpConnectionTimeout" xml:space="preserve">
+    <value>The number of seconds to wait for this RDP connection to be established, including the time a login prompt stays open. Servers that are slow to log in, such as older Windows Server versions, may need more than the default. Use 0 for the global RDP connection timeout from Options &gt; Connections.</value>
+  </data>
   <data name="RdpConnectionTimeout" xml:space="preserve">
     <value>RDP connection timeout</value>
   </data>
