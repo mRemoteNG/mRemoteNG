@@ -354,7 +354,8 @@ namespace mRemoteNG.Connection
                 return;
 
             ConnectionWindow panel = null;
-            if (!string.IsNullOrEmpty(panelName))
+            // Passing a panel would override the choice made in the dialog, and create a panel that stays empty
+            if (!string.IsNullOrEmpty(panelName) && ReopensInSavedPanel)
             {
                 panel = Runtime.WindowList.FromString(panelName) as ConnectionWindow
                         ?? _panelAdder.AddPanel(panelName, showImmediately: floatingPlacement == null);
@@ -403,11 +404,28 @@ namespace mRemoteNG.Connection
         /// New connections get the default panel's name as their Panel, so only another name is a panel
         /// chosen for the connection. Connections with the default name open in the selected panel.
         /// </summary>
+        /// <remarks>
+        /// The default is the name of the General panel, and also the translated name of it, which is what
+        /// new connections are given in a language other than English (for example "Allgemein").
+        /// </remarks>
         internal static bool HasOwnPanel(ConnectionInfo connectionInfo)
         {
-            return !string.IsNullOrEmpty(connectionInfo.Panel) &&
-                   !string.Equals(connectionInfo.Panel, PanelAdder.DefaultPanelName, System.StringComparison.OrdinalIgnoreCase);
+            return HasOwnPanel(connectionInfo, Language.General);
         }
+
+        internal static bool HasOwnPanel(ConnectionInfo connectionInfo, string translatedDefaultPanelName)
+        {
+            string panel = connectionInfo.Panel;
+            return !string.IsNullOrEmpty(panel) &&
+                   !string.Equals(panel, PanelAdder.DefaultPanelName, System.StringComparison.OrdinalIgnoreCase) &&
+                   !string.Equals(panel, translatedDefaultPanelName, System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// A connection of the previous session reopens in the panel it was in, unless the panel selection
+        /// dialog is always shown: then the user chooses the panel, as for any connection that is opened.
+        /// </summary>
+        internal static bool ReopensInSavedPanel => !Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelSelectionDlg;
 
         private static ConnectionWindow GetSelectedPanel()
         {
