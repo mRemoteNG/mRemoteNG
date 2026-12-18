@@ -15,7 +15,8 @@ namespace mRemoteNG.UI.Window
     [SupportedOSPlatform("windows")]
     public class ConnectionSearchWindow : BaseWindow
     {
-        // Room for the search bar plus the pane's caption, used for the first split under the tree
+        // Room for the search bar plus the pane's caption, used for the first split under the tree, in
+        // logical pixels (96 DPI); scaled to the screen with LogicalToDeviceUnits
         private const int PreferredPaneHeight = 60;
 
         private readonly ConnectionTreeWindow _treeWindow;

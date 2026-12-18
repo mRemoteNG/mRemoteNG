@@ -55,6 +55,68 @@ namespace mRemoteNGTests.UI.Window
         }
 
         [Test]
+        public void SearchBoxIsATabStopOnlyWhileItIsInTheSearchWindow()
+        {
+            // DockPanelSuite gives the focus to a window's tab stops only
+            bool tabStopInTreeWindow = _treeWindow.txtSearch.TabStop;
+
+            _searchWindow.ShowIn(_dockPanel);
+            Assert.That(_treeWindow.txtSearch.TabStop, Is.True, "in the search window");
+
+            _searchWindow.Hide();
+            Assert.That(_treeWindow.txtSearch.TabStop, Is.EqualTo(tabStopInTreeWindow), "back in the Connections window");
+        }
+
+
+        [Test]
+        public void AutoHiddenSearchWindowIsSlidOutToTakeTheFocus()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _searchWindow.DockState = DockState.DockLeftAutoHide;
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.Not.SameAs(_searchWindow), "collapsed to begin with");
+
+            _treeWindow.FocusSearchBox();
+
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.SameAs(_searchWindow));
+        }
+
+        [Test]
+        public void RevealShowsAHiddenWindow()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _searchWindow.Hide();
+            Assert.That(_searchWindow.IsHidden, Is.True);
+
+            DockContentReveal.Reveal(_searchWindow);
+
+            Assert.That(_searchWindow.IsHidden, Is.False);
+        }
+
+        [Test]
+        public void EscapeBringsAnAutoHiddenConnectionsWindowBack()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _treeWindow.DockState = DockState.DockLeftAutoHide;
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.Not.SameAs(_treeWindow), "collapsed to begin with");
+
+            _treeWindow.FocusConnectionTree();
+
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.SameAs(_treeWindow));
+        }
+
+        [Test]
+        public void EscapeShowsAHiddenConnectionsWindow()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _treeWindow.Hide();
+            Assert.That(_treeWindow.IsHidden, Is.True);
+
+            _treeWindow.FocusConnectionTree();
+
+            Assert.That(_treeWindow.IsHidden, Is.False);
+        }
+
+        [Test]
         public void ShowingTheSearchWindowMovesTheSearchBarIntoIt()
         {
             _searchWindow.ShowIn(_dockPanel);

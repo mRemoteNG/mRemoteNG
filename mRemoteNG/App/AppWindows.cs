@@ -463,8 +463,15 @@ namespace mRemoteNG.App
 
         private static ConnectionSearchWindow? _searchForm;
 
-        internal static ConnectionSearchWindow SearchForm =>
-            _searchForm is { IsDisposed: false } ? _searchForm : (_searchForm = new ConnectionSearchWindow(TreeForm));
+        internal static ConnectionSearchWindow SearchForm
+        {
+            get
+            {
+                if (_searchForm is not { IsDisposed: false })
+                    _searchForm = new ConnectionSearchWindow(TreeForm);
+                return _searchForm;
+            }
+        }
 
         internal static ConnectionSearchWindow? ExistingSearchForm => _searchForm;
 

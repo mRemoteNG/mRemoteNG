@@ -82,10 +82,19 @@ namespace mRemoteNG.UI.Window
         /// </summary>
         internal bool SearchBarIsHostedHere => searchBoxLayoutPanel.Parent == this;
 
+        // The search box is not a tab stop in the Connections window, where the tree takes the focus first.
+        // In the search window it is the only control, and DockPanelSuite gives the focus to a window's
+        // tab stops only, so it has to be one there.
+        private bool _searchBoxTabStopWhenEmbedded;
+
         internal void MoveSearchBarTo(Control host)
         {
             if (IsDisposed || host == null || searchBoxLayoutPanel.Parent == host)
                 return;
+
+            if (SearchBarIsHostedHere)
+                _searchBoxTabStopWhenEmbedded = txtSearch.TabStop;
+            txtSearch.TabStop = true;
 
             SuspendLayout();
             host.SuspendLayout();
@@ -100,6 +109,8 @@ namespace mRemoteNG.UI.Window
             if (IsDisposed || searchBoxLayoutPanel.IsDisposed || SearchBarIsHostedHere)
                 return;
 
+            txtSearch.TabStop = _searchBoxTabStopWhenEmbedded;
+
             SuspendLayout();
             Controls.Add(searchBoxLayoutPanel);
             // Docked controls are laid out from the highest z-order index down. Keep the search bar
@@ -109,20 +120,23 @@ namespace mRemoteNG.UI.Window
             ResumeLayout(true);
         }
 
-        private void FocusSearchBox()
+        internal void FocusSearchBox()
         {
-            // The search bar may be in the search window, which can be floating or auto-hidden
+            // The search bar may be in the search window, which can be floating, auto-hidden or hidden
             if (!SearchBarIsHostedHere && searchBoxLayoutPanel.Parent is DockContent searchWindow)
-            {
-                if (searchWindow.DockPanel != null &&
-                    searchWindow.DockState is DockState.DockLeftAutoHide or DockState.DockRightAutoHide or
-                                              DockState.DockTopAutoHide or DockState.DockBottomAutoHide)
-                    searchWindow.DockPanel.ActiveAutoHideContent = searchWindow;
-
-                searchWindow.Activate();
-            }
+                DockContentReveal.Reveal(searchWindow);
 
             txtSearch.Focus();
+        }
+
+        /// <summary>
+        /// Gives the focus back to the tree. Pressing Escape in the search box does that, and the search box
+        /// may be in the search window while this window is hidden or auto-hidden.
+        /// </summary>
+        internal void FocusConnectionTree()
+        {
+            DockContentReveal.Reveal(this);
+            ConnectionTree.Focus();
         }
 
 
@@ -345,7 +359,7 @@ namespace mRemoteNG.UI.Window
                 {
                     case Keys.Escape:
                         e.Handled = true;
-                        ConnectionTree.Focus();
+                        FocusConnectionTree();
                         break;
                     case Keys.Up:
                         {
