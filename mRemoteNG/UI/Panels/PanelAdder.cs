@@ -63,11 +63,28 @@ namespace mRemoteNG.UI.Panels
             if (string.IsNullOrEmpty(title))
                 return;
             connectionForm.SetFormText(title.Replace("&", "&&"));
-            connectionForm.CloseButton = !connectionForm.IsGeneralPanel;
-            connectionForm.CloseButtonVisible = !connectionForm.IsGeneralPanel;
+            UpdateCloseControls(connectionForm);
         }
 
-        private static void BuildConnectionWindowContextMenu(DockContent pnlcForm)
+        internal const string CloseMenuItemName = "cMenConnectionPanelClose";
+
+        /// <summary>
+        /// Shows the close button and the Close menu item of a panel unless it is the General panel, which
+        /// cannot be closed. Whether a panel is the General panel depends on its name, so this has to run
+        /// whenever the name changes.
+        /// </summary>
+        internal static void UpdateCloseControls(ConnectionWindow panel)
+        {
+            bool canClose = !panel.IsGeneralPanel;
+            panel.CloseButton = canClose;
+            panel.CloseButtonVisible = canClose;
+
+            ToolStripItem closeMenuItem = panel.TabPageContextMenuStrip?.Items.Find(CloseMenuItemName, false).FirstOrDefault();
+            if (closeMenuItem != null)
+                closeMenuItem.Visible = canClose;
+        }
+
+        internal static void BuildConnectionWindowContextMenu(DockContent pnlcForm)
         {
             ContextMenuStrip cMen = new();
             ToolStripMenuItem cMenRen = CreateRenameMenuItem(pnlcForm);
@@ -75,12 +92,9 @@ namespace mRemoteNG.UI.Panels
             ToolStripMenuItem cMenClose = CreateCloseMenuItem(pnlcForm);
             cMen.Items.AddRange(new ToolStripItem[] {cMenRen, cMenScreens, cMenClose});
 
-            if (pnlcForm is ConnectionWindow connectionWindow && connectionWindow.IsGeneralPanel)
-            {
-                cMenClose.Visible = false;
-            }
-
             pnlcForm.TabPageContextMenuStrip = cMen;
+            if (pnlcForm is ConnectionWindow connectionWindow)
+                UpdateCloseControls(connectionWindow);
         }
 
         private static ToolStripMenuItem CreateScreensMenuItem(DockContent pnlcForm)
@@ -114,6 +128,7 @@ namespace mRemoteNG.UI.Panels
         {
             ToolStripMenuItem cMenClose = new()
             {
+                Name = CloseMenuItemName,
                 Text = Language._Close,
                 Image = Properties.Resources.Close_16x,
                 Tag = pnlcForm
@@ -130,7 +145,11 @@ namespace mRemoteNG.UI.Panels
 
                 using (FrmInputBox newTitle = new(Language.NewTitle, Language.NewTitle + ":", ""))
                     if (newTitle.ShowDialog() == DialogResult.OK && !string.IsNullOrEmpty(newTitle.returnValue))
+                    {
                         conW.SetFormText(newTitle.returnValue.Replace("&", "&&"));
+                        // A panel renamed from or to "General" gains or loses its close controls
+                        UpdateCloseControls(conW);
+                    }
             }
             catch (Exception ex)
             {
