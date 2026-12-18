@@ -110,7 +110,15 @@ namespace mRemoteNG.Connection
 
             System.Threading.Tasks.Task finished = await System.Threading.Tasks.Task.WhenAny(
                 outcome.Task, System.Threading.Tasks.Task.Delay(OutcomeWaitLimit));
-            return finished == outcome.Task && outcome.Task.Result;
+            if (finished != outcome.Task)
+            {
+                // The next connection is about to start. An attempt that is still preparing, for instance
+                // reading credentials, must not carry on later and show its prompt on top of that one.
+                outcome.Abandon();
+                return false;
+            }
+
+            return outcome.Task.Result;
         }
 
         /// <summary>
@@ -140,6 +148,7 @@ namespace mRemoteNG.Connection
             try
             {
                 await Runtime.PluginService.ResolveConnectionAddressAsync(connectionInfo);
+                if (outcome?.IsAbandoned == true) return;
 
                 if (string.IsNullOrEmpty(connectionInfo.Hostname))
                 {
@@ -221,6 +230,11 @@ namespace mRemoteNG.Connection
                     // The protocol is attached to the tab only afterwards, so that nothing in the UI reaches it before Initialize.
                     await protocolSshTunnel.ReadExternalCredentialsAsync(connectionInfoSshTunnel);
                     if (connectionContainer.IsDisposed) return;
+                    if (outcome?.IsAbandoned == true)
+                    {
+                        AbandonOpeningTab(connectionContainer);
+                        return;
+                    }
 
                     BuildConnectionInterfaceController(connectionInfoSshTunnel, protocolSshTunnel, connectionContainer);
                     protocolSshTunnel.InterfaceControl.OriginalInfo = connectionInfoSshTunnel;
@@ -249,6 +263,12 @@ namespace mRemoteNG.Connection
                     System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
                     while (stopwatch.ElapsedMilliseconds < 60000)
                     {
+                        if (outcome?.IsAbandoned == true)
+                        {
+                            protocolSshTunnel.Close();
+                            return;
+                        }
+
                         // confirm that SSH connection is still active
                         // works only if putty is connfigured to always close window on exit
                         // else, if connection attempt fails, window remains open and putty process remains running, and we cannot know that connection is already doomed
@@ -305,6 +325,11 @@ namespace mRemoteNG.Connection
                 // The protocol is attached to the tab only afterwards, so that nothing in the UI reaches it before Initialize.
                 await newProtocol.ReadExternalCredentialsAsync(connectionInfo);
                 if (connectionContainer.IsDisposed) return;
+                if (outcome?.IsAbandoned == true)
+                {
+                    AbandonOpeningTab(connectionContainer);
+                    return;
+                }
 
                 BuildConnectionInterfaceController(connectionInfo, newProtocol, connectionContainer);
                 // in case of connection through SSH tunnel the connectionInfo was modified but connectionInfoOriginal in all cases retains the original info
@@ -429,14 +454,27 @@ namespace mRemoteNG.Connection
             private readonly System.Threading.Tasks.TaskCompletionSource<bool> _completion =
                 new(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
             private bool _connectStarted;
+            private volatile bool _abandoned;
 
             public System.Threading.Tasks.Task<bool> Task => _completion.Task;
+
+            /// <summary>The waiting for this attempt was given up on, so it must not start connecting.</summary>
+            public bool IsAbandoned => _abandoned;
+
+            public void Abandon() => _abandoned = true;
 
             public void Watch(ProtocolBase protocol)
             {
                 protocol.Connected += _ => _completion.TrySetResult(true);
                 protocol.Disconnected += (_, _, _) => _completion.TrySetResult(false);
-                protocol.ErrorOccured += (_, _, _) => _completion.TrySetResult(false);
+                // Protocols also report problems they carry on after, such as a credential provider that
+                // could not be read before the login prompt is shown, with error code 0. Only an error
+                // with a code, such as a fatal RDP error, ends the attempt.
+                protocol.ErrorOccured += (_, _, errorCode) =>
+                {
+                    if (errorCode is > 0)
+                        _completion.TrySetResult(false);
+                };
                 protocol.Closed += _ => _completion.TrySetResult(false);
             }
 
@@ -545,6 +583,14 @@ namespace mRemoteNG.Connection
                 ((ConnectionTab)connectionContainer).Icon = extT.Icon;
 
             return connectionContainer;
+        }
+
+        // Closes the tab of an attempt that was given up on before it started connecting, without asking
+        private static void AbandonOpeningTab(Control connectionContainer)
+        {
+            if (connectionContainer is not ConnectionTab { IsDisposed: false } tab) return;
+            tab.silentClose = true;
+            tab.Close();
         }
 
         // Until OpenConnection is done with it, opening the connection again switches to this tab (SwitchToOpenConnection)

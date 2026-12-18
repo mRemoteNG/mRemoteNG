@@ -48,6 +48,36 @@ namespace mRemoteNGTests.Connection
             Assert.That(await _outcome.Task, Is.False);
         }
 
+        [TestCase(0)]
+        [TestCase(null)]
+        public void ErrorWithoutACodeDoesNotEndTheAttempt(int? errorCode)
+        {
+            // A protocol reports an unreadable credential provider with code 0 and shows its login prompt anyway
+            _outcome.ConnectStarted();
+            _protocol.RaiseError(errorCode);
+
+            Assert.That(_outcome.Task.IsCompleted, Is.False);
+        }
+
+        [Test]
+        public async Task ErrorWithACodeEndsTheAttempt()
+        {
+            _outcome.ConnectStarted();
+            _protocol.RaiseError(5);
+
+            Assert.That(await _outcome.Task, Is.False);
+        }
+
+        [Test]
+        public void AnAttemptIsNotAbandonedUntilTheWaitGivesUpOnIt()
+        {
+            Assert.That(_outcome.IsAbandoned, Is.False);
+
+            _outcome.Abandon();
+
+            Assert.That(_outcome.IsAbandoned, Is.True);
+        }
+
         [Test]
         public async Task ClosedIsFailure()
         {
@@ -87,7 +117,7 @@ namespace mRemoteNGTests.Connection
         {
             public void RaiseConnected() => Event_Connected(this);
             public void RaiseDisconnected() => Event_Disconnected(this, "timed out", 264);
-            public void RaiseError() => Event_ErrorOccured(this, "error", 1);
+            public void RaiseError(int? errorCode = 1) => Event_ErrorOccured(this, "error", errorCode);
             public void RaiseClosed() => Event_Closed(this);
         }
     }
