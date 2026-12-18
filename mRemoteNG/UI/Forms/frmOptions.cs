@@ -58,6 +58,7 @@ namespace mRemoteNG.UI.Forms
                 nameof(ThemePage),
                 nameof(SecurityPage),
                 nameof(PluginsPage),
+                nameof(McpPage),
                 nameof(AdvancedPage),
                 nameof(BackupPage)
             };
@@ -289,6 +290,11 @@ namespace mRemoteNG.UI.Forms
                 case "PluginsPage":
                     {
                         page = new PluginsPage { Dock = DockStyle.Fill };
+                        break;
+                    }
+                case "McpPage":
+                    {
+                        page = new McpPage { Dock = DockStyle.Fill };
                         break;
                     }
                 case "BackupPage":
