@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.Versioning;
 using System.Windows.Forms;
@@ -25,14 +26,14 @@ namespace mRemoteNG.UI.Forms
 
         private readonly Control _session;
         private readonly Timer _timer = new() { Interval = 200 };
-        private DateTime _lastAction;
+        private readonly Stopwatch _sinceLastAction = new();
 
         /// <summary>Shows or keeps up the frame around <paramref name="session"/>. UI thread only.</summary>
         internal static void Touch(Control session)
         {
             if (!Overlays.TryGetValue(session, out AiControlOverlay overlay) || overlay.IsDisposed)
                 Overlays[session] = overlay = new AiControlOverlay(session);
-            overlay._lastAction = DateTime.Now;
+            overlay._sinceLastAction.Restart();
             overlay.Follow();
         }
 
@@ -74,7 +75,7 @@ namespace mRemoteNG.UI.Forms
         private void Follow()
         {
             Form window = _session.TopLevelControl as Form;
-            bool show = DateTime.Now - _lastAction < ShowFor && _session.Visible &&
+            bool show = _sinceLastAction.Elapsed < ShowFor && _session.Visible &&
                         window is { WindowState: not FormWindowState.Minimized };
             if (!show)
             {

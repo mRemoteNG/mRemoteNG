@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -279,27 +280,10 @@ namespace mRemoteNG.Tools
                     return Result(Text(Ui(ListConnections)));
 
                 case "connect":
-                    ConnectionInfo info = Ui(() => Resolve(key));
-                    Ui(() => RequireOwnCredentials(info));
-                    Ui(() => Runtime.ConnectionInitiator.OpenConnection(info));
-                    for (int i = 0; i < 120; i++)
-                    {
-                        if (Ui(() => ShowAiControl(RdpProtocol.FindLiveSession(info))))
-                            return Result(Text($"Connected to {info.Name}. Take a screenshot to see the screen."));
-                        await Task.Delay(500);
-                    }
-                    return Result(Text($"{info.Name} is still connecting (or waiting on a prompt in mRemoteNG). Try screenshot in a moment."));
+                    return Result(Text(await ConnectAsync(key)));
 
                 case "screenshot":
-                    RdpProtocol shot = await FrontSessionAsync(key);
-                    using (Bitmap bitmap = Ui(() => Capture(shot.RdpControl)))
-                    using (MemoryStream png = new())
-                    {
-                        bitmap.Save(png, ImageFormat.Png);
-                        return Result(
-                            new JsonObject { ["type"] = "image", ["mimeType"] = "image/png", ["data"] = Convert.ToBase64String(png.ToArray()) },
-                            Text($"{bitmap.Width}x{bitmap.Height} px"));
-                    }
+                    return await ScreenshotAsync(key);
 
                 case "click":
                     RdpProtocol clicked = await FrontSessionAsync(key);
@@ -329,39 +313,10 @@ namespace mRemoteNG.Tools
                     return Result(Text("Pressed."));
 
                 case "read_clipboard":
-                    Ui(() => RequireClipboard(Resolve(key)));
-                    RdpProtocol copying = await FrontSessionAsync(key);
-                    List<RdpLogOffKeys.Key> copy = ParseShortcuts(args["select_all"]?.GetValue<bool>() == true ? "ctrl+a ctrl+c" : "ctrl+c",
-                                                                  Ui(() => InputLanguage.CurrentInputLanguage.Handle));
-                    // Empty the clipboard first, so the old content can't be mistaken for the copy.
-                    Sta(() => { System.Windows.Forms.Clipboard.Clear(); return 0; });
-                    await Task.Delay(300);
-                    Ui(() => copying.SendKeyStrokes(copy));
-                    for (int i = 0; i < 20; i++)
-                    {
-                        await Task.Delay(250);
-                        // The session sends the text only when it is read: on our own thread, so the RDP
-                        // control (on the UI thread) is free to fetch it.
-                        string copied = Sta(() =>
-                        {
-                            try { return System.Windows.Forms.Clipboard.ContainsText() ? System.Windows.Forms.Clipboard.GetText() : null; }
-                            catch (ExternalException) { return null; } // clipboard busy: try again
-                        });
-                        if (copied != null) return Result(Text(Truncate(copied)));
-                    }
-                    throw new InvalidOperationException("Nothing was copied: select something first (or pass select_all), " +
-                                                        "and check that the server allows clipboard redirection.");
+                    return Result(Text(await ReadClipboardAsync(key, args["select_all"]?.GetValue<bool>() ?? false)));
 
                 case "paste_text":
-                    string paste = args["text"]?.GetValue<string>();
-                    if (string.IsNullOrEmpty(paste)) throw new ArgumentException("'text' is required.");
-                    Ui(() => RequireClipboard(Resolve(key)));
-                    RdpProtocol pasting = await FrontSessionAsync(key);
-                    List<RdpLogOffKeys.Key> ctrlV = ParseShortcuts("ctrl+v", Ui(() => InputLanguage.CurrentInputLanguage.Handle));
-                    Sta(() => { System.Windows.Forms.Clipboard.SetDataObject(paste, true, 10, 100); return 0; });
-                    await Task.Delay(300); // the session learns of the new clipboard asynchronously
-                    Ui(() => pasting.SendKeyStrokes(ctrlV));
-                    return Result(Text($"Pasted {paste.Length} characters."));
+                    return Result(Text(await PasteTextAsync(key, args["text"]?.GetValue<string>())));
 
                 case "run_command":
                     return Result(Text(await RunCommandAsync(key, args)));
@@ -385,6 +340,71 @@ namespace mRemoteNG.Tools
                 default:
                     throw new ArgumentException($"Unknown tool '{name}'.");
             }
+        }
+
+        private static async Task<string> ConnectAsync(string key)
+        {
+            ConnectionInfo info = Ui(() => Resolve(key));
+            Ui(() => RequireOwnCredentials(info));
+            Ui(() => Runtime.ConnectionInitiator.OpenConnection(info));
+            for (int i = 0; i < 120; i++)
+            {
+                if (Ui(() => ShowAiControl(RdpProtocol.FindLiveSession(info))))
+                    return $"Connected to {info.Name}. Take a screenshot to see the screen.";
+                await Task.Delay(500);
+            }
+            return $"{info.Name} is still connecting (or waiting on a prompt in mRemoteNG). Try screenshot in a moment.";
+        }
+
+        private static async Task<JsonNode> ScreenshotAsync(string key)
+        {
+            RdpProtocol session = await FrontSessionAsync(key);
+            using Bitmap bitmap = Ui(() => Capture(session.RdpControl));
+            using MemoryStream png = new();
+            bitmap.Save(png, ImageFormat.Png);
+            return Result(
+                new JsonObject { ["type"] = "image", ["mimeType"] = "image/png", ["data"] = Convert.ToBase64String(png.ToArray()) },
+                Text($"{bitmap.Width}x{bitmap.Height} px"));
+        }
+
+        private static async Task<string> ReadClipboardAsync(string key, bool selectAll)
+        {
+            Ui(() => RequireClipboard(Resolve(key)));
+            RdpProtocol session = await FrontSessionAsync(key);
+            List<RdpLogOffKeys.Key> copy = ParseShortcuts(selectAll ? "ctrl+a ctrl+c" : "ctrl+c",
+                                                          Ui(() => InputLanguage.CurrentInputLanguage.Handle));
+            // Empty the clipboard first, so the old content can't be mistaken for the copy.
+            Sta(() => { System.Windows.Forms.Clipboard.Clear(); return 0; });
+            await Task.Delay(300);
+            Ui(() => session.SendKeyStrokes(copy));
+            for (int i = 0; i < 20; i++)
+            {
+                await Task.Delay(250);
+                // The session sends the text only when it is read: on our own thread, so the RDP
+                // control (on the UI thread) is free to fetch it.
+                string copied = Sta(ReadClipboardText);
+                if (copied != null) return Truncate(copied);
+            }
+            throw new InvalidOperationException("Nothing was copied: select something first (or pass select_all), " +
+                                                "and check that the server allows clipboard redirection.");
+        }
+
+        private static string ReadClipboardText()
+        {
+            try { return System.Windows.Forms.Clipboard.ContainsText() ? System.Windows.Forms.Clipboard.GetText() : null; }
+            catch (ExternalException) { return null; } // clipboard busy: try again
+        }
+
+        private static async Task<string> PasteTextAsync(string key, string text)
+        {
+            if (string.IsNullOrEmpty(text)) throw new ArgumentException("'text' is required.");
+            Ui(() => RequireClipboard(Resolve(key)));
+            RdpProtocol session = await FrontSessionAsync(key);
+            List<RdpLogOffKeys.Key> ctrlV = ParseShortcuts("ctrl+v", Ui(() => InputLanguage.CurrentInputLanguage.Handle));
+            Sta(() => { System.Windows.Forms.Clipboard.SetDataObject(text, true, 10, 100); return 0; });
+            await Task.Delay(300); // the session learns of the new clipboard asynchronously
+            Ui(() => session.SendKeyStrokes(ctrlV));
+            return $"Pasted {text.Length} characters.";
         }
 
         /// <summary>
@@ -422,8 +442,8 @@ namespace mRemoteNG.Tools
             await Task.Delay(2000);
             Ui(() => session.SendKeyStrokes(typed));
 
-            DateTime end = DateTime.Now.AddSeconds(timeout);
-            while (DateTime.Now < end)
+            Stopwatch waited = Stopwatch.StartNew();
+            while (waited.Elapsed.TotalSeconds < timeout)
             {
                 await Task.Delay(500);
                 Ui(() => ShowAiControl(session)); // the command is still the agent at work
@@ -451,7 +471,7 @@ namespace mRemoteNG.Tools
             bool redirected = info.RedirectDiskDrives switch
             {
                 RDPDiskDrives.None => false,
-                RDPDiskDrives.Custom => info.RedirectDiskDrivesCustom?.Contains(drive, StringComparison.OrdinalIgnoreCase) == true,
+                RDPDiskDrives.Custom => info.RedirectDiskDrivesCustom is { } drives && drives.Contains(drive, StringComparison.OrdinalIgnoreCase),
                 _ => true,
             };
             if (!redirected)
@@ -481,7 +501,7 @@ namespace mRemoteNG.Tools
         /// Only on connections the agent created: pointing a connection the user set up at another machine
         /// would hand that connection's saved credentials to a machine the user never allowed.
         /// </summary>
-        private static readonly string[] AddressProperties = ["Hostname", "Port", "Username", "Password", "Domain"];
+        private static readonly string[] AddressProperties = ["Hostname", "Port", "Username", nameof(ConnectionInfo.Password), "Domain"];
 
         private const string CreatedByAgentKey = "McpCreatedByAgent";
 
@@ -511,7 +531,7 @@ namespace mRemoteNG.Tools
             text.AppendLine(created ? "Created by an agent: every setting below can be changed." : "Settings marked [read-only] can't be changed by an agent.");
             foreach (string name in EditableProperties.Concat(AddressProperties))
             {
-                if (name == "Password")
+                if (name == nameof(ConnectionInfo.Password))
                 {
                     text.AppendLine($"Password = {(string.IsNullOrEmpty(info.Password) ? "(empty)" : "(set)")}{(created ? "" : " [read-only]")}");
                     continue;
@@ -527,11 +547,11 @@ namespace mRemoteNG.Tools
         private static string CreateConnection(JsonNode args)
         {
             Dictionary<string, string> settings = ParseSettings(args["properties"]);
-            foreach ((string name, string argument) in new[] { ("Name", "name"), ("Hostname", "hostname"), ("Port", "port"), ("Username", "username"), ("Password", "password"), ("Domain", "domain") })
+            foreach ((string name, string argument) in new[] { ("Name", "name"), ("Hostname", "hostname"), ("Port", "port"), ("Username", "username"), (nameof(ConnectionInfo.Password), "password"), ("Domain", "domain") })
                 if (args[argument] is JsonNode value)
                     settings[name] = Plain(value);
             if (string.IsNullOrWhiteSpace(settings.GetValueOrDefault("Hostname")) ||
-                string.IsNullOrEmpty(settings.GetValueOrDefault("Username")) || string.IsNullOrEmpty(settings.GetValueOrDefault("Password")))
+                string.IsNullOrEmpty(settings.GetValueOrDefault("Username")) || string.IsNullOrEmpty(settings.GetValueOrDefault(nameof(ConnectionInfo.Password))))
                 throw new ArgumentException("'hostname', 'username' and 'password' are required.");
 
             ConnectionInfo connection = new();
@@ -612,7 +632,7 @@ namespace mRemoteNG.Tools
             StringBuilder list = new();
             foreach (ConnectionInfo info in RdpConnections())
             {
-                string state = RdpProtocol.FindLiveSession(info)?.IsConnected == true ? "connected" : "not connected";
+                string state = RdpProtocol.FindLiveSession(info) is { IsConnected: true } ? "connected" : "not connected";
                 list.AppendLine($"{info.Name} | {info.Hostname} | id {info.ConstantID} | {state}");
             }
             return list.Length == 0 ? "No RDP connection allows AI access. In mRemoteNG, set \"AI access\" to Yes on the connections or folders the agent may use." : list.ToString();
@@ -688,9 +708,13 @@ namespace mRemoteNG.Tools
         {
             Color first = bitmap.GetPixel(0, 0);
             for (int i = 1; i < 10; i++)
-            for (int j = 1; j < 10; j++)
-                if (bitmap.GetPixel(bitmap.Width * i / 10, bitmap.Height * j / 10) != first)
-                    return false;
+            {
+                for (int j = 1; j < 10; j++)
+                {
+                    if (bitmap.GetPixel(bitmap.Width * i / 10, bitmap.Height * j / 10) != first)
+                        return false;
+                }
+            }
             return true;
         }
 
@@ -817,18 +841,15 @@ namespace mRemoteNG.Tools
         /// <summary>Runs <paramref name="work"/> on a thread of its own: the clipboard needs STA, and must not block the UI thread.</summary>
         private static T Sta<T>(Func<T> work)
         {
-            T result = default;
-            Exception error = null;
+            TaskCompletionSource<T> outcome = new();
             Thread thread = new(() =>
             {
-                try { result = work(); }
-                catch (Exception ex) { error = ex; }
+                try { outcome.SetResult(work()); }
+                catch (Exception ex) { outcome.SetException(ex); }
             });
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
-            thread.Join();
-            if (error != null) throw error;
-            return result;
+            return outcome.Task.GetAwaiter().GetResult(); // rethrows the original exception
         }
 
         private static string Truncate(string text) =>

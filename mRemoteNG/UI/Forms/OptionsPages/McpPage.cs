@@ -21,6 +21,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         public McpPage()
         {
+            PageName = "AI agents (MCP)";
             PageIcon = Resources.ImageConverter.GetImageAsIcon(Properties.Resources.Lock_16x);
 
             MrngButton newToken = new() { AutoSize = true, Text = "New token" };
@@ -62,12 +63,6 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
             Controls.Add(layout);
             ApplyTheme();
-        }
-
-        public override string PageName
-        {
-            get => "AI agents (MCP)";
-            set { }
         }
 
         public override void LoadSettings()
