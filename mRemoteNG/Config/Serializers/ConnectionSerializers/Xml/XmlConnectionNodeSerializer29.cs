@@ -23,6 +23,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
             element.Add(new XAttribute("Color", connectionInfo.Color));
             element.Add(new XAttribute("RedirectWebAuthn", connectionInfo.RedirectWebAuthn.ToString().ToLowerInvariant()));
             element.Add(new XAttribute("NetworkConnectionType", connectionInfo.NetworkConnectionType));
+            element.Add(new XAttribute("RDPConnectionTimeout", connectionInfo.RDPConnectionTimeout));
         }
 
         protected override void SetInheritanceAttributes(XContainer element, IInheritable connectionInfo)
@@ -37,6 +38,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 element.Add(new XAttribute("InheritRedirectWebAuthn", connectionInfo.Inheritance.RedirectWebAuthn.ToString().ToLowerInvariant()));
             if (SaveInheritance && connectionInfo.Inheritance.NetworkConnectionType)
                 element.Add(new XAttribute("InheritNetworkConnectionType", connectionInfo.Inheritance.NetworkConnectionType.ToString().ToLowerInvariant()));
+            if (SaveInheritance && connectionInfo.Inheritance.RDPConnectionTimeout)
+                element.Add(new XAttribute("InheritRDPConnectionTimeout", connectionInfo.Inheritance.RDPConnectionTimeout.ToString().ToLowerInvariant()));
         }
     }
 }
