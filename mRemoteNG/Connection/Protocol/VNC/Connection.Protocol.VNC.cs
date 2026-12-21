@@ -38,6 +38,12 @@ namespace mRemoteNG.Connection.Protocol.VNC
         private bool _closingByUser;
         private bool _reconnectAfterLossPending;
         private int _desyncPending;
+        // Bumped on every (re)connection in ConnectVnc. A desync or disconnect callback
+        // captures the generation it belongs to and is discarded once a later connection
+        // has replaced it, so a late report from an old worker cannot act on the live
+        // session. Written on the UI thread (Interlocked.Increment), captured on a VncSharp
+        // worker thread (Volatile.Read).
+        private int _generation;
 
         // VncSharp exposes neither its client nor its worker thread. Reading the worker's id
         // lets a desync report be matched to the session that raised it when several VNC tabs
@@ -186,6 +192,8 @@ namespace mRemoteNG.Connection.Protocol.VNC
         // reconnect take the same path.
         private void ConnectVnc()
         {
+            // A new connection supersedes any callback still queued from the previous one.
+            Interlocked.Increment(ref _generation);
             _vnc.Connect(_info.Hostname, _info.VNCViewOnly, _info.VNCSmartSizeMode != SmartSizeMode.SmartSNo);
         }
 
@@ -248,6 +256,16 @@ namespace mRemoteNG.Connection.Protocol.VNC
 
             try
             {
+                // Probe first, as the initial Connect() does. VncSharp's Connect runs a
+                // synchronous TCP connect on the UI thread, so a dropped session whose host
+                // has stopped answering would otherwise freeze the whole application until the
+                // OS connection timeout, well past the bounded worker join. The 500 ms probe
+                // keeps the reconnect UI-safe; an unreachable host is reported as a loss and
+                // retried on the same budget on the next timer tick.
+                if (!TestConnect(_info.Hostname, _info.Port, 500))
+                    throw new TimeoutException(
+                        $"Host {_info.Hostname} did not answer on port {_info.Port}.");
+
                 // Not through Connect(): that also re-registers the event handlers, which
                 // are still attached.
                 ConnectVnc();
@@ -355,9 +373,10 @@ namespace mRemoteNG.Connection.Protocol.VNC
             if (worker == 0 || worker != threadId) return;
             // One corrupt rectangle throws a burst of exceptions; handle the first only.
             if (Interlocked.Exchange(ref _desyncPending, 1) == 1) return;
+            int gen = Volatile.Read(ref _generation);
             try
             {
-                _vnc.BeginInvoke(new Action(HandleDesync));
+                _vnc.BeginInvoke(new Action(() => HandleDesync(threadId, gen)));
             }
             catch (InvalidOperationException)
             {
@@ -366,20 +385,31 @@ namespace mRemoteNG.Connection.Protocol.VNC
             }
         }
 
-        private void HandleDesync()
+        private void HandleDesync(int workerId, int gen)
         {
-            _desyncPending = 0;
-            if (_closingByUser || _reconnecting) return;
-            switch (_watchdog.StreamDesynced())
+            // The latch stays set until handling finishes, so the reconnect's own teardown
+            // (which makes the old worker throw more of the same burst) cannot queue a second
+            // HandleDesync that would then reconnect the healthy replacement.
+            try
             {
-                case VncStallAction.Reconnect:
-                    Reconnect($"VNC session to {_info.Hostname} lost sync with the server; reconnecting.");
-                    break;
-                case VncStallAction.GiveUp:
-                    _stallTimer.Stop();
-                    Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg,
-                                                        $"VNC session to {_info.Hostname} kept losing sync and did not recover after {_watchdog.MaxReconnects} reconnects.");
-                    break;
+                if (_closingByUser || _reconnecting) return;
+                // Reject a report from a connection or worker we have already replaced.
+                if (gen != _generation || WorkerThreadId() != workerId) return;
+                switch (_watchdog.StreamDesynced())
+                {
+                    case VncStallAction.Reconnect:
+                        Reconnect($"VNC session to {_info.Hostname} lost sync with the server; reconnecting.");
+                        break;
+                    case VncStallAction.GiveUp:
+                        _stallTimer.Stop();
+                        Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg,
+                                                            $"VNC session to {_info.Hostname} kept losing sync and did not recover after {_watchdog.MaxReconnects} reconnects.");
+                        break;
+                }
+            }
+            finally
+            {
+                _desyncPending = 0;
             }
         }
 
@@ -398,6 +428,13 @@ namespace mRemoteNG.Connection.Protocol.VNC
 
         private void VNCEvent_FrameDrawn(object sender, System.Windows.Forms.InvalidateEventArgs e)
         {
+            // Invalidated is not frame-only: RemoteDesktop.Disconnect() calls Invalidate()
+            // during teardown, and local repaints raise it without a server update. Counting
+            // those as frames would reset the reconnect budget while nothing is arriving from
+            // the server, defeating the reconnect limit. Only a repaint on a live, non-tearing-
+            // down session is treated as the per-frame heartbeat.
+            if (_reconnecting || _closingByUser) return;
+            if (_vnc == null || !_vnc.IsConnected) return;
             _watchdog.FrameReceived();
         }
 
@@ -406,12 +443,32 @@ namespace mRemoteNG.Connection.Protocol.VNC
             // Checked before any marshalling: our own reconnect raises this while _reconnecting is set.
             if (_reconnecting) return;
 
+            // Capture the connection this loss belongs to, so a late ConnectionLost from an old
+            // worker that fires after a reconnect does not retire or reconnect the replacement.
+            int gen = Volatile.Read(ref _generation);
+
             // The timer and the tab belong to the UI thread; VncSharp's worker can raise this.
             if (_vnc.InvokeRequired && _vnc.IsHandleCreated)
             {
-                _vnc.BeginInvoke(new EventHandler(VNCEvent_Disconnected), sender, e);
+                try
+                {
+                    _vnc.BeginInvoke(new Action(() => HandleDisconnected(gen)));
+                }
+                catch (InvalidOperationException)
+                {
+                    // No window handle (the control is being torn down).
+                }
                 return;
             }
+
+            HandleDisconnected(gen);
+        }
+
+        private void HandleDisconnected(int gen)
+        {
+            // Discard a loss from a connection we have already replaced, and re-check
+            // _reconnecting on the UI thread in case a reconnect started after marshalling.
+            if (gen != _generation || _reconnecting) return;
 
             // A drop the user did not ask for is retried like a stall, on the same budget.
             // The reconnect runs on the next timer tick rather than inside this handler,
