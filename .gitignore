@@ -287,3 +287,5 @@ InstallerProjects/Installer/Resources/License.rtf
 **/mRemoteNG/Properties/AssemblyInfo.tt
 **/mRemoteNG/Properties/AssemblyInfo.cs
 /.cr/personal/FavoritesList
+
+!packages/VncSharpCore.2.0.0.nupkg
