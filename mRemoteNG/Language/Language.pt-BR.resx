@@ -253,7 +253,7 @@
     <value>Pasta de plugins:</value>
   </data>
   <data name="PluginsPageFolderNotFound" xml:space="preserve">
-    <value>A pasta de plugins selecionada não existe. Você pode salvá-la agora e garantir que o caminho compartilhado ou local esteja disponível antes da próxima verificação.</value>
+    <value>A(s) pasta(s) de plugins selecionada(s) "{0}" não existe(m). Você pode salvar agora e garantir que o caminho compartilhado ou local esteja disponível antes da próxima verificação.</value>
   </data>
   <data name="Connection" xml:space="preserve">
     <value>Conexão</value>
@@ -835,7 +835,7 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>&amp;Arquivo</value>
   </data>
   <data name="_Help" xml:space="preserve">
-    <value>&amp;Ajuda</value>
+    <value>Aj&amp;uda</value>
   </data>
   <data name="MenuItem_HelpContents" xml:space="preserve">
     <value>Ajuda do mRemoteNG</value>
@@ -2459,7 +2459,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Comando de abertura </value>
   </data>
   <data name="PropertyDescriptionOpeningCommand" xml:space="preserve">
-    <value>Descrição de OpeningCommand TODO</value>
+    <value>Comando enviado ao terminal assim que a conexão é aberta.</value>
   </data>
   <data name="RedirectDrives" xml:space="preserve">
     <value>Unidades de disco</value>
