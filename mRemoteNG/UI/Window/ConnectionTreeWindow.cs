@@ -137,6 +137,18 @@ namespace mRemoteNG.UI.Window
         {
             DockContentReveal.Reveal(this);
             ConnectionTree.Focus();
+            CollapseSearchWindow();
+        }
+
+        /// <summary>
+        /// Slides the search window back in when it is auto-hidden and slid out. It is drawn over the windows
+        /// docked on its edge, which includes the Connections window, so it would hide the results until the
+        /// mouse leaves it.
+        /// </summary>
+        private void CollapseSearchWindow()
+        {
+            if (!SearchBarIsHostedHere && searchBoxLayoutPanel.Parent is DockContent searchWindow)
+                DockContentReveal.Collapse(searchWindow);
         }
 
 
@@ -360,6 +372,12 @@ namespace mRemoteNG.UI.Window
                     case Keys.Escape:
                         e.Handled = true;
                         FocusConnectionTree();
+                        break;
+                    case Keys.Enter:
+                        // Opens the selected connection. The search is over, so do not leave the search window
+                        // covering the Connections window.
+                        TvConnections_KeyDown(sender, e);
+                        CollapseSearchWindow();
                         break;
                     case Keys.Up:
                         {

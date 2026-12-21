@@ -63,6 +63,24 @@ namespace mRemoteNG.UI.Window
             }
         }
 
+        /// <summary>True when the window is auto-hidden and not slid out, so only its tab is showing.</summary>
+        internal bool IsCollapsed => IsShowing && DockContentReveal.IsAutoHide(DockState) &&
+                                     !ReferenceEquals(DockPanel.ActiveAutoHideContent, this);
+
+        /// <summary>
+        /// The View menu action. A window that is only showing its tab slides out and takes the focus,
+        /// as it would when its tab is clicked; otherwise the menu item shows or hides the window.
+        /// </summary>
+        internal void ToggleOrReveal(DockPanel dockPanel)
+        {
+            if (IsCollapsed)
+                _treeWindow.FocusSearchBox();
+            else if (IsShowing)
+                Hide();
+            else
+                ShowIn(dockPanel);
+        }
+
         internal void RefreshUiLanguage()
         {
             if (!IsDisposed)

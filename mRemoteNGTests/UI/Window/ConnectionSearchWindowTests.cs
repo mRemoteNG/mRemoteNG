@@ -105,6 +105,107 @@ namespace mRemoteNGTests.UI.Window
         }
 
         [Test]
+        public void EscapeSlidesTheSearchWindowBackInSoItDoesNotCoverTheTree()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _searchWindow.DockState = DockState.DockLeftAutoHide;
+            _treeWindow.FocusSearchBox();
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.SameAs(_searchWindow), "slid out over the tree");
+
+            _treeWindow.FocusConnectionTree();
+
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.Null);
+        }
+
+        [Test]
+        public void EnterInTheSearchBoxSlidesTheSearchWindowBackIn()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _searchWindow.DockState = DockState.DockLeftAutoHide;
+            _treeWindow.FocusSearchBox();
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.SameAs(_searchWindow), "slid out over the tree");
+
+            PressKeyInSearchBox(Keys.Enter);
+
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.Null);
+        }
+
+        [Test]
+        public void UpAndDownKeepTheSearchWindowSlidOut()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _searchWindow.DockState = DockState.DockLeftAutoHide;
+            _treeWindow.FocusSearchBox();
+
+            PressKeyInSearchBox(Keys.Down);
+            PressKeyInSearchBox(Keys.Up);
+
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.SameAs(_searchWindow), "the box is still being used");
+        }
+
+        [Test]
+        public void CollapseLeavesADockedWindowAlone()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+
+            DockContentReveal.Collapse(_searchWindow);
+
+            Assert.That(_searchWindow.IsShowing);
+            Assert.That(_searchWindow.DockState, Is.EqualTo(DockState.DockLeft));
+        }
+
+        [Test]
+        public void MenuSlidesOutACollapsedSearchWindowInsteadOfHidingIt()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _searchWindow.DockState = DockState.DockLeftAutoHide;
+            Assert.That(_searchWindow.IsCollapsed, "only its tab is showing");
+
+            _searchWindow.ToggleOrReveal(_dockPanel);
+
+            Assert.That(_searchWindow.IsShowing);
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.SameAs(_searchWindow));
+        }
+
+        [Test]
+        public void MenuHidesASearchWindowThatIsShowing()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+
+            _searchWindow.ToggleOrReveal(_dockPanel);
+
+            Assert.That(_searchWindow.IsShowing, Is.False);
+        }
+
+        [Test]
+        public void MenuHidesASearchWindowThatIsSlidOut()
+        {
+            _searchWindow.ShowIn(_dockPanel);
+            _searchWindow.DockState = DockState.DockLeftAutoHide;
+            _searchWindow.ToggleOrReveal(_dockPanel);
+            Assert.That(_dockPanel.ActiveAutoHideContent, Is.SameAs(_searchWindow), "slid out");
+
+            _searchWindow.ToggleOrReveal(_dockPanel);
+
+            Assert.That(_searchWindow.IsShowing, Is.False);
+        }
+
+        [Test]
+        public void MenuShowsAHiddenSearchWindow()
+        {
+            _searchWindow.ToggleOrReveal(_dockPanel);
+
+            Assert.That(_searchWindow.IsShowing);
+        }
+
+        private void PressKeyInSearchBox(Keys key)
+        {
+            // Control.OnKeyDown raises the KeyDown event the search box's handler is attached to
+            typeof(Control).GetMethod("OnKeyDown", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .Invoke(_treeWindow.txtSearch, new object[] { new KeyEventArgs(key) });
+        }
+
+        [Test]
         public void EscapeShowsAHiddenConnectionsWindow()
         {
             _searchWindow.ShowIn(_dockPanel);

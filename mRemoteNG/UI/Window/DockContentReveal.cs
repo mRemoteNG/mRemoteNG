@@ -33,6 +33,24 @@ namespace mRemoteNG.UI.Window
             content.Activate();
         }
 
+        /// <summary>
+        /// Slides an auto-hidden window back in, if it is the one that is slid out. Does nothing for any other
+        /// window, including a docked or floating one.
+        /// </summary>
+        /// <remarks>
+        /// A slid-out window is drawn over the docked windows on its edge, and DockPanelSuite collapses it
+        /// only once it has lost the focus and the mouse has left it. Someone who is done with it, and has
+        /// moved the focus away with the keyboard, would otherwise keep looking at it until the mouse moves.
+        /// </remarks>
+        internal static void Collapse(DockContent content)
+        {
+            if (content == null || content.IsDisposed || content.DockPanel == null)
+                return;
+
+            if (IsAutoHide(content.DockState) && ReferenceEquals(content.DockPanel.ActiveAutoHideContent, content))
+                content.DockPanel.ActiveAutoHideContent = null;
+        }
+
         internal static bool IsAutoHide(DockState dockState)
         {
             return dockState is DockState.DockLeftAutoHide or DockState.DockRightAutoHide or

@@ -252,10 +252,7 @@ namespace mRemoteNG.UI.Menu
         private void mMenViewConnectionSearch_Click(object sender, EventArgs e)
         {
             ConnectionSearchWindow searchWindow = AppWindows.SearchForm;
-            if (searchWindow.IsShowing)
-                searchWindow.Hide();
-            else
-                searchWindow.ShowIn(MainForm.pnlDock);
+            searchWindow.ToggleOrReveal(MainForm.pnlDock);
 
             _mMenViewConnectionSearch.Checked = searchWindow.IsShowing;
         }
