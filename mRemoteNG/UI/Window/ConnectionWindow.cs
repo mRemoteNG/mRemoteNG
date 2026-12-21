@@ -247,11 +247,21 @@ namespace mRemoteNG.UI.Window
             UpdateHeaderStyling();
         }
 
+        // The tab font belongs to the theme, which is shared with the main window, so it
+        // follows the monitor the main window is on.
+        private void ScaleDockPanelFonts()
+        {
+            int dpi = FrmMain.IsCreated && !FrmMain.Default.IsDisposed ? FrmMain.Default.DeviceDpi : DeviceDpi;
+            if (DockPanelDpiFonts.ApplyTo(connDock.Theme, dpi))
+                DockPanelDpiFonts.Relayout(connDock);
+        }
+
         private new void ApplyTheme()
         {
             if (!ThemeManager.getInstance().ThemingActive)
             {
                 connDock.Theme = ThemeManager.getInstance().DefaultTheme.Theme;
+                ScaleDockPanelFonts();
                 return;
             }
 
@@ -264,6 +274,8 @@ namespace mRemoteNG.UI.Window
             {
                 Runtime.MessageCollector.AddExceptionMessage("UI.Window.ConnectionWindow.ApplyTheme() failed", ex);
             }
+
+            ScaleDockPanelFonts();
 
             _vsToolStripExtender = new VisualStudioToolStripExtender(components)
             {

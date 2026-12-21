@@ -425,6 +425,47 @@ namespace mRemoteNG.UI.Forms
         {
             base.OnHandleCreated(e);
             _themeManager.ApplyThemeToTitleBar(this);
+            // The window may have been created on a monitor with another scale than the primary one.
+            UpdateDockPanelFonts();
+        }
+
+        // Moved to a monitor with another scale, or the scale of this monitor was changed.
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            UpdateDockPanelFonts(e.DeviceDpiNew);
+            base.OnDpiChanged(e);
+        }
+
+        /// <summary>
+        /// DockPanelSuite draws panel captions and tabs with a font it reads once, sized for
+        /// the primary monitor. Resize it for the monitor this window is on.
+        /// </summary>
+        private void UpdateDockPanelFonts(int? dpi = null)
+        {
+            try
+            {
+                if (pnlDock == null) return;
+
+                // Each panel of connections has a dock panel of its own for its tabs.
+                List<DockPanel> dockPanels = [pnlDock];
+                dockPanels.AddRange(pnlDock.Contents.OfType<ConnectionWindow>()
+                                           .Where(window => !window.IsDisposed && window.connDock != null)
+                                           .Select(window => window.connDock));
+
+                int targetDpi = dpi ?? DeviceDpi;
+                bool changed = false;
+                foreach (DockPanel dockPanel in dockPanels)
+                    changed |= DockPanelDpiFonts.ApplyTo(dockPanel.Theme, targetDpi);
+
+                if (!changed) return;
+
+                foreach (DockPanel dockPanel in dockPanels)
+                    DockPanelDpiFonts.Relayout(dockPanel);
+            }
+            catch (Exception ex)
+            {
+                Runtime.MessageCollector.AddExceptionStackTrace("Error scaling the dock panel fonts", ex, MessageClass.WarningMsg);
+            }
         }
 
         //Theming support
@@ -435,6 +476,7 @@ namespace mRemoteNG.UI.Forms
             if (!_themeManager.ThemingActive)
             {
                 pnlDock.Theme = _themeManager.DefaultTheme.Theme;
+                UpdateDockPanelFonts();
                 return;
             }
 
@@ -448,6 +490,8 @@ namespace mRemoteNG.UI.Forms
             {
                 // intentionally ignore exception
             }
+
+            UpdateDockPanelFonts();
 
             // Persist settings when rebuilding UI
             try
