@@ -1,0 +1,58 @@
+name: Test ARD plugin
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/test-ard-plugin.yml'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'packages/VncSharpCore.2.0.0.nupkg'
+      - 'mRemoteNG/**'
+      - 'mRemoteNG.PluginContracts/**'
+      - 'mRemoteNG.Plugins.ARD/**'
+      - 'mRemoteNG.Plugins.ARD.Tests/**'
+      - 'mRemoteNG.Plugins.sln'
+  push:
+    branches:
+      - copilot/vnc-v2-plugin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - uses: microsoft/setup-msbuild@v3
+
+      - name: Configure MSBuild SDK resolution
+        shell: pwsh
+        run: |
+          $dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source
+          $dotnetRoot = Split-Path $dotnetPath -Parent
+          $sdkInfo = & dotnet --info
+          $sdkBasePathLine = $sdkInfo | Select-String -Pattern '^\s*Base Path:\s*(.+)$' | Select-Object -First 1
+          if ($null -eq $sdkBasePathLine) {
+            throw "Unable to determine the active .NET SDK base path."
+          }
+
+          $sdkBasePath = $sdkBasePathLine.Matches[0].Groups[1].Value.Trim()
+          "MSBuildSDKsPath=$(Join-Path $sdkBasePath 'Sdks')" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "DOTNET_MSBUILD_SDK_RESOLVER_CLI_DIR=$dotnetRoot" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "DOTNET_ROOT=$dotnetRoot" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Restore test dependencies
+        run: dotnet restore mRemoteNG.Plugins.ARD.Tests/mRemoteNG.Plugins.ARD.Tests.csproj -p:Platform=x64
+
+      - name: Build tests and ARD plugin
+        run: msbuild mRemoteNG.Plugins.ARD.Tests/mRemoteNG.Plugins.ARD.Tests.csproj /p:Configuration=Debug /p:Platform=x64 /p:MSBuildEnableWorkloadResolver=false /verbosity:minimal
+
+      - name: Run tests
+        run: dotnet test mRemoteNG.Plugins.ARD.Tests/mRemoteNG.Plugins.ARD.Tests.csproj --no-build --no-restore --configuration Debug -p:Platform=x64 --verbosity minimal
