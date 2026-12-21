@@ -2429,6 +2429,15 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The database was not upgraded: the password does not decrypt it, and moving its passwords under a wrong one would lose them..
+        /// </summary>
+        internal static string ErrorDatabaseNotUpgradedWrongPassword {
+            get {
+                return ResourceManager.GetString("ErrorDatabaseNotUpgradedWrongPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Decryption failed. {0}.
         /// </summary>
         internal static string ErrorDecryptionFailed {
@@ -2465,6 +2474,15 @@ namespace mRemoteNG.Resources.Language {
         internal static string ErrorMissingDependency {
             get {
                 return ResourceManager.GetString("ErrorMissingDependency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connections in the database are stored in version {0}, which this version of mRemoteNG cannot read: it reads up to version {1}. Update mRemoteNG to open them..
+        /// </summary>
+        internal static string ErrorNewerDatabaseVersion {
+            get {
+                return ResourceManager.GetString("ErrorNewerDatabaseVersion", resourceCulture);
             }
         }
         
