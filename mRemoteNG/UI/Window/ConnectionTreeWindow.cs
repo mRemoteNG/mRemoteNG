@@ -376,20 +376,52 @@ namespace mRemoteNG.UI.Window
                     case Keys.Enter:
                         // Opens the selected connection. The search is over, so do not leave the search window
                         // covering the Connections window.
-                        TvConnections_KeyDown(sender, e);
+                        if (Settings.Default.UseFilterSearch)
+                        {
+                            // The tree filters and selects nothing by itself: open the connection that is
+                            // selected, or the only one showing
+                            e.Handled = true;
+                            ConnectionInfo? target = FindEnterTarget();
+                            if (target != null)
+                            {
+                                SelectConnection(target);
+                                TvConnections_KeyDown(sender, e);
+                            }
+                        }
+                        else
+                        {
+                            TvConnections_KeyDown(sender, e);
+                        }
+
                         CollapseSearchWindow();
                         break;
                     case Keys.Up:
                         {
-                            ConnectionInfo? match = ConnectionTree.NodeSearcher.PreviousMatch();
-                            JumpToNode(match);
+                            if (Settings.Default.UseFilterSearch)
+                            {
+                                SelectVisibleConnection(forward: false);
+                            }
+                            else
+                            {
+                                ConnectionInfo? match = ConnectionTree.NodeSearcher.PreviousMatch();
+                                JumpToNode(match);
+                            }
+
                             e.Handled = true;
                             break;
                         }
                     case Keys.Down:
                         {
-                            ConnectionInfo? match = ConnectionTree.NodeSearcher.NextMatch();
-                            JumpToNode(match);
+                            if (Settings.Default.UseFilterSearch)
+                            {
+                                SelectVisibleConnection(forward: true);
+                            }
+                            else
+                            {
+                                ConnectionInfo? match = ConnectionTree.NodeSearcher.NextMatch();
+                                JumpToNode(match);
+                            }
+
                             e.Handled = true;
                             break;
                         }
@@ -403,6 +435,32 @@ namespace mRemoteNG.UI.Window
                 Runtime.MessageCollector.AddExceptionStackTrace("txtSearch_KeyDown (UI.Window.ConnectionTreeWindow) failed", ex);
             }
         }
+
+        /// <summary>
+        /// Up and Down while the tree filters: select the next or the previous connection that is showing.
+        /// Does nothing, and keeps the selection, when none is showing.
+        /// </summary>
+        internal void SelectVisibleConnection(bool forward)
+        {
+            ConnectionInfo? target = VisibleMatchNavigator.Step(ConnectionTree.GetVisibleConnections(), AsConnection(SelectedNode), forward);
+            if (target != null)
+                SelectConnection(target);
+        }
+
+        /// <summary>The connection Enter opens while the tree filters: the selected one if it is showing, else the only one.</summary>
+        internal ConnectionInfo? FindEnterTarget()
+        {
+            return VisibleMatchNavigator.ForEnter(ConnectionTree.GetVisibleConnections(), AsConnection(SelectedNode));
+        }
+
+        private void SelectConnection(ConnectionInfo connection)
+        {
+            ConnectionTree.SelectObject(connection);
+            ConnectionTree.EnsureModelVisible(connection);
+        }
+
+        // A folder is not one of the connections that are stepped through
+        private static ConnectionInfo? AsConnection(ConnectionInfo? node) => node is ContainerInfo ? null : node;
 
         private void TxtSearch_TextChanged(object sender, EventArgs e)
         {
