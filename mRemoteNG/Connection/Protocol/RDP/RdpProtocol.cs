@@ -46,9 +46,14 @@ namespace mRemoteNG.Connection.Protocol.RDP
         // Read from 1Password by ReadExternalCredentialsAsync, and used once by SetCredentials and SetRdGateway
         private ExternalConnectors.OP.OnePasswordRead _onePasswordRead;
         private ExternalConnectors.OP.OnePasswordRead _onePasswordGatewayRead;
+        /// <summary>
+        /// The display scale, in percent, of the monitor the session is shown on. It is read again
+        /// on every resize, so a session moved to a monitor with a different scale gets that
+        /// monitor's scale with its new size.
+        /// </summary>
         protected uint DesktopScaleFactor =>
             Properties.OptionsAdvancedPage.Default.RdpSendDesktopScaleFactor
-                ? (uint)(_displayProperties.ResolutionScalingFactor.Width * 100)
+                ? GetDesktopScaleFactor()
                 : 100;
         protected readonly uint DeviceScaleFactor = 100;
         protected readonly uint Orientation = 0;
@@ -445,6 +450,45 @@ namespace mRemoteNG.Connection.Protocol.RDP
         #endregion
 
         #region Private Methods
+
+        private uint GetDesktopScaleFactor()
+        {
+            // mRemoteNG is per-monitor DPI aware, so the scale of the session's own window is the one
+            // to send. The fallback (a new form's DPI) is the primary monitor's scale, which was always
+            // sent before: a session on a 100% monitor next to a 125% primary came out 25% too large.
+            int dpi = GetWindowDpi(InterfaceControl, Control, _frmMain);
+            return dpi > 0
+                ? ScaleFactorForDpi(dpi)
+                : (uint)(_displayProperties.ResolutionScalingFactor.Width * 100);
+        }
+
+        /// <summary>
+        /// The DPI of the first of <paramref name="windows"/> that has a window handle, or 0 if none has.
+        /// </summary>
+        internal static int GetWindowDpi(params Control[] windows)
+        {
+            foreach (Control window in windows)
+            {
+                if (window == null || window.IsDisposed || !window.IsHandleCreated) continue;
+
+                try
+                {
+                    uint dpi = GetDpiForWindow(window.Handle);
+                    if (dpi > 0) return (int)dpi;
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    return 0; // before Windows 10 1607
+                }
+            }
+
+            return 0;
+        }
+
+        internal static uint ScaleFactorForDpi(int dpi) => (uint)Math.Round(dpi * 100.0 / 96);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
 
         protected static class Versions
         {
