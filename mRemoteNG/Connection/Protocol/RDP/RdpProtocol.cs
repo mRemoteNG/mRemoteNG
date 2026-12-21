@@ -117,8 +117,40 @@ namespace mRemoteNG.Connection.Protocol.RDP
         public virtual bool Fullscreen
         {
             get => _rdpClient.FullScreen;
-            protected set => _rdpClient.FullScreen = value;
+            protected set
+            {
+                // The control goes full screen on the monitor it is on
+                if (value) RememberFullscreenScreen();
+                _rdpClient.FullScreen = value;
+                // The control can ignore the request (e.g. while it reconnects after sleep), so only
+                // forget the screen once it really left full screen
+                if (!value && !_rdpClient.FullScreen) FullscreenScreenBounds = null;
+            }
         }
+
+        /// <summary>
+        /// Whether the control is connected to the remote computer (not connecting, reconnecting or disconnected).
+        /// </summary>
+        public bool IsConnected
+        {
+            get
+            {
+                try
+                {
+                    return _rdpClient != null && _rdpClient.Connected == 1;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Bounds of the screen the session went full screen on, or null when it isn't full screen
+        /// (or the control didn't report entering full screen).
+        /// </summary>
+        public System.Drawing.Rectangle? FullscreenScreenBounds { get; private set; }
 
         private bool RedirectKeys
         {
@@ -301,6 +333,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
                     _rdpClient.OnFatalError -= RDPEvent_OnFatalError;
                     _rdpClient.OnDisconnected -= RDPEvent_OnDisconnected;
                     _rdpClient.OnIdleTimeoutNotification -= RDPEvent_OnIdleTimeoutNotification;
+                    _rdpClient.OnEnterFullScreenMode -= RDPEvent_OnEnterFullscreenMode;
                     _rdpClient.OnLeaveFullScreenMode -= RDPEvent_OnLeaveFullscreenMode;
                 }
 
@@ -326,6 +359,25 @@ namespace mRemoteNG.Connection.Protocol.RDP
             catch (Exception ex)
             {
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.RdpToggleFullscreenFailed, ex);
+            }
+        }
+
+        /// <summary>
+        /// Takes the session out of full screen, which puts it back into its connection tab.
+        /// Returns true if it was full screen.
+        /// </summary>
+        public bool ExitFullscreen()
+        {
+            try
+            {
+                if (_rdpClient == null || !Fullscreen) return false;
+                Fullscreen = false;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Runtime.MessageCollector.AddExceptionStackTrace(Language.RdpToggleFullscreenFailed, ex);
+                return false;
             }
         }
 
@@ -1111,6 +1163,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
                 _rdpClient.OnFatalError += RDPEvent_OnFatalError;
                 _rdpClient.OnDisconnected += RDPEvent_OnDisconnected;
                 _rdpClient.OnIdleTimeoutNotification += RDPEvent_OnIdleTimeoutNotification;
+                _rdpClient.OnEnterFullScreenMode += RDPEvent_OnEnterFullscreenMode;
                 _rdpClient.OnLeaveFullScreenMode += RDPEvent_OnLeaveFullscreenMode;
             }
             catch (Exception ex)
@@ -1177,9 +1230,22 @@ namespace mRemoteNG.Connection.Protocol.RDP
             loginComplete = true;
         }
 
+        private void RDPEvent_OnEnterFullscreenMode()
+        {
+            RememberFullscreenScreen();
+        }
+
+        private void RememberFullscreenScreen()
+        {
+            // The control goes full screen on the monitor it is on
+            if (Control is { IsDisposed: false })
+                FullscreenScreenBounds = Screen.FromControl(Control).Bounds;
+        }
+
         private void RDPEvent_OnLeaveFullscreenMode()
         {
             Fullscreen = false;
+            FullscreenScreenBounds = null;
             _leaveFullscreenEvent?.Invoke(this, EventArgs.Empty);
         }
 
