@@ -139,6 +139,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             connectionInfo.RedirectSmartCards = MiscTools.GetBooleanValue(dataRow["RedirectSmartCards"]);
             if (dataRow.Table.Columns.Contains("RedirectWebAuthn"))
                 connectionInfo.RedirectWebAuthn = MiscTools.GetBooleanValue(dataRow["RedirectWebAuthn"]);
+            if (dataRow.Table.Columns.Contains("RDPConnectionTimeout"))
+                connectionInfo.RDPConnectionTimeout = Convert.ToInt32(dataRow["RDPConnectionTimeout"]);
             connectionInfo.RedirectSound = (RDPSounds)Enum.Parse(typeof(RDPSounds), (string)dataRow["RedirectSound"]);
             connectionInfo.RenderingEngine = (HTTPBase.RenderingEngine)Enum.Parse(typeof(HTTPBase.RenderingEngine), (string)dataRow["RenderingEngine"]);
             if (dataRow.Table.Columns.Contains("TerminalBackend") && Enum.TryParse(Convert.ToString(dataRow["TerminalBackend"]), out TerminalBackend terminalBackend))
@@ -225,6 +227,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             connectionInfo.Inheritance.RedirectSmartCards = MiscTools.GetBooleanValue(dataRow["InheritRedirectSmartCards"]);
             if (dataRow.Table.Columns.Contains("InheritRedirectWebAuthn"))
                 connectionInfo.Inheritance.RedirectWebAuthn = MiscTools.GetBooleanValue(dataRow["InheritRedirectWebAuthn"]);
+            if (dataRow.Table.Columns.Contains("InheritRDPConnectionTimeout"))
+                connectionInfo.Inheritance.RDPConnectionTimeout = MiscTools.GetBooleanValue(dataRow["InheritRDPConnectionTimeout"]);
             connectionInfo.Inheritance.RedirectSound = MiscTools.GetBooleanValue(dataRow["InheritRedirectSound"]);
             connectionInfo.Inheritance.RenderingEngine = MiscTools.GetBooleanValue(dataRow["InheritRenderingEngine"]);
             if (dataRow.Table.Columns.Contains("InheritTerminalBackend"))

@@ -5944,6 +5944,24 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Connection timeout (seconds).
+        /// </summary>
+        internal static string RdpConnectionTimeoutSeconds {
+            get {
+                return ResourceManager.GetString("RdpConnectionTimeoutSeconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The number of seconds to wait for this RDP connection to be established, including the time a login prompt stays open. Servers that are slow to log in, such as older Windows Server versions, may need more than the default. Use 0 for the global RDP connection timeout from Options &gt; Connections..
+        /// </summary>
+        internal static string PropertyDescriptionRdpConnectionTimeout {
+            get {
+                return ResourceManager.GetString("PropertyDescriptionRdpConnectionTimeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to RDP connection timeout.
         /// </summary>
         internal static string RdpConnectionTimeout {

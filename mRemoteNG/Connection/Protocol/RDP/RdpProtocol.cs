@@ -425,6 +425,17 @@ namespace mRemoteNG.Connection.Protocol.RDP
         #endregion
 
         /// <summary>
+        /// The seconds to wait for a connection to be established: the connection's own timeout when it has
+        /// one, otherwise the global RDP connection timeout from Options > Connections. A server that is
+        /// slow to log in, as older Windows Server versions are, can have more time than the rest.
+        /// </summary>
+        public static int GetConnectionTimeout(ConnectionInfo connectionInfo)
+        {
+            int timeout = connectionInfo?.RDPConnectionTimeout ?? 0;
+            return timeout > 0 ? timeout : Settings.Default.ConRDPOverallConnectionTimeout;
+        }
+
+        /// <summary>
         /// Determines if this version of the RDP client
         /// is supported on this machine.
         /// </summary>
@@ -483,7 +494,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
             _rdpClient.AdvancedSettings5.AuthenticationLevel = 0;
             _rdpClient.AdvancedSettings2.EncryptionEnabled = 1;
 
-            _rdpClient.AdvancedSettings2.overallConnectionTimeout = Settings.Default.ConRDPOverallConnectionTimeout;
+            _rdpClient.AdvancedSettings2.overallConnectionTimeout = GetConnectionTimeout(connectionInfo);
 
             _rdpClient.AdvancedSettings2.BitmapPeristence = Convert.ToInt32(connectionInfo.CacheBitmaps);
 
