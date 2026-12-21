@@ -69,7 +69,86 @@ namespace mRemoteNG.UI.Window
 
         private void PlaceSearchBar(bool placeSearchBarAboveConnectionTree)
         {
+            // The option only applies while the search bar is in this window, not in the search window
+            if (!SearchBarIsHostedHere)
+                return;
+
             searchBoxLayoutPanel.Dock = placeSearchBarAboveConnectionTree ? DockStyle.Top : DockStyle.Bottom;
+        }
+
+        /// <summary>
+        /// The search bar sits in this window unless <see cref="ConnectionSearchWindow"/> is showing it.
+        /// There is only one search bar, so the search text and its handlers stay the same wherever it is.
+        /// </summary>
+        internal bool SearchBarIsHostedHere => searchBoxLayoutPanel.Parent == this;
+
+        // The search box is not a tab stop in the Connections window, where the tree takes the focus first.
+        // In the search window it is the only control, and DockPanelSuite gives the focus to a window's
+        // tab stops only, so it has to be one there.
+        private bool _searchBoxTabStopWhenEmbedded;
+
+        internal void MoveSearchBarTo(Control host)
+        {
+            if (IsDisposed || host == null || searchBoxLayoutPanel.Parent == host)
+                return;
+
+            if (SearchBarIsHostedHere)
+                _searchBoxTabStopWhenEmbedded = txtSearch.TabStop;
+            txtSearch.TabStop = true;
+
+            SuspendLayout();
+            host.SuspendLayout();
+            searchBoxLayoutPanel.Parent = host;
+            searchBoxLayoutPanel.Dock = DockStyle.Top;
+            host.ResumeLayout(true);
+            ResumeLayout(true);
+        }
+
+        internal void ReturnSearchBar()
+        {
+            if (IsDisposed || searchBoxLayoutPanel.IsDisposed || SearchBarIsHostedHere)
+                return;
+
+            txtSearch.TabStop = _searchBoxTabStopWhenEmbedded;
+
+            SuspendLayout();
+            Controls.Add(searchBoxLayoutPanel);
+            // Docked controls are laid out from the highest z-order index down. Keep the search bar
+            // between the menu strip (docked first) and the tree (which fills the space left over).
+            Controls.SetChildIndex(searchBoxLayoutPanel, Controls.GetChildIndex(ConnectionTree) + 1);
+            PlaceSearchBar(Settings.Default.PlaceSearchBarAboveConnectionTree);
+            ResumeLayout(true);
+        }
+
+        internal void FocusSearchBox()
+        {
+            // The search bar may be in the search window, which can be floating, auto-hidden or hidden
+            if (!SearchBarIsHostedHere && searchBoxLayoutPanel.Parent is DockContent searchWindow)
+                DockContentReveal.Reveal(searchWindow);
+
+            txtSearch.Focus();
+        }
+
+        /// <summary>
+        /// Gives the focus back to the tree. Pressing Escape in the search box does that, and the search box
+        /// may be in the search window while this window is hidden or auto-hidden.
+        /// </summary>
+        internal void FocusConnectionTree()
+        {
+            DockContentReveal.Reveal(this);
+            ConnectionTree.Focus();
+            CollapseSearchWindow();
+        }
+
+        /// <summary>
+        /// Slides the search window back in when it is auto-hidden and slid out. It is drawn over the windows
+        /// docked on its edge, which includes the Connections window, so it would hide the results until the
+        /// mouse leaves it.
+        /// </summary>
+        private void CollapseSearchWindow()
+        {
+            if (!SearchBarIsHostedHere && searchBoxLayoutPanel.Parent is DockContent searchWindow)
+                DockContentReveal.Collapse(searchWindow);
         }
 
 
@@ -292,7 +371,13 @@ namespace mRemoteNG.UI.Window
                 {
                     case Keys.Escape:
                         e.Handled = true;
-                        ConnectionTree.Focus();
+                        FocusConnectionTree();
+                        break;
+                    case Keys.Enter:
+                        // Opens the selected connection. The search is over, so do not leave the search window
+                        // covering the Connections window.
+                        TvConnections_KeyDown(sender, e);
+                        CollapseSearchWindow();
                         break;
                     case Keys.Up:
                         {
@@ -372,7 +457,7 @@ namespace mRemoteNG.UI.Window
             try
             {
                 if (!char.IsLetterOrDigit(e.KeyChar)) return;
-                txtSearch.Focus();
+                FocusSearchBox();
                 txtSearch.Text = e.KeyChar.ToString();
                 txtSearch.SelectionStart = txtSearch.TextLength;
             }
@@ -395,7 +480,7 @@ namespace mRemoteNG.UI.Window
                 }
                 else if (e.Control && e.KeyCode == Keys.F)
                 {
-                    txtSearch.Focus();
+                    FocusSearchBox();
                     txtSearch.SelectAll();
                     e.Handled = true;
                 }
