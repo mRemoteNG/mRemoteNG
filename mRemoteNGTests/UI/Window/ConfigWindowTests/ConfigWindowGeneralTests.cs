@@ -286,9 +286,18 @@ namespace mRemoteNGTests.UI.Window.ConfigWindowTests
                     });
                     break;
                 case ProtocolType.VNC:
+                    expectedProperties.AddRange(new []
+                    {
+                        nameof(ConnectionInfo.Password),
+                        nameof(ConnectionInfo.Port),
+                        nameof(ConnectionInfo.VNCSmartSizeMode),
+                        nameof(ConnectionInfo.VNCViewOnly)
+                    });
+                    break;
                 case ProtocolType.ARD:
                     expectedProperties.AddRange(new []
                     {
+                        nameof(ConnectionInfo.Username),
                         nameof(ConnectionInfo.Password),
                         nameof(ConnectionInfo.Port),
                         nameof(ConnectionInfo.VNCSmartSizeMode),

@@ -296,7 +296,9 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid {
         private List<string> SpecialVncExclusions() {
             List<string> strHide = new();
             if (SelectedConnectionInfo.VNCAuthMode == ProtocolVNC.AuthMode.AuthVNC) {
-                strHide.Add(nameof(AbstractConnectionRecord.Username));
+                // ARD logs in with the macOS user name and password, so keep the user name visible there.
+                if (SelectedConnectionInfo.Protocol != ProtocolType.ARD)
+                    strHide.Add(nameof(AbstractConnectionRecord.Username));
                 strHide.Add(nameof(AbstractConnectionRecord.Domain));
             }
 
