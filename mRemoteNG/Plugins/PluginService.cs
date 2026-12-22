@@ -259,6 +259,7 @@ public sealed class PluginService
         return _plugins
             .OfType<IConnectionPropertyProviderPlugin>()
             .SelectMany(plugin => plugin.ConnectionProperties)
+            .Prepend(Tools.RdpMcpServer.AccessProperty) // built in: which connections AI agents may use
             .Where(definition => PluginProtocolMapper.SupportsProtocol(definition, connectionInfo.Protocol))
             .GroupBy(definition => definition.Key, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First());
