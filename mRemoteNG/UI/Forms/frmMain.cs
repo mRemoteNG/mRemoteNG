@@ -9,6 +9,7 @@ using mRemoteNG.Config.DataProviders;
 using mRemoteNG.Config.Putty;
 using mRemoteNG.Config.Settings;
 using mRemoteNG.Connection;
+using mRemoteNG.Connection.Protocol.RDP;
 using mRemoteNG.Messages;
 using mRemoteNG.Messages.MessageWriters;
 using mRemoteNG.Themes;
@@ -703,6 +704,18 @@ namespace mRemoteNG.UI.Forms
                         _inMouseActivate = false;
                         break;
                     case NativeMethods.WM_ACTIVATE:
+                        if (NativeMethods.LOWORD(m.WParam) != NativeMethods.WA_INACTIVE)
+                        {
+                            // Activating this form raises it and its owned windows (e.g. floating panels),
+                            // which can cover full screen RDP sessions on other monitors. Wait until
+                            // activation has finished, then put those sessions back on top.
+                            BeginInvoke(new MethodInvoker(() =>
+                            {
+                                if (!IsDisposed && NativeMethods.GetForegroundWindow() == Handle)
+                                    RdpFullscreenZOrder.RaiseFullscreenWindowsOnOtherScreens(this);
+                            }));
+                        }
+
                         // Only handle this msg if it was triggered by a click
                         if (NativeMethods.LOWORD(m.WParam) == NativeMethods.WA_CLICKACTIVE)
                         {

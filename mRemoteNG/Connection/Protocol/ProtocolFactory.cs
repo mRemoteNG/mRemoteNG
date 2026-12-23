@@ -5,8 +5,9 @@ using mRemoteNG.Connection.Protocol.Rlogin;
 using mRemoteNG.Connection.Protocol.SSH;
 using mRemoteNG.Connection.Protocol.Telnet;
 using mRemoteNG.Connection.Protocol.VNC;
-using mRemoteNG.Connection.Protocol.ARD;
 using System;
+using mRemoteNG.App;
+using mRemoteNG.Plugins;
 using mRemoteNG.Connection.Protocol.PowerShell;
 using mRemoteNG.Connection.Protocol.WSL;
 using mRemoteNG.Connection.Protocol.Terminal;
@@ -20,6 +21,16 @@ namespace mRemoteNG.Connection.Protocol
     public class ProtocolFactory
     {
         private readonly RdpProtocolFactory _rdpProtocolFactory = new();
+        private readonly PluginService _pluginService;
+
+        public ProtocolFactory() : this(Runtime.PluginService)
+        {
+        }
+
+        public ProtocolFactory(PluginService pluginService)
+        {
+            _pluginService = pluginService ?? throw new ArgumentNullException(nameof(pluginService));
+        }
 
         public ProtocolBase CreateProtocol(ConnectionInfo connectionInfo)
         {
@@ -33,7 +44,8 @@ namespace mRemoteNG.Connection.Protocol
                 case ProtocolType.VNC:
                     return new ProtocolVNC();
                 case ProtocolType.ARD:
-                    return new ProtocolARD();
+                    return _pluginService.CreateProtocol(ProtocolType.ARD)
+                           ?? throw new InvalidOperationException("The ARD protocol plugin is not installed or enabled.");
                 case ProtocolType.SSH1:
                     if (connectionInfo.TerminalBackend == TerminalBackend.WindowsTerminal)
                         return new ProtocolTerminal(connectionInfo, forceSsh: true);

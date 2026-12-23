@@ -162,6 +162,28 @@ jobs:
         run: |
           & "$env:MSBUILD_EXE" "$Env:GITHUB_WORKSPACE\mRemoteNG\mRemoteNG.csproj" /p:Configuration="Release Self-Contained" /p:Platform=${{ matrix.platform }} /p:MSBuildEnableWorkloadResolver=false /verbosity:minimal /p:SelfContained=true /p:RuntimeIdentifier=win-${{ matrix.arch }} /p:PublishDir="$Env:GITHUB_WORKSPACE\mRemoteNG\bin\${{ matrix.platform }}\${{ matrix.arch }}\Release"
 
+      - name: (08b) Build and package ARD protocol plugin
+        shell: pwsh
+        run: |
+          $pluginProject = "$Env:GITHUB_WORKSPACE\mRemoteNG.Plugins.ARD\mRemoteNG.Plugins.ARD.csproj"
+          dotnet restore $pluginProject -p:Configuration=Release -p:Platform=${{ matrix.platform }}
+          & "$env:MSBUILD_EXE" $pluginProject /p:Configuration=Release /p:Platform=${{ matrix.platform }} /p:MSBuildEnableWorkloadResolver=false /verbosity:minimal
+
+          if ('${{ matrix.deployment }}' -eq 'self-contained') {
+            $appOutput = "$Env:GITHUB_WORKSPACE\mRemoteNG\bin\${{ matrix.platform }}\${{ matrix.arch }}\Release"
+          } else {
+            $appOutput = "$Env:GITHUB_WORKSPACE\mRemoteNG\bin\${{ matrix.platform }}\Release"
+          }
+
+          $pluginOutput = "$Env:GITHUB_WORKSPACE\mRemoteNG.Plugins.ARD\bin\${{ matrix.platform }}\Release\net11.0-windows10.0.26100.0\mRp.ARD.dll"
+          if (-not (Test-Path $pluginOutput)) {
+            throw "ARD plugin assembly was not produced at '$pluginOutput'."
+          }
+
+          $pluginDirectory = Join-Path $appOutput "Plugins"
+          New-Item -ItemType Directory -Force -Path $pluginDirectory | Out-Null
+          Copy-Item $pluginOutput $pluginDirectory
+
       - name: (09) Validate SQL Client native asset layout
         if: matrix.deployment == 'framework-dependent'
         shell: pwsh
@@ -393,7 +415,7 @@ jobs:
           }
 
       - name: Create combined release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:

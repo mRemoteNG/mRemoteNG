@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Runtime.Loader;
 using mRemoteNG.App;
+using mRemoteNG.Connection.Protocol;
 using mRemoteNG.PluginContracts;
 using mRemoteNG.UI.Forms;
 using mRemoteNG.UI.Panels;
@@ -261,6 +262,15 @@ public sealed class PluginService
             .Where(definition => PluginProtocolMapper.SupportsProtocol(definition, connectionInfo.Protocol))
             .GroupBy(definition => definition.Key, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First());
+    }
+
+    public ProtocolBase? CreateProtocol(ProtocolType protocolType)
+    {
+        IProtocolProviderPlugin? plugin = _plugins
+            .OfType<IProtocolProviderPlugin>()
+            .FirstOrDefault(candidate => candidate.SupportedProtocol == protocolType);
+
+        return plugin?.CreateProtocol();
     }
 
     public IEnumerable<ITreeContextActionPlugin> GetTreeContextActionPlugins(Connection.ConnectionInfo connectionInfo)
