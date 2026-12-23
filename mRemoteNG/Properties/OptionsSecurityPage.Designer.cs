@@ -61,7 +61,8 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("10000")]
+        // Hardened default: 50000 is the highest value the Options UI allows (was 10000).
+        [global::System.Configuration.DefaultSettingValueAttribute("50000")]
         public int EncryptionKeyDerivationIterations {
             get {
                 return ((int)(this["EncryptionKeyDerivationIterations"]));
@@ -73,13 +74,27 @@ namespace mRemoteNG.Properties {
 
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        // Hardened default: bind confCons.xml to the current Windows user (DPAPI) so no shared password exists.
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool UseDpapiProtection {
             get {
                 return ((bool)(this["UseDpapiProtection"]));
             }
             set {
                 this["UseDpapiProtection"] = value;
+            }
+        }
+
+        // CVE-2023-30367: deny other same-user processes memory-read access to mRemoteNG (KeePassXC-style).
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool HardenProcessAccess {
+            get {
+                return ((bool)(this["HardenProcessAccess"]));
+            }
+            set {
+                this["HardenProcessAccess"] = value;
             }
         }
 

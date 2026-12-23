@@ -4466,6 +4466,15 @@ namespace mRemoteNG.Resources.Language {
                 return ResourceManager.GetString("PasswordProtect", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The current master password is required to remove password protection..
+        /// </summary>
+        internal static string PasswordProtectRemoveNeedsCurrent {
+            get {
+                return ResourceManager.GetString("PasswordProtectRemoveNeedsCurrent", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Both passwords must match..

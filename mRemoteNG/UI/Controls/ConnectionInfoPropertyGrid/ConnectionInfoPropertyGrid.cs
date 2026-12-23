@@ -371,6 +371,18 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid {
 
                 rootInfo.PasswordString = password.First().ConvertToUnsecureString();
             } else {
+                // Issue #2673: turning protection off needs the current master password, else anyone at the
+                // unlocked console could strip it.
+                string passwordName = Properties.OptionsDBsPage.Default.UseSQLServer ? Language.SQLServer.TrimEnd(':') : Path.GetFileName(Runtime.ConnectionsService.GetStartupConnectionFileName());
+                Optional<System.Security.SecureString> current = MiscTools.PasswordDialog(passwordName, verify: false);
+                if (!rootInfo.VerifyCurrentPassword(current.FirstOrDefault())) {
+                    // Wrong password or cancelled: keep the existing protection untouched.
+                    rootInfo.Password = true;
+                    Refresh();
+                    MessageBox.Show(this, Language.PasswordProtectRemoveNeedsCurrent,
+                        GeneralAppInfo.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
                 rootInfo.PasswordString = "";
             }
         }

@@ -67,7 +67,8 @@ namespace mRemoteNG.Config.DatabaseConnectors
                 Password = _dbPassword,
                 IntegratedSecurity = false,
                 Encrypt = true,
-                TrustServerCertificate = true,
+                // CVE-2026-87867: was hard-coded true (accepted any certificate, MITM); now an explicit opt-in.
+                TrustServerCertificate = Properties.OptionsDBsPage.Default.SQLTrustServerCertificate,
                 ConnectTimeout = 30,
                 MultipleActiveResultSets = true
             }.ToString();
@@ -79,7 +80,10 @@ namespace mRemoteNG.Config.DatabaseConnectors
             {
                 DataSource = _dbHost,
                 InitialCatalog = _dbCatalog,
-                IntegratedSecurity = true
+                IntegratedSecurity = true,
+                // Stated explicitly so Windows authentication gets the same TLS validation as SQL logins.
+                Encrypt = true,
+                TrustServerCertificate = Properties.OptionsDBsPage.Default.SQLTrustServerCertificate
             }.ToString();
         }
 

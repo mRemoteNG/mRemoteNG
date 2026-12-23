@@ -35,8 +35,8 @@ namespace mRemoteNG.Connection
         private ExternalCredentialProvider _externalCredentialProvider;
         private string _userViaAPI = "";
         private string _username = "";
-        //private SecureString _password = null;
-        private string _password = null;
+        // Secrets are held encrypted in RAM (CVE-2023-30367); see ProtectedMemoryString.
+        private mRemoteNG.Security.ProtectedMemoryString? _password = null;
         private string _vaultRole = null;
         private string _vaultMount = null;
         private VaultOpenbaoSecretEngine _vaultSecretEngine = VaultOpenbaoSecretEngine.Kv;
@@ -68,9 +68,9 @@ namespace mRemoteNG.Connection
         private string _rdGatewayHostname;
         private RDGatewayUseConnectionCredentials _rdGatewayUseConnectionCredentials;
         private string _rdGatewayUsername;
-        private string _rdGatewayPassword;
+        private mRemoteNG.Security.ProtectedMemoryString? _rdGatewayPassword;
         private string _rdGatewayDomain;
-        private string _rdGatewayAccessToken;
+        private mRemoteNG.Security.ProtectedMemoryString? _rdGatewayAccessToken;
         private ExternalCredentialProvider _rdGatewayExternalCredentialProvider;
         private string _rdGatewayUserViaAPI = "";
 
@@ -118,7 +118,7 @@ namespace mRemoteNG.Connection
         private string _vncProxyIp;
         private int _vncProxyPort;
         private string _vncProxyUsername;
-        private string _vncProxyPassword;
+        private mRemoteNG.Security.ProtectedMemoryString? _vncProxyPassword;
         private ProtocolVNC.Colors _vncColors;
         private ProtocolVNC.SmartSizeMode _vncSmartSizeMode;
         private bool _vncViewOnly;
@@ -264,8 +264,8 @@ namespace mRemoteNG.Connection
         //public virtual SecureString Password
         public virtual string Password
         {
-            get => GetPropertyValue("Password", _password);
-            set => SetField(ref _password, value, "Password");
+            get => GetPropertyValue("Password", mRemoteNG.Security.ProtectedMemoryString.Reveal(_password));
+            set => SetProtectedField(ref _password, value, "Password");
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
@@ -628,8 +628,8 @@ namespace mRemoteNG.Connection
          AttributeUsedInProtocol(ProtocolType.RDP)]
         public string RDGatewayPassword
         {
-            get => GetPropertyValue("RDGatewayPassword", _rdGatewayPassword);
-            set => SetField(ref _rdGatewayPassword, value, "RDGatewayPassword");
+            get => GetPropertyValue("RDGatewayPassword", mRemoteNG.Security.ProtectedMemoryString.Reveal(_rdGatewayPassword));
+            set => SetProtectedField(ref _rdGatewayPassword, value, "RDGatewayPassword");
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
@@ -639,8 +639,8 @@ namespace mRemoteNG.Connection
         AttributeUsedInProtocol(ProtocolType.RDP)]
         public string RDGatewayAccessToken
         {
-            get => GetPropertyValue("RDGatewayAccessToken", _rdGatewayAccessToken);
-            set => SetField(ref _rdGatewayAccessToken, value, "RDGatewayAccessToken");
+            get => GetPropertyValue("RDGatewayAccessToken", mRemoteNG.Security.ProtectedMemoryString.Reveal(_rdGatewayAccessToken));
+            set => SetProtectedField(ref _rdGatewayAccessToken, value, "RDGatewayAccessToken");
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
@@ -1122,8 +1122,8 @@ namespace mRemoteNG.Connection
             Browsable(false)]
         public string VNCProxyPassword
         {
-            get => GetPropertyValue("VNCProxyPassword", _vncProxyPassword);
-            set => SetField(ref _vncProxyPassword, value, "VNCProxyPassword");
+            get => GetPropertyValue("VNCProxyPassword", mRemoteNG.Security.ProtectedMemoryString.Reveal(_vncProxyPassword));
+            set => SetProtectedField(ref _vncProxyPassword, value, "VNCProxyPassword");
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -1179,6 +1179,14 @@ namespace mRemoteNG.Connection
         {
             if (EqualityComparer<T>.Default.Equals(field, value)) return;
             field = value;
+            RaisePropertyChangedEvent(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        // Same contract as SetField (no event when unchanged) for secrets kept encrypted in memory.
+        protected void SetProtectedField(ref mRemoteNG.Security.ProtectedMemoryString? field, string? value, string propertyName)
+        {
+            if (mRemoteNG.Security.ProtectedMemoryString.ValueEquals(field, value)) return;
+            field = mRemoteNG.Security.ProtectedMemoryString.Protect(value);
             RaisePropertyChangedEvent(this, new PropertyChangedEventArgs(propertyName));
         }
     }

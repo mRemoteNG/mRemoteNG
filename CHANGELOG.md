@@ -3,7 +3,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [1.78.2]
+### Security
+- CVE-2023-30367 (#2420, #726): connection passwords (Password, RD Gateway password and access token, VNC proxy password) and the master password are now kept encrypted in memory with CryptProtectMemory and decrypted only when read, and the mRemoteNG process denies other processes of the same user memory-read and injection access (Options > Security, "HardenProcessAccess", on by default). Short-lived plain copies still exist while connecting or saving, and administrators or SYSTEM can still read process memory
+- CVE-2026-87867: SQL Server connections no longer trust any server certificate; certificates are validated unless "Trust server certificate" is ticked in Options > SQL Server (the box was there but did nothing), and Windows authentication now uses the same encrypted, validated connection. MySQL connections now require TLS with a verified certificate under the same option, and their connection string is built with MySqlConnectionStringBuilder, so a ";" in a password can no longer add connection options
+- #2673: removing the master password from the root node now asks for the current master password, compared in constant time
+- fixed a race in the updater: the downloaded update package is locked from when mRemoteNG starts to exit until it is launched, and its SHA-512 hash is checked again just before it runs elevated
+### Changed
+- **breaking:** new installs and users who never changed the setting now protect connection files with DPAPI by default (#2633), which ties confCons.xml to the current Windows user; untick "Use DPAPI" in Options > Security to share a connection file between users or computers
+- **breaking:** SQL Server and MySQL connections to servers with self-signed or untrusted certificates now fail until "Trust server certificate" is ticked in Options > SQL Server
+- the default number of key derivation iterations for connection file encryption is now 50000 (was 10000), the highest value the Options page allows (#2633)
 ### Fixed
+- fixed connection files saved with DPAPI and a custom master password being written with a marker the DPAPI loader rejects, so they could not be opened again
+- #3333: fixed the MSI ending with "Setup Wizard ended prematurely": CustomAction.config is now packed into CustomActions.CA.dll, so the custom actions run on .NET Framework 4.x
+- fixed the installed app crashing at start with FileNotFoundException: the installer now takes every file from the build output instead of an out-of-date list that missed about 60 files (e.g. mRp.Contracts.dll, mRemoteNG.deps.json, Microsoft.Data.SqlClient)
 - fixed text in new RDP connections being drawn without anti-aliasing: new connections now default to font smoothing on and 32-bit color. The RDP client is told it is on a modem link so that the performance options are applied as set, so the old defaults (font smoothing off, 16-bit color) were applied too; existing connections keep their settings
 - fixed app hanging on exit when PuTTY never read the password pipe; the pipe now times out and its name is no longer guessable
 - fixed the default disk drive redirection for new RDP connections coming back as "All" after a restart when "Local" or "Custom" was chosen, and an error about it in the log at every start
