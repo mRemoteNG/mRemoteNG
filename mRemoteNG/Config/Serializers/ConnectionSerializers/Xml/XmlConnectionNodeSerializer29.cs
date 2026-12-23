@@ -22,6 +22,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
             element.Add(new XAttribute("TerminalBackend", connectionInfo.TerminalBackend));
             element.Add(new XAttribute("Color", connectionInfo.Color));
             element.Add(new XAttribute("RedirectWebAuthn", connectionInfo.RedirectWebAuthn.ToString().ToLowerInvariant()));
+            element.Add(new XAttribute("UseEntraSso", connectionInfo.UseEntraSso.ToString().ToLowerInvariant()));
             element.Add(new XAttribute("NetworkConnectionType", connectionInfo.NetworkConnectionType));
         }
 
@@ -35,6 +36,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 element.Add(new XAttribute("InheritColor", connectionInfo.Inheritance.Color.ToString().ToLowerInvariant()));
             if (SaveInheritance && connectionInfo.Inheritance.RedirectWebAuthn)
                 element.Add(new XAttribute("InheritRedirectWebAuthn", connectionInfo.Inheritance.RedirectWebAuthn.ToString().ToLowerInvariant()));
+            if (SaveInheritance && connectionInfo.Inheritance.UseEntraSso)
+                element.Add(new XAttribute("InheritUseEntraSso", connectionInfo.Inheritance.UseEntraSso.ToString().ToLowerInvariant()));
             if (SaveInheritance && connectionInfo.Inheritance.NetworkConnectionType)
                 element.Add(new XAttribute("InheritNetworkConnectionType", connectionInfo.Inheritance.NetworkConnectionType.ToString().ToLowerInvariant()));
         }
