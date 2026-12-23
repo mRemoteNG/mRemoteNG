@@ -45,6 +45,12 @@
     <Reference Include="System.Management" />
   </ItemGroup>
 
+  <!-- DTF only packs CustomAction.config into CustomActions.CA.dll when it is Content; without it the CA host
+       binds to CLR v2.0 and fails with BadImageFormatException, ending the MSI prematurely. -->
+  <ItemGroup>
+    <Content Include="CustomAction.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="WixToolset.Dtf.CustomAction" />
     <PackageReference Include="WixToolset.Dtf.WindowsInstaller" />

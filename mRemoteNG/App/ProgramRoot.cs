@@ -255,6 +255,15 @@ namespace mRemoteNG.App
         {
             CatchAllUnhandledExceptions();
 
+            // CVE-2023-30367: lock the process down before any connection file (and its passwords) is loaded.
+            if (Properties.OptionsSecurityPage.Default.HardenProcessAccess)
+            {
+                Exception? hardeningError = Security.ProcessHardening.TryApplyToCurrentProcess();
+                // Failing to harden must not stop the app; it is only reported.
+                if (hardeningError != null)
+                    Runtime.MessageCollector.AddExceptionMessage("Process memory hardening could not be applied", hardeningError);
+            }
+
             // After an upgrade from 1.76, bring its files over before anything reads the data folder.
             DataFolder176Copier.CopyIfNeeded(Runtime.MessageCollector);
 
@@ -314,8 +323,9 @@ namespace mRemoteNG.App
                 string? currentFileName = null;
                 try
                 {
-                    enumeratedFileName = enumeratedProcess.MainModule?.FileName;
-                    currentFileName = currentProcess.MainModule?.FileName;
+                    // Limited query instead of MainModule: the running instance is hardened and denies memory reads.
+                    enumeratedFileName = Security.ProcessHardening.TryGetImagePath(enumeratedProcess.Id);
+                    currentFileName = Environment.ProcessPath;
                 }
                 catch
                 {

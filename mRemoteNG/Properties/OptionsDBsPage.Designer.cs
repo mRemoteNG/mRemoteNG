@@ -70,6 +70,19 @@ namespace mRemoteNG.Properties {
                 this["SQLReadOnly"] = value;
             }
         }
+
+        // CVE-2026-87867: certificate validation is on unless the user explicitly opts out.
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool SQLTrustServerCertificate {
+            get {
+                return ((bool)(this["SQLTrustServerCertificate"]));
+            }
+            set {
+                this["SQLTrustServerCertificate"] = value;
+            }
+        }
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]

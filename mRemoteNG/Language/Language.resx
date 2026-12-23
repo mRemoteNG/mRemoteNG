@@ -3106,4 +3106,7 @@ Nightly Channel includes Alphas, Betas &amp; Release Candidates.</value>
   <data name="RdpNetworkAutoDetect" xml:space="preserve">
     <value>Detect connection quality automatically</value>
   </data>
+  <data name="PasswordProtectRemoveNeedsCurrent" xml:space="preserve">
+    <value>The current master password is required to remove password protection.</value>
+  </data>
 </root>

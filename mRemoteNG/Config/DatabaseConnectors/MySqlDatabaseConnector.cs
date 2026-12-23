@@ -49,7 +49,20 @@ namespace mRemoteNG.Config.DatabaseConnectors
 
         private void BuildSqlConnectionString()
         {
-            _dbConnectionString = $"server={_dbHost};user={_dbUsername};database={_dbName};port={_dbPort};password={_dbPassword};";
+            // A builder escapes values, so a ';' in a password can no longer inject extra connection options.
+            _dbConnectionString = new MySqlConnectionStringBuilder
+            {
+                Server = _dbHost,
+                Port = uint.TryParse(_dbPort, out uint port) ? port : 3306,
+                Database = _dbName,
+                UserID = _dbUsername,
+                Password = _dbPassword,
+                // Same fix as CVE-2026-87867 for MSSQL: TLS is mandatory and the certificate is verified
+                // unless the user explicitly opts out with "Trust server certificate".
+                SslMode = Properties.OptionsDBsPage.Default.SQLTrustServerCertificate
+                    ? MySqlSslMode.Required
+                    : MySqlSslMode.VerifyFull
+            }.ConnectionString;
         }
         
         public void Connect()

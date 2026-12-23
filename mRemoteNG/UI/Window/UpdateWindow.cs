@@ -236,7 +236,8 @@ namespace mRemoteNG.UI.Window
                     if (MessageBox.Show(Language.UpdateDownloadComplete, Language.MenuItem_CheckForUpdates,
                             MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) == DialogResult.OK)
                     {
-                        Shutdown.Quit(_appUpdate.CurrentUpdateInfo.UpdateFilePath);
+                        // The expected hash lets Shutdown re-check the locked file just before it is run elevated.
+                        Shutdown.Quit(_appUpdate.CurrentUpdateInfo.UpdateFilePath, _appUpdate.CurrentUpdateInfo.Checksum);
                     }
                     else
                     {

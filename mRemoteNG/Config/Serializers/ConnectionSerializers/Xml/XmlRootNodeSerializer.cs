@@ -34,7 +34,12 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
         private XAttribute CreateProtectedAttribute(RootNodeInfo rootNodeInfo, ICryptographyProvider cryptographyProvider)
         {
             XAttribute attribute = new(XName.Get("Protected"), "");
-            string plainText = (rootNodeInfo.PasswordString != rootNodeInfo.DefaultPassword) ? "ThisIsProtected" : "ThisIsNotProtected";
+            // DPAPI files carry no master password, and the DPAPI loader accepts only this marker; writing
+            // "ThisIsProtected" here made files saved with a custom master password unloadable.
+            bool isDpapi = cryptographyProvider is DpapiCryptographyProvider;
+            string plainText = (!isDpapi && rootNodeInfo.PasswordString != rootNodeInfo.DefaultPassword)
+                ? "ThisIsProtected"
+                : "ThisIsNotProtected";
             System.Security.SecureString encryptionPassword = rootNodeInfo.PasswordString.ConvertToSecureString();
             attribute.Value = cryptographyProvider.Encrypt(plainText, encryptionPassword);
             return attribute;
