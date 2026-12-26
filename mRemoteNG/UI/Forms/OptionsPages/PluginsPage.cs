@@ -184,6 +184,8 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
             Controls.Add(headerPanel);
             Controls.Add(_lvPlugins);
+            // Docking starts at the back, so the list must be in front to get only the space below the header panel
+            _lvPlugins.BringToFront();
 
             ApplyTheme();
         }
