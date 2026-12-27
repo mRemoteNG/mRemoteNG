@@ -15,7 +15,9 @@ namespace mRemoteNGTests.UI.Forms.OptionsPages
         public void PluginListStartsBelowSettingsPanel()
         {
             ListViewTester listViewTester = new("lstOptionPages", _optionsForm);
-            listViewTester.Select("Plugins");
+            int pluginsPageIndex = listViewTester.Items.OfType<BrightIdeasSoftware.OLVListItem>()
+                .Single(item => item.RowObject is PluginsPage).Index;
+            listViewTester.Select(pluginsPageIndex);
 
             PluginsPage page = _optionsForm.FindControl<Panel>("pnlMain").Controls.OfType<PluginsPage>().Single();
             Panel settingsPanel = page.Controls.OfType<Panel>().Single();
