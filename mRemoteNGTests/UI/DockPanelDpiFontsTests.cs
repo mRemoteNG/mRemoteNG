@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using mRemoteNG.Themes;
 using mRemoteNG.UI;
 using mRemoteNG.UI.Tabs;
 using NUnit.Framework;
@@ -127,6 +128,25 @@ namespace mRemoteNGTests.UI
         public void MremoteNGAutoHideStrip_MeasureHeightHandlesMissingFont()
         {
             Assert.That(MremoteNGAutoHideStrip.MeasureHeight(null), Is.EqualTo(31));
+        }
+
+        [Test]
+        public void ThemeInfo_UsesMremoteAutoHideStripFactory()
+        {
+            new ThemeInfo("test", _theme, "", VisualStudioToolStripExtender.VsVersion.Vs2015);
+
+            Assert.That(_theme.Extender.AutoHideStripFactory,
+                        Is.TypeOf<MremoteAutoHideStripFactory>());
+        }
+
+        [Test]
+        public void MremoteNGAutoHideStrip_UsesThemePaletteBackground()
+        {
+            using DockPanel dockPanel = new() { Theme = _theme };
+            using AutoHideStripBase strip = _theme.Extender.AutoHideStripFactory.CreateAutoHideStrip(dockPanel);
+
+            Assert.That(strip.BackColor,
+                        Is.EqualTo(_theme.ColorPalette.MainWindowActive.Background));
         }
     }
 }
