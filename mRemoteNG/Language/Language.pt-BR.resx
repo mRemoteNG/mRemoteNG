@@ -2457,7 +2457,10 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidates.</value>
     <value>Diretório de trabalho do shell alternativo</value>
   </data>
   <data name="OpeningCommand" xml:space="preserve">
-    <value>Comando de abertura </value>
+    <value>Comando de abertura</value>
+  </data>
+  <data name="PropertyDescriptionOpeningCommand" xml:space="preserve">
+    <value>Comando enviado ao terminal assim que a conexão é aberta.</value>
   </data>
   <data name="RedirectDrives" xml:space="preserve">
     <value>Unidades de disco</value>
