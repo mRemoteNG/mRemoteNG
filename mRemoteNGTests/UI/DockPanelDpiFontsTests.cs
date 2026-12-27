@@ -1,5 +1,6 @@
 ﻿using System.Drawing;
 using mRemoteNG.UI;
+using mRemoteNG.UI.Tabs;
 using NUnit.Framework;
 using WeifenLuo.WinFormsUI.Docking;
 
@@ -108,6 +109,24 @@ namespace mRemoteNGTests.UI
         public void Relayout_IgnoresAMissingDockPanel()
         {
             Assert.DoesNotThrow(() => DockPanelDpiFonts.Relayout(null));
+        }
+
+        [Test]
+        public void MremoteNGAutoHideStrip_MeasureHeightGrowsWithFont()
+        {
+            using Font smallFont = new(SystemFonts.MenuFont.FontFamily, 9f, FontStyle.Regular, GraphicsUnit.Point);
+            using Font largeFont = new(SystemFonts.MenuFont.FontFamily, 27f, FontStyle.Regular, GraphicsUnit.Point);
+
+            int smallHeight = MremoteNGAutoHideStrip.MeasureHeight(smallFont);
+            int largeHeight = MremoteNGAutoHideStrip.MeasureHeight(largeFont);
+
+            Assert.That(largeHeight, Is.GreaterThan(smallHeight));
+        }
+
+        [Test]
+        public void MremoteNGAutoHideStrip_MeasureHeightHandlesMissingFont()
+        {
+            Assert.That(MremoteNGAutoHideStrip.MeasureHeight(null), Is.EqualTo(31));
         }
     }
 }

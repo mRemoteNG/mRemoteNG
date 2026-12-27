@@ -486,9 +486,17 @@ namespace mRemoteNG.UI.Tabs
 
         protected override int MeasureHeight()
         {
-            return Math.Max(ImageGapBottom +
-                            ImageGapTop + ImageHeight,
-                            TextFont.Height) + TabGapTop;
+            return MeasureHeight(TextFont);
+        }
+
+        internal static int MeasureHeight(Font font)
+        {
+            if (font == null)
+                return 31;
+
+            int textHeight = TextRenderer.MeasureText("Ag", font).Height;
+            int imageHeight = ImageGapBottom + ImageGapTop + ImageHeight;
+            return Math.Max(imageHeight, textHeight) + TabGapTop;
         }
 
         protected override void OnRefreshChanges()
