@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Runtime.Versioning;
+using System.Windows.Forms;
 using WeifenLuo.WinFormsUI.Docking;
 
 namespace mRemoteNG.UI
@@ -87,6 +88,15 @@ namespace mRemoteNG.UI
         {
             if (dockPanel == null || dockPanel.IsDisposed)
                 return;
+
+            foreach (Control control in dockPanel.Controls)
+            {
+                if (control is AutoHideStripBase autoHideStrip)
+                {
+                    autoHideStrip.PerformLayout();
+                    autoHideStrip.Invalidate(true);
+                }
+            }
 
             foreach (DockPane pane in dockPanel.Panes)
             {

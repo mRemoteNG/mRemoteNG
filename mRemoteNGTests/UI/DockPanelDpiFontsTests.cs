@@ -1,5 +1,7 @@
 ﻿using System.Drawing;
+using mRemoteNG.Themes;
 using mRemoteNG.UI;
+using mRemoteNG.UI.Tabs;
 using NUnit.Framework;
 using WeifenLuo.WinFormsUI.Docking;
 
@@ -108,6 +110,43 @@ namespace mRemoteNGTests.UI
         public void Relayout_IgnoresAMissingDockPanel()
         {
             Assert.DoesNotThrow(() => DockPanelDpiFonts.Relayout(null));
+        }
+
+        [Test]
+        public void MremoteNGAutoHideStrip_MeasureHeightGrowsWithFont()
+        {
+            using Font smallFont = new(SystemFonts.MenuFont.FontFamily, 9f, FontStyle.Regular, GraphicsUnit.Point);
+            using Font largeFont = new(SystemFonts.MenuFont.FontFamily, 27f, FontStyle.Regular, GraphicsUnit.Point);
+
+            int smallHeight = MremoteNGAutoHideStrip.MeasureHeight(smallFont);
+            int largeHeight = MremoteNGAutoHideStrip.MeasureHeight(largeFont);
+
+            Assert.That(largeHeight, Is.GreaterThan(smallHeight));
+        }
+
+        [Test]
+        public void MremoteNGAutoHideStrip_MeasureHeightHandlesMissingFont()
+        {
+            Assert.That(MremoteNGAutoHideStrip.MeasureHeight(null), Is.EqualTo(31));
+        }
+
+        [Test]
+        public void ThemeInfo_UsesMremoteAutoHideStripFactory()
+        {
+            new ThemeInfo("test", _theme, "", VisualStudioToolStripExtender.VsVersion.Vs2015);
+
+            Assert.That(_theme.Extender.AutoHideStripFactory,
+                        Is.TypeOf<MremoteAutoHideStripFactory>());
+        }
+
+        [Test]
+        public void MremoteNGAutoHideStrip_UsesThemePaletteBackground()
+        {
+            using DockPanel dockPanel = new() { Theme = _theme };
+            using AutoHideStripBase strip = _theme.Extender.AutoHideStripFactory.CreateAutoHideStrip(dockPanel);
+
+            Assert.That(strip.BackColor,
+                        Is.EqualTo(_theme.ColorPalette.MainWindowActive.Background));
         }
     }
 }
