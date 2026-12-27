@@ -5,9 +5,9 @@
     <NoWarn>$(NoWarn);NU1507;NU1701</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="AWSSDK.Core" Version="4.1.4" />
-    <PackageVersion Include="AWSSDK.EC2" Version="4.1.9.1" />
-    <PackageVersion Include="Azure.Core" Version="1.65.0" />
+    <PackageVersion Include="AWSSDK.Core" Version="4.1.100.3" />
+    <PackageVersion Include="AWSSDK.EC2" Version="4.1.103" />
+    <PackageVersion Include="Azure.Core" Version="1.65.1" />
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageVersion Include="Castle.Core" Version="5.2.1" />
     <PackageVersion Include="ConsoleControl" Version="1.3.0" />
@@ -16,8 +16,8 @@
     <PackageVersion Include="DockPanelSuite" Version="3.1.1" />
     <PackageVersion Include="DockPanelSuite.ThemeVS2015" Version="3.1.1" />
     <PackageVersion Include="envdte" Version="18.13.1091" />
-    <PackageVersion Include="Google.Protobuf" Version="3.37.0" />
-    <PackageVersion Include="log4net" Version="3.6.0" />
+    <PackageVersion Include="Google.Protobuf" Version="3.37.1" />
+    <PackageVersion Include="log4net" Version="3.7.0" />
     <PackageVersion Include="Microsoft.ApplicationInsights" Version="3.2.0" />
     <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
@@ -55,7 +55,7 @@
     <PackageVersion Include="Microsoft.NETCore.Platforms" Version="7.0.4" />
     <PackageVersion Include="Microsoft.NETCore.Targets" Version="5.0.0" />
     <PackageVersion Include="Microsoft.VisualStudio.TextTemplating.VSHost" Version="18.13.1091" />
-    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <PackageVersion Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
     <PackageVersion Include="Microsoft-WindowsAPICodePack-Shell" Version="1.1.5" />
     <PackageVersion Include="MySql.Data" Version="26.10.0" />
@@ -71,7 +71,7 @@
     <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
     <PackageVersion Include="OpenCover" Version="4.7.1221" />
     <PackageVersion Include="Renci.SshNet.Async" Version="1.4.0" />
-    <PackageVersion Include="ReportGenerator" Version="5.6.3" />
+    <PackageVersion Include="ReportGenerator" Version="5.6.4" />
     <PackageVersion Include="runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl" Version="4.3.3" />
     <PackageVersion Include="runtime.fedora.23-x64.runtime.native.System.Security.Cryptography.OpenSsl" Version="4.3.3" />
     <PackageVersion Include="runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl" Version="4.3.3" />
@@ -96,9 +96,9 @@
     <PackageVersion Include="System.Diagnostics.EventLog" Version="11.0.1" />
     <PackageVersion Include="System.DirectoryServices" Version="11.0.1" />
     <PackageVersion Include="System.Dynamic.Runtime" Version="4.3.0" />
-    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.25.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
     <PackageVersion Include="System.IO.Pipelines" Version="11.0.1" />
     <PackageVersion Include="System.Formats.Asn1" Version="11.0.1" />
     <PackageVersion Include="System.Management" Version="11.0.1" />
@@ -134,7 +134,7 @@
     <PackageVersion Include="System.Windows.Extensions" Version="11.0.1" />
     <PackageVersion Include="System.Xml.ReaderWriter" Version="4.3.1" />
     <PackageVersion Include="VaultSharp" Version="1.17.5.1" />
-    <PackageVersion Include="VncSharpCore" Version="1.2.1" />
+    <PackageVersion Include="VncSharpCore" Version="2.0.0" />
     <PackageVersion Include="WixToolset.Dtf.CustomAction" Version="7.0.1" />
     <PackageVersion Include="WixToolset.Dtf.WindowsInstaller" Version="7.0.1" />
     <PackageVersion Include="WixToolset.Netfx.wixext" Version="7.0.1" />
