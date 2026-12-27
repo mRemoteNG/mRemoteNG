@@ -253,7 +253,7 @@
     <value>Pasta de plug-ins:</value>
   </data>
   <data name="PluginsPageFolderNotFound" xml:space="preserve">
-    <value>A pasta de plug-ins selecionada não existe. Você pode salvá-la agora e garantir que o caminho compartilhado ou local esteja disponível antes da próxima verificação.</value>
+    <value>A pasta ou as pastas de plug-ins selecionadas "{0}" não existem. Você pode salvar essa configuração agora e garantir que os caminhos compartilhados ou locais estejam disponíveis antes da próxima verificação.</value>
   </data>
   <data name="Connection" xml:space="preserve">
     <value>Conexão</value>
