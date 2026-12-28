@@ -183,6 +183,9 @@
             <Component Id="cmpB2A85C7B04FB2075DDD83FD65A3D8119" Directory="dir5E6DA158F27D9CA2AB915EC6AB53B383">
                 <File Id="fil7089D0DA6D3D72648762BA64369418F9" KeyPath="yes" Source="$(var.HarvestPath)\Icons\mRemoteNG.ico" />
             </Component>
+            <Component Id="cmp0BAD51662D10A21D1DFB9AD3AFA6D59C" Directory="dir5E6DA158F27D9CA2AB915EC6AB53B383">
+                <File Id="fil2D2E01CCFD8CA87167E429F0B9F90BBC" KeyPath="yes" Source="$(var.HarvestPath)\Icons\mRemoteNXT.ico" />
+            </Component>
             <Component Id="cmpAB7717112F26D1CD156E5291D682BE22" Directory="dir5E6DA158F27D9CA2AB915EC6AB53B383">
                 <File Id="fil61DA7FB9F4D7361410850C2314F05B20" KeyPath="yes" Source="$(var.HarvestPath)\Icons\PowerShell.ico" />
             </Component>
