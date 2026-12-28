@@ -46,7 +46,7 @@ namespace mRemoteNG.UI.Window
             if (DockPanel == dockPanel && DockState != DockState.Unknown)
             {
                 Show(dockPanel);
-                Activate();
+                _treeWindow.FocusSearchBox();
                 return;
             }
 
