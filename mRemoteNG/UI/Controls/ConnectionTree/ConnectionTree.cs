@@ -760,6 +760,23 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
         }
 
         /// <summary>
+        /// The connections the tree is showing, from top to bottom: what is left after filtering, and inside
+        /// folders that are expanded. Folders are not included.
+        /// </summary>
+        public IReadOnlyList<ConnectionInfo> GetVisibleConnections()
+        {
+            List<ConnectionInfo> visible = [];
+            int rows = GetItemCount();
+            for (int i = 0; i < rows; i++)
+            {
+                if (GetModelObject(i) is ConnectionInfo connection and not ContainerInfo)
+                    visible.Add(connection);
+            }
+
+            return visible;
+        }
+
+        /// <summary>
         /// Removes all item filtering from the connection tree
         /// </summary>
         public void RemoveFilter()
