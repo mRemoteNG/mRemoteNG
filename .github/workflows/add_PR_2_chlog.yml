@@ -14,6 +14,10 @@ on:
         required: false
         default: 'true'
 
+# Same as the repository default today. The push in the last step would need contents: write
+permissions:
+  contents: read
+
 jobs:
   update-changelog:
     runs-on: ubuntu-latest
