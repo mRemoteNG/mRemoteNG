@@ -24,15 +24,15 @@ jobs:
   build-and-test:
     runs-on: windows-2025-vs2026
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: '11.0.x'
 
-      - uses: microsoft/setup-msbuild@v3
+      - uses: microsoft/setup-msbuild@v3.0.0
 
       - name: Configure MSBuild SDK resolution
         shell: pwsh

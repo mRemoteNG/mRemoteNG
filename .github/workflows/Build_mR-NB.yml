@@ -56,7 +56,7 @@ jobs:
 
     steps:
       - name: (01) Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -78,12 +78,12 @@ jobs:
           }
 
       - name: (02) Install .NET 11 SDK
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: '11.0.x'
 
       - name: (03) Set up MSBuild
-        uses: microsoft/setup-msbuild@v3
+        uses: microsoft/setup-msbuild@v3.0.0
         with:
           msbuild-architecture: ${{ matrix.msbuild_arch }}
 
@@ -134,7 +134,7 @@ jobs:
           PLATFORM: '${{ matrix.platform }}'
   
       - name: (05) Cache NuGet Packages
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-${{ matrix.arch }}-${{ matrix.deployment }}-nuget-${{ hashFiles('**/*.csproj') }}
@@ -336,7 +336,7 @@ jobs:
           echo "Size: $([math]::Round($fileSize, 2)) MB"
 
       - name: (13) Upload artifacts for combination
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: release-${{ matrix.arch }}-${{ matrix.deploy_suffix }}
           path: ${{ steps.version.outputs.zipname }}
@@ -349,12 +349,12 @@ jobs:
     runs-on: windows-2025-vs2026
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           path: artifacts
 
@@ -419,7 +419,7 @@ jobs:
           }
 
       - name: Create combined release
-        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
+        uses: softprops/action-gh-release@v3.1.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
