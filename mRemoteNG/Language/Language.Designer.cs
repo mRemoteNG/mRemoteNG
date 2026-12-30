@@ -5312,6 +5312,15 @@ namespace mRemoteNG.Resources.Language {
                 return ResourceManager.GetString("TerminalBackendWindowsTerminal", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to CsSsh (XtermSharp).
+        /// </summary>
+        internal static string TerminalBackendCsSsh {
+            get {
+                return ResourceManager.GetString("TerminalBackendCsSsh", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Choose the resolution or mode this connection will open in..

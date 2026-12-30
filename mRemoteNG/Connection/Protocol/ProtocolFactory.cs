@@ -51,9 +51,21 @@ namespace mRemoteNG.Connection.Protocol
                         return new ProtocolTerminal(connectionInfo, forceSsh: true);
                     return new ProtocolSSH1();
                 case ProtocolType.SSH2:
+                {
                     if (connectionInfo.TerminalBackend == TerminalBackend.WindowsTerminal)
                         return new ProtocolTerminal(connectionInfo, forceSsh: true);
+
+                    // Opt-in prototype: use CsSsh plugin only when explicitly selected.
+                    if (connectionInfo.TerminalBackend == TerminalBackend.CsSsh)
+                    {
+                        ProtocolBase? plugin = _pluginService.CreateProtocol(ProtocolType.SSH2);
+                        if (plugin != null)
+                            return plugin;
+                        throw new InvalidOperationException("The CsSsh terminal plugin is not installed or enabled.");
+                    }
+
                     return new ProtocolSSH2();
+                }
                 case ProtocolType.Telnet:
                     return new ProtocolTelnet();
                 case ProtocolType.Rlogin:

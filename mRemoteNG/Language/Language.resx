@@ -1220,6 +1220,9 @@ If you run into such an error, please create a new connection file!</value>
   <data name="TerminalBackendWindowsTerminal" xml:space="preserve">
     <value>Windows Terminal</value>
   </data>
+  <data name="TerminalBackendCsSsh" xml:space="preserve">
+    <value>CsSsh (XtermSharp)</value>
+  </data>
   <data name="PropertyDescriptionResolution" xml:space="preserve">
     <value>Choose the resolution or mode this connection will open in.</value>
   </data>
