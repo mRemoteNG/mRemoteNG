@@ -59,6 +59,66 @@ namespace mRemoteNGTests.Connection
         }
 
         [Test]
+        public void SavePanelToConnection_InheritedPanelWithSameStoredValue_ReportsTheInheritanceChange()
+        {
+            // "Prod" is stored on the connection, but "General" is used because Panel is inherited.
+            // Saving "Prod" changes no value, so only the inheritance change tells listeners to save.
+            ConnectionInfo connection = CreateConnectionWithInheritedPanel(storedPanel: "Prod", inheritedPanel: "General");
+            List<string> changed = RecordPropertyChanges(connection);
+
+            ConnectionInitiator.SavePanelToConnection(connection, "Prod");
+
+            Assert.That(connection.Inheritance.Panel, Is.False);
+            Assert.That(connection.Panel, Is.EqualTo("Prod"));
+            Assert.That(changed, Does.Contain(nameof(ConnectionInfo.Inheritance)));
+        }
+
+        [Test]
+        public void SavePanelToConnection_InheritedPanelWithNewValue_ReportsPanelAndInheritance()
+        {
+            ConnectionInfo connection = CreateConnectionWithInheritedPanel(storedPanel: "Prod", inheritedPanel: "General");
+            List<string> changed = RecordPropertyChanges(connection);
+
+            ConnectionInitiator.SavePanelToConnection(connection, "Portrait");
+
+            Assert.That(connection.Inheritance.Panel, Is.False);
+            Assert.That(connection.Panel, Is.EqualTo("Portrait"));
+            Assert.That(changed, Does.Contain(nameof(ConnectionInfo.Panel)));
+            Assert.That(changed, Does.Contain(nameof(ConnectionInfo.Inheritance)));
+        }
+
+        [Test]
+        public void SavePanelToConnection_NotInherited_ReportsOnlyThePanel()
+        {
+            ConnectionInfo connection = new() { Panel = "General" };
+            connection.Inheritance.Panel = false;
+            List<string> changed = RecordPropertyChanges(connection);
+
+            ConnectionInitiator.SavePanelToConnection(connection, "Portrait");
+
+            Assert.That(connection.Panel, Is.EqualTo("Portrait"));
+            Assert.That(changed, Does.Contain(nameof(ConnectionInfo.Panel)));
+            Assert.That(changed, Does.Not.Contain(nameof(ConnectionInfo.Inheritance)));
+        }
+
+        private static ConnectionInfo CreateConnectionWithInheritedPanel(string storedPanel, string inheritedPanel)
+        {
+            mRemoteNG.Container.ContainerInfo folder = new() { Panel = inheritedPanel };
+            ConnectionInfo connection = new() { Panel = storedPanel };
+            folder.AddChild(connection);
+            connection.Inheritance.Panel = true;
+            Assume.That(connection.Panel, Is.EqualTo(inheritedPanel), "the folder's panel should be inherited");
+            return connection;
+        }
+
+        private static List<string> RecordPropertyChanges(ConnectionInfo connection)
+        {
+            List<string> changed = [];
+            connection.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+            return changed;
+        }
+
+        [Test]
         public void OpenConnection_WithEmptyHostname_AddsWarningMessage()
         {
             // Arrange

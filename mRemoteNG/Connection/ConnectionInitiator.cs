@@ -392,15 +392,23 @@ namespace mRemoteNG.Connection
                    connectionInfo is not PuttySessionInfo;
         }
 
-        private static void SavePanelToConnection(ConnectionInfo connectionInfo, string panel)
+        internal static void SavePanelToConnection(ConnectionInfo connectionInfo, string panel)
         {
             // An inherited Panel ignores the connection's own value, so stop inheriting it
             // for this connection; otherwise the saved panel would never be used.
-            if (connectionInfo.Inheritance.Panel)
+            bool stopInheritingPanel = connectionInfo.Inheritance.Panel;
+            if (stopInheritingPanel)
                 connectionInfo.Inheritance.Panel = false;
 
-            // Raises PropertyChanged, so the connection file is saved the same way as an edit in the Config panel
+            // Raises PropertyChanged when the value changes, so the connection file is saved the same
+            // way as an edit in the Config panel
             connectionInfo.Panel = panel;
+
+            // ConnectionInfoInheritance raises no events, and Panel raises none when the connection's own
+            // stored value already matches (e.g. "Prod" stored while "General" was inherited), so report
+            // the inheritance change too; otherwise the save after every edit would miss it.
+            if (stopInheritingPanel)
+                connectionInfo.RaiseInheritanceChanged();
         }
 
         private ConnectionWindow SetConnectionForm(ConnectionWindow conForm, string connectionPanel)
