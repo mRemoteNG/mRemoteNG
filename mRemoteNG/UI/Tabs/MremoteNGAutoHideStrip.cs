@@ -20,6 +20,8 @@ namespace mRemoteNG.UI.Tabs
             public int TabX { get; set; }
 
             public int TabWidth { get; set; }
+
+            public bool IsMouseOver { get; set; }
         }
 
         private const int _ImageHeight = 16;
@@ -113,8 +115,6 @@ namespace mRemoteNG.UI.Tabs
 
         private static int TabGapBetween => _TabGapBetween;
 
-        private static Pen PenTabBorder => SystemPens.GrayText;
-
         #endregion
 
         private static Matrix MatrixIdentity { get; } = new Matrix();
@@ -158,22 +158,15 @@ namespace mRemoteNG.UI.Tabs
                      ControlStyles.UserPaint |
                      ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer, true);
-            BackColor = SystemColors.ControlLight;
+            BackColor = DockPanel.Theme.ColorPalette.MainWindowActive.Background;
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
             Graphics g = e.Graphics;
-
-            Color startColor = DockPanel.Theme.Skin.AutoHideStripSkin.DockStripGradient.StartColor;
-            Color endColor = DockPanel.Theme.Skin.AutoHideStripSkin.DockStripGradient.EndColor;
-            LinearGradientMode gradientMode = DockPanel.Theme.Skin.AutoHideStripSkin.DockStripGradient.LinearGradientMode;
-            using (LinearGradientBrush brush = new(ClientRectangle, startColor, endColor, gradientMode))
-            {
-                g.FillRectangle(brush, ClientRectangle);
-            }
-
+            Color backgroundColor = DockPanel.Theme.ColorPalette.MainWindowActive.Background;
+            g.FillRectangle(DockPanel.Theme.PaintingService.GetBrush(backgroundColor), ClientRectangle);
             DrawTabStrip(g);
         }
 
@@ -283,11 +276,24 @@ namespace mRemoteNG.UI.Tabs
             IDockContent content = tab.Content;
 
             GraphicsPath path = GetTabOutline(tab, false, true);
-            Color startColor = DockPanel.Theme.Skin.AutoHideStripSkin.TabGradient.StartColor;
-            Color endColor = DockPanel.Theme.Skin.AutoHideStripSkin.TabGradient.EndColor;
-            LinearGradientMode gradientMode = DockPanel.Theme.Skin.AutoHideStripSkin.TabGradient.LinearGradientMode;
-            g.FillPath(new LinearGradientBrush(rectTabOrigin, startColor, endColor, gradientMode), path);
-            g.DrawPath(PenTabBorder, path);
+            Color borderColor;
+            Color backgroundColor;
+            Color textColor;
+            if (tab.IsMouseOver)
+            {
+                borderColor = DockPanel.Theme.ColorPalette.AutoHideStripHovered.Border;
+                backgroundColor = DockPanel.Theme.ColorPalette.AutoHideStripHovered.Background;
+                textColor = DockPanel.Theme.ColorPalette.AutoHideStripHovered.Text;
+            }
+            else
+            {
+                borderColor = DockPanel.Theme.ColorPalette.AutoHideStripDefault.Border;
+                backgroundColor = DockPanel.Theme.ColorPalette.AutoHideStripDefault.Background;
+                textColor = DockPanel.Theme.ColorPalette.AutoHideStripDefault.Text;
+            }
+
+            g.FillPath(DockPanel.Theme.PaintingService.GetBrush(backgroundColor), path);
+            g.DrawPath(DockPanel.Theme.PaintingService.GetPen(borderColor), path);
 
             // Set no rotate for drawing icon and text
             using (Matrix matrixRotate = g.Transform)
@@ -334,13 +340,13 @@ namespace mRemoteNG.UI.Tabs
                 rectText.Width -= ImageGapLeft + imageWidth + ImageGapRight + TextGapLeft;
                 rectText = RtlTransform(GetTransformedRectangle(dockState, rectText), dockState);
 
-                Color textColor = DockPanel.Theme.Skin.AutoHideStripSkin.TabGradient.TextColor;
-
                 if (dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide)
-                    g.DrawString(content.DockHandler.TabText, TextFont, new SolidBrush(textColor), rectText,
+                    g.DrawString(content.DockHandler.TabText, TextFont,
+                                 DockPanel.Theme.PaintingService.GetBrush(textColor), rectText,
                                  StringFormatTabVertical);
                 else
-                    g.DrawString(content.DockHandler.TabText, TextFont, new SolidBrush(textColor), rectText,
+                    g.DrawString(content.DockHandler.TabText, TextFont,
+                                 DockPanel.Theme.PaintingService.GetBrush(textColor), rectText,
                                  StringFormatTabHorizontal);
 
                 // Set rotate back
@@ -484,11 +490,74 @@ namespace mRemoteNG.UI.Tabs
             return new Rectangle((int)bounds.Left, (int)bounds.Top, (int)bounds.Width, (int)bounds.Height);
         }
 
+        private TabNG _lastSelectedTab;
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+
+            IDockContent content = HitTest(PointToClient(Control.MousePosition));
+            TabNG hoveredTab = null;
+            if (content != null)
+            {
+                foreach (DockState state in DockStates)
+                {
+                    foreach (Pane pane in GetPanes(state))
+                    {
+                        foreach (TabNG tab in pane.AutoHideTabs)
+                        {
+                            if (tab.Content == content)
+                            {
+                                hoveredTab = tab;
+                                break;
+                            }
+                        }
+
+                        if (hoveredTab != null)
+                            break;
+                    }
+
+                    if (hoveredTab != null)
+                        break;
+                }
+            }
+
+            if (_lastSelectedTab != hoveredTab)
+            {
+                if (_lastSelectedTab != null)
+                    _lastSelectedTab.IsMouseOver = false;
+                if (hoveredTab != null)
+                    hoveredTab.IsMouseOver = true;
+
+                _lastSelectedTab = hoveredTab;
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (_lastSelectedTab == null)
+                return;
+
+            _lastSelectedTab.IsMouseOver = false;
+            _lastSelectedTab = null;
+            Invalidate();
+        }
+
         protected override int MeasureHeight()
         {
-            return Math.Max(ImageGapBottom +
-                            ImageGapTop + ImageHeight,
-                            TextFont.Height) + TabGapTop;
+            return MeasureHeight(TextFont);
+        }
+
+        internal static int MeasureHeight(Font font)
+        {
+            if (font == null)
+                return 31;
+
+            int textHeight = TextRenderer.MeasureText("Ag", font).Height;
+            int imageHeight = ImageGapBottom + ImageGapTop + ImageHeight;
+            return Math.Max(imageHeight, textHeight) + TabGapTop;
         }
 
         protected override void OnRefreshChanges()
