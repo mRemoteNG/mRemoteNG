@@ -552,6 +552,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
             {
                 connectionRecord.ReplacePluginProperties(PluginConnectionDataSerializer.Deserialize(connectionCsv[headers.IndexOf("PluginData")]));
             }
+            connectionRecord.RDPConnectionTimeout = 0;
+            connectionRecord.Inheritance.RDPConnectionTimeout = false;
             if (headers.Contains("RDPConnectionTimeout"))
             {
                 if (int.TryParse(connectionCsv[headers.IndexOf("RDPConnectionTimeout")], out int rdpConnectionTimeout))
