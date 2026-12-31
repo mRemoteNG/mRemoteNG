@@ -353,6 +353,9 @@
     <None Update="Icons\mRemoteNG.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Icons\mRemoteNXT.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Icons\PowerShell.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
