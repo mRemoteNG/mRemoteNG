@@ -190,5 +190,17 @@ namespace mRemoteNG.Properties {
                 this["ShowMenuInPanelTabRow"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool AskForPanelWhenNotSet {
+            get {
+                return ((bool)(this["AskForPanelWhenNotSet"]));
+            }
+            set {
+                this["AskForPanelWhenNotSet"] = value;
+            }
+        }
     }
 }

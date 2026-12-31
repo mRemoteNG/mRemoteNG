@@ -49,6 +49,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkBindConnectionsAndConfigPanels.Text = Language.BindConnectionsAndConfigPanels;
             chkSendToScreenRdpFullscreen.Text = Language.SendToScreenUsesRdpFullscreen;
             chkShowMenuInPanelTabRow.Text = Language.ShowMenuInPanelTabRow;
+            chkAskForPanelWhenNotSet.Text = Language.AskForPanelWhenNotSet;
             lblPanelName.Text = $@"{Language.PanelName}:";
 
             lblRegistrySettingsUsedInfo.Text = Language.OptionsCompanyPolicyMessage;
@@ -82,6 +83,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkBindConnectionsAndConfigPanels.Checked = Properties.OptionsTabsPanelsPage.Default.BindConnectionsAndConfigPanels;
             chkSendToScreenRdpFullscreen.Checked = Properties.OptionsTabsPanelsPage.Default.SendToScreenRdpFullscreen;
             chkShowMenuInPanelTabRow.Checked = Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow;
+            chkAskForPanelWhenNotSet.Checked = Properties.OptionsTabsPanelsPage.Default.AskForPanelWhenNotSet;
             txtBoxPanelName.Text = Properties.OptionsTabsPanelsPage.Default.StartUpPanelName;
             UpdatePanelNameTextBox();
         }
@@ -118,6 +120,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow = chkShowMenuInPanelTabRow.Checked;
             FrmMain.Default.BeginInvoke(new System.Windows.Forms.MethodInvoker(() => FrmMain.Default.ApplyMenuInPanelTabRow()));
             Properties.OptionsTabsPanelsPage.Default.StartUpPanelName = txtBoxPanelName.Text;
+            Properties.OptionsTabsPanelsPage.Default.AskForPanelWhenNotSet = chkAskForPanelWhenNotSet.Checked;
         }
 
         public override void LoadRegistrySettings()

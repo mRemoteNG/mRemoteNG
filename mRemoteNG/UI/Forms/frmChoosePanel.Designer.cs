@@ -34,6 +34,7 @@ namespace mRemoteNG.UI.Forms
             this.btnOK = new MrngButton();
             this.lblDescription = new mRemoteNG.UI.Controls.MrngLabel();
             this.btnNew = new MrngButton();
+            this.chkSaveAsConnectionPanel = new MrngCheckBox();
             this.SuspendLayout();
             // 
             // cbPanels
@@ -41,7 +42,7 @@ namespace mRemoteNG.UI.Forms
             this.cbPanels._mice = MrngComboBox.MouseState.HOVER;
             this.cbPanels.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbPanels.FormattingEnabled = true;
-            this.cbPanels.Location = new System.Drawing.Point(12, 42);
+            this.cbPanels.Location = new System.Drawing.Point(12, 56);
             this.cbPanels.Name = "cbPanels";
             this.cbPanels.Size = new System.Drawing.Size(224, 21);
             this.cbPanels.TabIndex = 10;
@@ -49,7 +50,7 @@ namespace mRemoteNG.UI.Forms
             // btnOK
             // 
             this.btnOK._mice = MrngButton.MouseState.HOVER;
-            this.btnOK.Location = new System.Drawing.Point(167, 72);
+            this.btnOK.Location = new System.Drawing.Point(161, 111);
             this.btnOK.Name = "btnOK";
             this.btnOK.Size = new System.Drawing.Size(75, 24);
             this.btnOK.TabIndex = 20;
@@ -59,9 +60,9 @@ namespace mRemoteNG.UI.Forms
             // 
             // lblDescription
             // 
-            this.lblDescription.Location = new System.Drawing.Point(7, 8);
+            this.lblDescription.Location = new System.Drawing.Point(12, 9);
             this.lblDescription.Name = "lblDescription";
-            this.lblDescription.Size = new System.Drawing.Size(229, 29);
+            this.lblDescription.Size = new System.Drawing.Size(224, 42);
             this.lblDescription.TabIndex = 0;
             this.lblDescription.Text = "Select a panel from the list below or click New to add a new one. Click OK to con" +
     "tinue.";
@@ -71,7 +72,8 @@ namespace mRemoteNG.UI.Forms
             this.btnNew._mice = MrngButton.MouseState.HOVER;
             this.btnNew.Image = global::mRemoteNG.Properties.Resources.InsertPanel_16x;
             this.btnNew.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNew.Location = new System.Drawing.Point(86, 72);
+            this.btnNew.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnNew.Location = new System.Drawing.Point(80, 111);
             this.btnNew.Name = "btnNew";
             this.btnNew.Size = new System.Drawing.Size(75, 24);
             this.btnNew.TabIndex = 40;
@@ -79,16 +81,28 @@ namespace mRemoteNG.UI.Forms
             this.btnNew.UseVisualStyleBackColor = true;
             this.btnNew.Click += new System.EventHandler(this.btnNew_Click);
             // 
+            // chkSaveAsConnectionPanel
+            // 
+            this.chkSaveAsConnectionPanel._mice = MrngCheckBox.MouseState.OUT;
+            this.chkSaveAsConnectionPanel.AutoSize = false;
+            this.chkSaveAsConnectionPanel.Location = new System.Drawing.Point(12, 84);
+            this.chkSaveAsConnectionPanel.Name = "chkSaveAsConnectionPanel";
+            this.chkSaveAsConnectionPanel.Size = new System.Drawing.Size(224, 21);
+            this.chkSaveAsConnectionPanel.TabIndex = 15;
+            this.chkSaveAsConnectionPanel.Text = "Save as this connection's panel";
+            this.chkSaveAsConnectionPanel.UseVisualStyleBackColor = true;
+            // 
             // FrmChoosePanel
             // 
             this.AcceptButton = this.btnOK;
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(245, 107);
+            this.ClientSize = new System.Drawing.Size(248, 147);
             this.Controls.Add(this.lblDescription);
             this.Controls.Add(this.btnNew);
             this.Controls.Add(this.btnOK);
             this.Controls.Add(this.cbPanels);
+            this.Controls.Add(this.chkSaveAsConnectionPanel);
             this.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -99,11 +113,13 @@ namespace mRemoteNG.UI.Forms
             this.Text = "Select Panel";
             this.Load += new System.EventHandler(this.frmChoosePanel_Load);
             this.ResumeLayout(false);
+            this.PerformLayout();
 
 		}
 		internal MrngComboBox cbPanels;
 		internal MrngButton btnOK;
 		internal Controls.MrngLabel lblDescription;
 		internal MrngButton btnNew;
+		internal MrngCheckBox chkSaveAsConnectionPanel;
 	}
 }
