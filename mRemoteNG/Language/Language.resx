@@ -429,6 +429,9 @@
   <data name="Connections" xml:space="preserve">
     <value>Connections</value>
   </data>
+  <data name="ConnectionSearch" xml:space="preserve">
+    <value>Connection Search</value>
+  </data>
   <data name="ConnectionSetDefaultPortFailed" xml:space="preserve">
     <value>Couldn't set default port!</value>
   </data>
@@ -727,6 +730,12 @@ See the Microsoft Support article at http://support.microsoft.com/kb/811833 for 
   </data>
   <data name="SelectPanel" xml:space="preserve">
     <value>Select a panel from the list below or click New to add a new one. Click OK to continue.</value>
+  </data>
+  <data name="SaveAsConnectionPanel" xml:space="preserve">
+    <value>Save as this connection's panel</value>
+  </data>
+  <data name="AskForPanelWhenNotSet" xml:space="preserve">
+    <value>Ask which panel to use when a connection has no panel (empty or General)</value>
   </data>
   <data name="ServerStatus" xml:space="preserve">
     <value>Server status:</value>
@@ -1784,6 +1793,9 @@ If you run into such an error, please create a new connection file!</value>
   <data name="DockAllFloatingPanels" xml:space="preserve">
     <value>Dock all floating panels</value>
   </data>
+  <data name="ShowMenuInPanelTabRow" xml:space="preserve">
+    <value>Show the main menu in the panel tab row</value>
+  </data>
   <data name="PrimaryScreen" xml:space="preserve">
     <value>Primary</value>
   </data>
@@ -2165,6 +2177,9 @@ mRemoteNG will now quit and begin with the installation.</value>
   </data>
   <data name="ServerNotAccessible" xml:space="preserve">
     <value>Server '{0}' was not accessible.</value>
+  </data>
+  <data name="ServerCertificateNotTrusted" xml:space="preserve">
+    <value>The server certificate is not trusted. Install a trusted certificate on the server, or select Trust server certificate on the Security tab (Advanced).</value>
   </data>
   <data name="ConnectionSuccessful" xml:space="preserve">
     <value>Connection successful</value>

@@ -33,6 +33,91 @@ namespace mRemoteNGTests.Connection
             _messageCollector?.ClearMessages();
         }
 
+        [TestCase("", true)]
+        [TestCase("   ", true)]
+        [TestCase(null, true)]
+        [TestCase("General", true)]
+        [TestCase("general", true)]
+        [TestCase("Prod 10", false)]
+        [TestCase("Portrait", false)]
+        public void IsPanelNotSet_TreatsEmptyAndGeneralAsNotSet(string panel, bool expected)
+        {
+            Assert.That(ConnectionInitiator.IsPanelNotSet(panel), Is.EqualTo(expected));
+        }
+
+        // panelNotSet, choosePanelRequested, alwaysAsk, askWhenNotSet -> ask?
+        [TestCase(false, false, false, false, false, TestName = "Panel set, nothing asked for: opens in its panel")]
+        [TestCase(true, false, false, false, false, TestName = "No panel, option off: opens in General as before")]
+        [TestCase(true, false, false, true, true, TestName = "No panel, option on: asks")]
+        [TestCase(false, false, false, true, false, TestName = "Panel set, option on: does not ask")]
+        [TestCase(false, true, false, false, true, TestName = "Choose panel before connecting: always asks")]
+        [TestCase(false, false, true, false, true, TestName = "Always show panel selection: always asks")]
+        public void ShouldAskForPanel(bool panelNotSet, bool choosePanelRequested, bool alwaysAsk, bool askWhenNotSet, bool expected)
+        {
+            Assert.That(ConnectionInitiator.ShouldAskForPanel(panelNotSet, choosePanelRequested, alwaysAsk, askWhenNotSet),
+                        Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void SavePanelToConnection_InheritedPanelWithSameStoredValue_ReportsTheInheritanceChange()
+        {
+            // "Prod" is stored on the connection, but "General" is used because Panel is inherited.
+            // Saving "Prod" changes no value, so only the inheritance change tells listeners to save.
+            ConnectionInfo connection = CreateConnectionWithInheritedPanel(storedPanel: "Prod", inheritedPanel: "General");
+            List<string> changed = RecordPropertyChanges(connection);
+
+            ConnectionInitiator.SavePanelToConnection(connection, "Prod");
+
+            Assert.That(connection.Inheritance.Panel, Is.False);
+            Assert.That(connection.Panel, Is.EqualTo("Prod"));
+            Assert.That(changed, Does.Contain(nameof(ConnectionInfo.Inheritance)));
+        }
+
+        [Test]
+        public void SavePanelToConnection_InheritedPanelWithNewValue_ReportsPanelAndInheritance()
+        {
+            ConnectionInfo connection = CreateConnectionWithInheritedPanel(storedPanel: "Prod", inheritedPanel: "General");
+            List<string> changed = RecordPropertyChanges(connection);
+
+            ConnectionInitiator.SavePanelToConnection(connection, "Portrait");
+
+            Assert.That(connection.Inheritance.Panel, Is.False);
+            Assert.That(connection.Panel, Is.EqualTo("Portrait"));
+            Assert.That(changed, Does.Contain(nameof(ConnectionInfo.Panel)));
+            Assert.That(changed, Does.Contain(nameof(ConnectionInfo.Inheritance)));
+        }
+
+        [Test]
+        public void SavePanelToConnection_NotInherited_ReportsOnlyThePanel()
+        {
+            ConnectionInfo connection = new() { Panel = "General" };
+            connection.Inheritance.Panel = false;
+            List<string> changed = RecordPropertyChanges(connection);
+
+            ConnectionInitiator.SavePanelToConnection(connection, "Portrait");
+
+            Assert.That(connection.Panel, Is.EqualTo("Portrait"));
+            Assert.That(changed, Does.Contain(nameof(ConnectionInfo.Panel)));
+            Assert.That(changed, Does.Not.Contain(nameof(ConnectionInfo.Inheritance)));
+        }
+
+        private static ConnectionInfo CreateConnectionWithInheritedPanel(string storedPanel, string inheritedPanel)
+        {
+            mRemoteNG.Container.ContainerInfo folder = new() { Panel = inheritedPanel };
+            ConnectionInfo connection = new() { Panel = storedPanel };
+            folder.AddChild(connection);
+            connection.Inheritance.Panel = true;
+            Assume.That(connection.Panel, Is.EqualTo(inheritedPanel), "the folder's panel should be inherited");
+            return connection;
+        }
+
+        private static List<string> RecordPropertyChanges(ConnectionInfo connection)
+        {
+            List<string> changed = [];
+            connection.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+            return changed;
+        }
+
         [Test]
         public void OpenConnection_WithEmptyHostname_AddsWarningMessage()
         {

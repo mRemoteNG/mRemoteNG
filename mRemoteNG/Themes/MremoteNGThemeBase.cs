@@ -29,6 +29,12 @@ namespace mRemoteNG.Themes
         public DockPaneStripBase CreateDockPaneStrip(DockPane pane) => new DockPaneStripNG(pane);
     }
 
+    [SupportedOSPlatform("windows")]
+    public class MremoteAutoHideStripFactory : DockPanelExtender.IAutoHideStripFactory
+    {
+        public AutoHideStripBase CreateAutoHideStrip(DockPanel panel) => new MremoteNGAutoHideStrip(panel);
+    }
+
     public class MremoteFloatWindowFactory : DockPanelExtender.IFloatWindowFactory
     {
         public FloatWindow CreateFloatWindow(DockPanel dockPanel, DockPane pane, Rectangle bounds)
