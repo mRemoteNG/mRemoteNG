@@ -54,6 +54,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
             // temporary probing instances created by RdpProtocolFactory.RdpVersionSupported()
             // are not rooted and do not accumulate memory leaks or spurious callbacks.
             _frmMain.ResizeEnd += ResizeEnd;
+            _frmMain.DpiChanged += OnHostDpiChanged;
             SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
 
             // https://learn.microsoft.com/en-us/windows/win32/termserv/imsrdpextendedsettings-property
@@ -262,6 +263,18 @@ namespace mRemoteNG.Connection.Protocol.RDP
             }
         }
 
+        private void OnHostDpiChanged(object sender, DpiChangedEventArgs e)
+        {
+            // Moving the main window to a monitor with a different scale (for example with
+            // "Send To > Screen") does not always end with ResizeEnd, so the session would keep
+            // the old monitor's scale. DpiChanged is raised before the form and its child
+            // controls are rescaled, so defer the update until they have their new DPI and size.
+            if (!loginComplete) return;
+            if (InterfaceControl == null || InterfaceControl.IsDisposed || !InterfaceControl.IsHandleCreated) return;
+
+            InterfaceControl.BeginInvoke(new Action(ScheduleDebouncedResize));
+        }
+
         protected override AxHost CreateActiveXRdpClientControl()
         {
             return new AxMsRdpClient8NotSafeForScripting();
@@ -383,6 +396,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
         {
             // Unsubscribe from external/static events to prevent memory leaks
             _frmMain.ResizeEnd -= ResizeEnd;
+            _frmMain.DpiChanged -= OnHostDpiChanged;
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
 
             // Clean up debounce timer

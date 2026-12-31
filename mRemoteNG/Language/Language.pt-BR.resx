@@ -139,7 +139,7 @@
     <value>AddNodeFromXML falhou!</value>
   </data>
   <data name="AllowOnlySingleInstance" xml:space="preserve">
-    <value>Permitir apenas uma única instância do aplicativo (É necessário reiniciar o mRemoteNG)</value>
+    <value>Permitir apenas uma única instância do aplicativo (é necessário reiniciar o mRemoteNG)</value>
   </data>
   <data name="Always" xml:space="preserve">
     <value>Sempre</value>
@@ -151,7 +151,7 @@
     <value>Sempre mostrar a caixa de diálogo de seleção de painel ao abrir conexões</value>
   </data>
   <data name="AlwaysShowPanelTabs" xml:space="preserve">
-    <value>Sempre mostrar as abas do painel</value>
+    <value>Sempre mostrar as guias do painel</value>
   </data>
   <data name="AlwaysShowSysTrayIcon" xml:space="preserve">
     <value>Sempre mostrar ícone da área de notificação</value>
@@ -166,7 +166,7 @@
     <value>Usar as configurações recomendadas</value>
   </data>
   <data name="AskUpdatesContent" xml:space="preserve">
-    <value>{0} pode verificar automaticamente as atualizações que podem fornecer novas funcionalidades e correções de bugs. É recomendável que você permita {0} verificar atualizações semanais.</value>
+    <value>O {0} pode verificar automaticamente se há atualizações com novos recursos e correções de bugs. É recomendável permitir que o {0} verifique se há atualizações semanalmente.</value>
   </data>
   <data name="AskUpdatesMainInstruction" xml:space="preserve">
     <value>Configurações de atualização automática</value>
@@ -181,28 +181,28 @@
     <value>Aspecto</value>
   </data>
   <data name="AutoSaveEvery" xml:space="preserve">
-    <value>Salvar automaticamente a cada:</value>
+    <value>Intervalo de salvamento automático em minutos (0 desativa):</value>
   </data>
   <data name="AvailableVersion" xml:space="preserve">
-    <value>Versão atual</value>
+    <value>Versão mais recente</value>
   </data>
   <data name="_Browse" xml:space="preserve">
-    <value>&amp; Procurar...</value>
+    <value>&amp;Procurar...</value>
   </data>
   <data name="_Cancel" xml:space="preserve">
-    <value>&amp; Cancelar</value>
+    <value>&amp;Cancelar</value>
   </data>
   <data name="Change" xml:space="preserve">
     <value>Alterar</value>
   </data>
   <data name="_Close" xml:space="preserve">
-    <value>&amp; Fechar</value>
+    <value>&amp;Fechar</value>
   </data>
   <data name="ButtonDefaultInheritance" xml:space="preserve">
     <value>Herança padrão</value>
   </data>
   <data name="ButtonDefaultProperties" xml:space="preserve">
-    <value>Propriedades padrões</value>
+    <value>Propriedades padrão</value>
   </data>
   <data name="Disconnect" xml:space="preserve">
     <value>Desconectar</value>
@@ -211,7 +211,7 @@
     <value>Ícone</value>
   </data>
   <data name="_Import" xml:space="preserve">
-    <value>&amp; Importar</value>
+    <value>&amp;Importar</value>
   </data>
   <data name="Inheritance" xml:space="preserve">
     <value>Herança</value>
@@ -223,16 +223,16 @@
     <value>Executar o PuTTY</value>
   </data>
   <data name="_Ok" xml:space="preserve">
-    <value>&amp; OK</value>
+    <value>&amp;OK</value>
   </data>
   <data name="Properties" xml:space="preserve">
     <value>Propriedades</value>
   </data>
   <data name="_Scan" xml:space="preserve">
-    <value>&amp; Scanear</value>
+    <value>&amp;Escanear</value>
   </data>
   <data name="_Stop" xml:space="preserve">
-    <value>&amp; Parar</value>
+    <value>&amp;Parar</value>
   </data>
   <data name="TestProxy" xml:space="preserve">
     <value>Testar Proxy</value>
@@ -244,22 +244,25 @@
     <value>Aparência</value>
   </data>
   <data name="Plugins" xml:space="preserve">
-    <value>Plugins</value>
+    <value>Plug-ins</value>
   </data>
   <data name="PluginsPageDescription" xml:space="preserve">
-    <value>Gerencie os plugins encontrados na pasta Plugins. Os plugins desativados serão ignorados na próxima vez que o mRemoteNG carregar os plugins.</value>
+    <value>Gerencie os plug-ins encontrados na pasta Plugins. Os plug-ins desativados são ignorados na próxima vez que o mRemoteNG carregar os plug-ins.</value>
   </data>
   <data name="PluginsPageFolder" xml:space="preserve">
-    <value>Pasta de plugins:</value>
+    <value>Pasta de plug-ins:</value>
   </data>
   <data name="PluginsPageFolderNotFound" xml:space="preserve">
-    <value>A(s) pasta(s) de plugins selecionada(s) "{0}" não existe(m). Você pode salvar agora e garantir que o caminho compartilhado ou local esteja disponível antes da próxima verificação.</value>
+    <value>A pasta ou as pastas de plug-ins selecionadas "{0}" não existem. Você pode salvar essa configuração agora e garantir que os caminhos compartilhados ou locais estejam disponíveis antes da próxima verificação.</value>
   </data>
   <data name="Connection" xml:space="preserve">
     <value>Conexão</value>
   </data>
   <data name="Display" xml:space="preserve">
-    <value>Mostrar</value>
+    <value>Exibição</value>
+  </data>
+  <data name="RDPGateway" xml:space="preserve">
+    <value>Gateway RDP</value>
   </data>
   <data name="RDPGateway" xml:space="preserve">
     <value>RDP-Gateway</value>
@@ -271,7 +274,7 @@
     <value>Protocolo</value>
   </data>
   <data name="Redirect" xml:space="preserve">
-    <value>Redirecionar</value>
+    <value>Redirecionamento</value>
   </data>
   <data name="CheckFailed" xml:space="preserve">
     <value>Falha na verificação!</value>
@@ -280,13 +283,13 @@
     <value>Tentar reconectar automaticamente quando desconectado do servidor (somente RDP &amp;&amp; ICA)</value>
   </data>
   <data name="CheckboxDoNotShowThisMessageAgain" xml:space="preserve">
-    <value>Não mostre esta mensagem novamente.</value>
+    <value>Não mostrar esta mensagem novamente.</value>
   </data>
   <data name="CheckboxProxyAuthentication" xml:space="preserve">
     <value>Este servidor proxy requer autenticação</value>
   </data>
   <data name="CheckboxPuttyPath" xml:space="preserve">
-    <value>Use o caminho personalizado para o PuTTY:</value>
+    <value>Usar caminho personalizado do PuTTY:</value>
   </data>
   <data name="CheckboxReconnectWhenReady" xml:space="preserve">
     <value>Reconectar quando estiver pronto</value>
@@ -301,13 +304,13 @@
     <value>Nome de usuário</value>
   </data>
   <data name="WaitForExit" xml:space="preserve">
-    <value>Esperar para sair</value>
+    <value>Aguardar o término</value>
   </data>
   <data name="CheckAgain" xml:space="preserve">
     <value>Verificar novamente</value>
   </data>
   <data name="CheckForUpdatesOnStartup" xml:space="preserve">
-    <value>Verificar se há atualizações e anúncios na inicialização</value>
+    <value>Verificar se há atualizações na inicialização</value>
   </data>
   <data name="CheckNow" xml:space="preserve">
     <value>Verificar agora</value>
@@ -334,19 +337,19 @@
     <value>Mensagem</value>
   </data>
   <data name="CommandExitProgram" xml:space="preserve">
-    <value>Sai&amp;r do {0}</value>
+    <value>&amp;Sair do {0}</value>
   </data>
   <data name="CommandLineArgsCouldNotBeParsed" xml:space="preserve">
     <value>Não foi possível analisar os argumentos da linha de comando!</value>
   </data>
   <data name="CommandOpenConnectionFile" xml:space="preserve">
-    <value>&amp;Abrir um arquivo de conexão</value>
+    <value>&amp;Abrir um arquivo de conexões</value>
   </data>
   <data name="_TryAgain" xml:space="preserve">
     <value>&amp;Tentar novamente</value>
   </data>
   <data name="CompatibilityLenovoAutoScrollUtilityDetected" xml:space="preserve">
-    <value>O {0} detectou o utilitário Lenovo Auto Scroll em execução neste sistema. Esse utilitário costuma causar problemas com o {0}. É recomendável desativá-lo ou desinstalá-lo.</value>
+    <value>O {0} detectou o Lenovo Auto Scroll Utility em execução neste sistema. Esse utilitário é conhecido por causar problemas com o {0}. É recomendável desativá-lo ou desinstalá-lo.</value>
   </data>
   <data name="CompatibilityProblemDetected" xml:space="preserve">
     <value>Problema de compatibilidade detectado</value>
@@ -361,7 +364,7 @@
     <value>IconMenu_Click falhou!</value>
   </data>
   <data name="ConfigPropertyGridObjectFailed" xml:space="preserve">
-    <value>Propriedade do Objeto de grade falhou!</value>
+    <value>Falha no objeto da grade de propriedades!</value>
   </data>
   <data name="ConfigPropertyGridSetHostStatusFailed" xml:space="preserve">
     <value>SetHostStatus falhou!</value>
@@ -370,10 +373,10 @@
     <value>pGrid_PopertyValueChanged falhou!</value>
   </data>
   <data name="ConfigUiLoadFailed" xml:space="preserve">
-    <value>Config UI carregamento falhou!</value>
+    <value>Falha ao carregar a interface de configuração!</value>
   </data>
   <data name="ConfirmCloseConnectionPanelMainInstruction" xml:space="preserve">
-    <value>Tem certeza que deseja fechar o painel, "{0}"? Todas as conexões ativas serão fechadas.</value>
+    <value>Tem certeza de que deseja fechar o painel "{0}"? Todas as conexões que ele contém também serão fechadas.</value>
   </data>
   <data name="ConfirmDisconnectConnection" xml:space="preserve">
     <value>Tem certeza de que deseja desconectar "{0}"?</value>
@@ -382,16 +385,16 @@
     <value>Tem certeza que deseja excluir a ferramenta externa, "{0}"?</value>
   </data>
   <data name="ConfirmDeleteExternalToolMultiple" xml:space="preserve">
-    <value>Tem certeza que deseja excluir as ferramentas externas {0} selecionadas?</value>
+    <value>Tem certeza de que deseja excluir as {0} ferramentas externas selecionadas?</value>
   </data>
   <data name="ConfirmDeleteNodeConnection" xml:space="preserve">
-    <value>Tem certeza que deseja excluir a conexão, "{0}"?</value>
+    <value>Tem certeza de que deseja excluir a conexão "{0}"?</value>
   </data>
   <data name="ConfirmDeleteNodeFolder" xml:space="preserve">
     <value>Tem certeza que deseja excluir a pasta vazia, "{0}"?</value>
   </data>
   <data name="ConfirmDeleteNodeFolderNotEmpty" xml:space="preserve">
-    <value>Tem certeza que deseja excluir a pasta, "{0}"? Pastas ou conexões que ele contém também serão excluídas.</value>
+    <value>Tem certeza de que deseja excluir a pasta "{0}"? Todas as pastas ou conexões que ela contém também serão excluídas.</value>
   </data>
   <data name="ConfirmExitMainInstruction" xml:space="preserve">
     <value>Você quer fechar todas as conexões abertas?</value>
@@ -400,28 +403,28 @@
     <value>Tem certeza de que deseja redefinir os painéis para o layout padrão?</value>
   </data>
   <data name="Connect" xml:space="preserve">
-    <value>Conectar-se</value>
+    <value>Conectar</value>
   </data>
   <data name="ConnectInFullscreen" xml:space="preserve">
-    <value>Se conectar em modo fullscreen</value>
+    <value>Conectar em modo de tela cheia</value>
   </data>
   <data name="Connecting" xml:space="preserve">
     <value>Conectando...</value>
   </data>
   <data name="ConnectionEventConnected" xml:space="preserve">
-    <value>Protocolo evento conectado</value>
+    <value>Evento de protocolo: conectado</value>
   </data>
   <data name="ConnectionEventConnectedDetail" xml:space="preserve">
-    <value>Conexão para "{0}" via "{1}" estabelecido pelo usuário "{2}" (Descrição: "{3}"; Campo usuário: "{4}")</value>
+    <value>Conexão com "{0}" via "{1}" estabelecida pelo usuário "{2}" (Descrição: "{3}"; Campo do usuário: "{4}")</value>
   </data>
   <data name="ConnectionFailed" xml:space="preserve">
-    <value>Conexão falhou!</value>
+    <value>Falha na conexão!</value>
   </data>
   <data name="ConnectionEventErrorOccured" xml:space="preserve">
-    <value>Erro no evento de protocolo</value>
+    <value>Ocorreu um erro no protocolo de conexão. Host: "{1}"; Código do erro: "{2}"; Descrição do erro: "{0}"</value>
   </data>
   <data name="ConnectionOpenFailed" xml:space="preserve">
-    <value>Abrir conexão falhou!</value>
+    <value>Falha ao abrir a conexão!</value>
   </data>
   <data name="ConnectionOpenFailedNoHostname" xml:space="preserve">
     <value>Não é possível abrir a conexão: nenhum nome de host especificado!</value>
@@ -430,16 +433,17 @@
     <value>Conexões</value>
   </data>
   <data name="ConnectionSetDefaultPortFailed" xml:space="preserve">
-    <value>Impossível definir porta padrão!</value>
+    <value>Não foi possível definir a porta padrão!</value>
   </data>
   <data name="ConnectionsFileBackupFailed" xml:space="preserve">
     <value>Não foi possível criar o backup do arquivo de conexões!</value>
   </data>
   <data name="ConnectionsFileCouldNotBeLoaded" xml:space="preserve">
-    <value>Arquivo de conexões "{0}" não pôde ser carregado!</value>
+    <value>Não foi possível carregar o arquivo de conexões "{0}"!</value>
   </data>
   <data name="ConnectionsFileCouldNotBeLoadedNew" xml:space="preserve">
-    <value>Arquivo de conexões "{0}" não pôde ser carregado! Começando com o novo arquivo de conexões.</value>
+    <value>Não foi possível carregar o arquivo de conexões "{0}"!
+Iniciando com um novo arquivo de conexões.</value>
   </data>
   <data name="ConnectionsFileCouldNotSaveAs" xml:space="preserve">
     <value>Não foi possível salvar o arquivo de conexões como "{0}"!</value>
@@ -457,10 +461,10 @@
     <value>Conexão com {0} via {1} fechada pelo usuário {2}.</value>
   </data>
   <data name="ConnenctionCloseEvent" xml:space="preserve">
-    <value>Evento de fechamento de conexão</value>
+    <value>Evento de conexão fechada</value>
   </data>
   <data name="ConnenctionCloseEventFailed" xml:space="preserve">
-    <value>O evento de fechamento de conexão falhou!</value>
+    <value>Falha no evento de conexão fechada!</value>
   </data>
   <data name="CouldNotCreateNewConnectionsFile" xml:space="preserve">
     <value>Não foi possível criar um novo arquivo de conexões!</value>
@@ -478,7 +482,7 @@
     <value>Não conectar se a autenticação falhar</value>
   </data>
   <data name="DoubleClickTabClosesIt" xml:space="preserve">
-    <value>Clique duplo na aba para fechá-la</value>
+    <value>Fechar a guia com clique duplo</value>
   </data>
   <data name="DownloadAndInstall" xml:space="preserve">
     <value>Baixar e instalar</value>
@@ -490,10 +494,10 @@
     <value>Deseja continuar sem senha?</value>
   </data>
   <data name="EmptyUsernamePasswordDomainFields" xml:space="preserve">
-    <value>Para campos de Nome de usuário, Senha ou Domínio vazios, usar:</value>
+    <value>Para campos de nome de usuário, senha ou domínio vazios, usar:</value>
   </data>
   <data name="EncryptCompleteConnectionFile" xml:space="preserve">
-    <value>Criptografar completamente o arquivo de conexão</value>
+    <value>Criptografar o arquivo de conexões inteiro</value>
   </data>
   <data name="LastIp" xml:space="preserve">
     <value>Último IP</value>
@@ -502,13 +506,13 @@
     <value>Última porta</value>
   </data>
   <data name="ErrorAddExternalToolsToToolBarFailed" xml:space="preserve">
-    <value>AddExternalToolsToToolBar (frmMain) falhou. {0}</value>
+    <value>Falha em AddExternalToolsToToolBar (frmMain). {0}</value>
   </data>
   <data name="ErrorAddFolderFailed" xml:space="preserve">
-    <value>AddFolder (UI.Window.ConnectionTreeWindow) falhou. {0}</value>
+    <value>Falha em AddFolder (UI.Window.ConnectionTreeWindow). {0}</value>
   </data>
   <data name="ErrorBadDatabaseVersion" xml:space="preserve">
-    <value>A versão do banco de dados {0} não é compatível com esta versão do {1}.</value>
+    <value>A versão {0} do banco de dados não é compatível com esta versão do {1}.</value>
   </data>
   <data name="ErrorConnectionListSaveFailed" xml:space="preserve">
     <value>Não foi possível salvar a lista de conexões.</value>
@@ -523,20 +527,20 @@
     <value>Falha na criptografia. {0}</value>
   </data>
   <data name="ErrorFipsPolicyIncompatible" xml:space="preserve">
-    <value>A configuração de segurança do Windows, "Criptografia de sistema: usar algoritmos compatíveis com FIPS para criptografia, hash e assinatura", está ativada. 
+    <value>A configuração de segurança do Windows "Criptografia de sistema: usar algoritmos compatíveis com FIPS para criptografia, hash e assinatura" está ativada. 
 
-Consulte o artigo de Suporte da Microsoft em http://support.microsoft.com/kb/811833 para obter mais informações.
+Consulte o artigo do Suporte da Microsoft em http://support.microsoft.com/kb/811833 para obter mais informações.
 
-O {0} não é totalmente compatível com FIPS. Clique em OK para continuar por sua conta e risco, ou em Cancelar para sair.</value>
+O {0} não é totalmente compatível com FIPS. Clique em OK para prosseguir por sua conta e risco ou em Cancelar para sair.</value>
   </data>
   <data name="Errors" xml:space="preserve">
     <value>Erros</value>
   </data>
   <data name="ErrorStartupConnectionFileLoad" xml:space="preserve">
-    <value>Não foi possível carregar o arquivo de conexão inicial.{0}{0}{2}{0}{3}{0}{0}Para evitar perda de dados, o {1} será encerrado agora.</value>
+    <value>Não foi possível carregar o arquivo de conexões da inicialização.{0}{0}{2}{0}{3}{0}{0}Para evitar perda de dados, o {1} será fechado agora.</value>
   </data>
   <data name="ErrorVerifyDatabaseVersionFailed" xml:space="preserve">
-    <value>VerifyDatabaseVersion (Config.Connections.Save) falhou. {0}</value>
+    <value>Falha em VerifyDatabaseVersion (Config.Connections.Save). {0}</value>
   </data>
   <data name="ExpandAllFolders" xml:space="preserve">
     <value>Expandir todas as pastas</value>
@@ -557,13 +561,13 @@ O {0} não é totalmente compatível com FIPS. Clique em OK para continuar por s
     <value>Exportar itens</value>
   </data>
   <data name="ExportProperties" xml:space="preserve">
-    <value>Propriedades de exportação</value>
+    <value>Exportar propriedades</value>
   </data>
   <data name="ExportSelectedConnection" xml:space="preserve">
-    <value>Exportar a conexão selecionada no momento</value>
+    <value>Exportar a conexão selecionada</value>
   </data>
   <data name="ExportSelectedFolder" xml:space="preserve">
-    <value>Exportar a pasta selecionada no momento</value>
+    <value>Exportar a pasta selecionada</value>
   </data>
   <data name="_ExportToFile" xml:space="preserve">
     <value>&amp;Exportar para arquivo...</value>
@@ -620,7 +624,7 @@ O {0} não é totalmente compatível com FIPS. Clique em OK para continuar por s
     <value>Geral</value>
   </data>
   <data name="GetConnectionInfoFromXmlFailed" xml:space="preserve">
-    <value>Ocorreu um erro ao carregar a entrada de conexão para "{0}" de "{1}". {2}</value>
+    <value>Ocorreu um erro ao carregar a entrada de conexão "{0}" de "{1}". {2}</value>
   </data>
   <data name="GroupboxAutomaticReconnect" xml:space="preserve">
     <value>Reconexão automática</value>
@@ -656,7 +660,7 @@ O {0} não é totalmente compatível com FIPS. Clique em OK para continuar por s
     <value>Falha ao definir as propriedades HTTP!</value>
   </data>
   <data name="IdentifyQuickConnectTabs" xml:space="preserve">
-    <value>Identificar abas de conexão rápida adicionando o prefixo "Rápida:"</value>
+    <value>Identificar as guias de conexão rápida com o prefixo "Rápida:"</value>
   </data>
   <data name="ImportAD" xml:space="preserve">
     <value>Importar do Active Directory</value>
@@ -680,7 +684,7 @@ O {0} não é totalmente compatível com FIPS. Clique em OK para continuar por s
     <value>Falha ao focar o Int App!</value>
   </data>
   <data name="IntAppHandle" xml:space="preserve">
-    <value>Handle do Int App: {0}</value>
+    <value>Identificador do Int App: {0}</value>
   </data>
   <data name="IntAppKillFailed" xml:space="preserve">
     <value>Falha ao encerrar o processo do Int App!</value>
@@ -707,7 +711,7 @@ O {0} não é totalmente compatível com FIPS. Clique em OK para continuar por s
     <value>Domínio</value>
   </data>
   <data name="Hostname" xml:space="preserve">
-    <value>Hostname:</value>
+    <value>Nome do host:</value>
   </data>
   <data name="PortableEdition" xml:space="preserve">
     <value>Edição portátil</value>
@@ -719,7 +723,7 @@ O {0} não é totalmente compatível com FIPS. Clique em OK para continuar por s
     <value>Tempo máximo de espera do PuTTY e das ferramentas externas integradas:</value>
   </data>
   <data name="ReleasedUnderGPL" xml:space="preserve">
-    <value>Lançado sob a Licença Pública Geral GNU (GPL)</value>
+    <value>Distribuído sob a GNU General Public License (GPL)</value>
   </data>
   <data name="Seconds" xml:space="preserve">
     <value>Segundos</value>
@@ -734,15 +738,15 @@ O {0} não é totalmente compatível com FIPS. Clique em OK para continuar por s
     <value>Banco de dados:</value>
   </data>
   <data name="Verify" xml:space="preserve">
-    <value>Verificar:</value>
+    <value>Confirmar:</value>
   </data>
   <data name="ProfilePromptStopAsking" xml:space="preserve">
-    <value>Parar de solicitar a senha do perfil na inicialização?
+    <value>Parar de pedir uma senha de perfil na inicialização?
 
-As conexões salvas no perfil serão mantidas. Você pode reativar a solicitação em Opções &gt; Inicialização/Saída.</value>
+As conexões salvas no perfil são mantidas. Você pode reativar a solicitação em Opções > Inicialização/Saída.</value>
   </data>
   <data name="AskProfilePasswordAtStartup" xml:space="preserve">
-    <value>Solicitar senha do perfil na inicialização</value>
+    <value>Pedir uma senha de perfil na inicialização</value>
   </data>
   <data name="ShowPassword" xml:space="preserve">
     <value>Mostrar senha</value>
@@ -778,7 +782,7 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>(Detectar automaticamente)</value>
   </data>
   <data name="LanguageRestartRequired" xml:space="preserve">
-    <value>O {0} precisa ser reiniciado para que as alterações de idioma entrem em vigor.</value>
+    <value>O {0} precisa ser reiniciado para que as alterações de idioma tenham efeito.</value>
   </data>
   <data name="LoadFromSqlFailed" xml:space="preserve">
     <value>Falha ao carregar do SQL</value>
@@ -823,7 +827,7 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>Doar</value>
   </data>
   <data name="DuplicateTab" xml:space="preserve">
-    <value>Duplicar aba</value>
+    <value>Duplicar guia</value>
   </data>
   <data name="Exit" xml:space="preserve">
     <value>Sair</value>
@@ -841,7 +845,7 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>Ajuda do mRemoteNG</value>
   </data>
   <data name="LaunchExternalTool" xml:space="preserve">
-    <value>Executar ferramenta externa</value>
+    <value>Iniciar ferramenta externa</value>
   </data>
   <data name="NewConnectionFile" xml:space="preserve">
     <value>Novo arquivo de conexões</value>
@@ -880,7 +884,7 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>Atualizar exibição</value>
   </data>
   <data name="RenameTab" xml:space="preserve">
-    <value>Renomear aba</value>
+    <value>Renomear guia</value>
   </data>
   <data name="MenuItem_ReportIssue" xml:space="preserve">
     <value>Relatar um problema</value>
@@ -904,7 +908,7 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>Mostrar texto</value>
   </data>
   <data name="ShowPuttySessionsInTree" xml:space="preserve">
-    <value>Mostrar sessões salvas do PuTTY na árvore de conexões</value>
+    <value>Mostrar as sessões salvas do PuTTY na árvore de conexões</value>
   </data>
   <data name="SmartSize" xml:space="preserve">
     <value>SmartSize (RDP/VNC)</value>
@@ -943,7 +947,7 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>Minimizar para a área de notificação</value>
   </data>
   <data name="MinimizeTab" xml:space="preserve">
-    <value>Minimizar aba</value>
+    <value>Minimizar guia</value>
   </data>
   <data name="MoveDown" xml:space="preserve">
     <value>Mover para baixo</value>
@@ -952,10 +956,10 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>Mover para cima</value>
   </data>
   <data name="MremoteNgCsv" xml:space="preserve">
-    <value>mRemoteNG CSV</value>
+    <value>CSV do mRemoteNG</value>
   </data>
   <data name="MremoteNgXml" xml:space="preserve">
-    <value>mRemoteNG XML</value>
+    <value>XML do mRemoteNG</value>
   </data>
   <data name="MyCurrentWindowsCreds" xml:space="preserve">
     <value>Minhas credenciais atuais (informações de logon do Windows)</value>
@@ -1000,11 +1004,11 @@ As conexões salvas no perfil serão mantidas. Você pode reativar a solicitaç�
     <value>Nenhuma atualização disponível</value>
   </data>
   <data name="OldConffile" xml:space="preserve">
-    <value>Você está tentando carregar um arquivo de conexões criado em uma versão muito antiga do mRemote; isso pode causar um erro de execução.
+    <value>Você está tentando carregar um arquivo de conexões criado em uma versão muito antiga do mRemote, o que pode resultar em um erro de execução.
 Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
   </data>
   <data name="OpenNewTabRight" xml:space="preserve">
-    <value>Abrir nova aba à direita da aba selecionada no momento</value>
+    <value>Abrir nova guia à direita da guia selecionada no momento</value>
   </data>
   <data name="OpenPorts" xml:space="preserve">
     <value>Portas abertas</value>
@@ -1034,7 +1038,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>A senha deve ter pelo menos 4 caracteres.</value>
   </data>
   <data name="PleaseFillAllFields" xml:space="preserve">
-    <value>Por favor, preencha todos os campos</value>
+    <value>Preencha todos os campos</value>
   </data>
   <data name="PortScanComplete" xml:space="preserve">
     <value>Varredura de portas concluída.</value>
@@ -1046,7 +1050,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Destino da varredura</value>
   </data>
   <data name="PortScanAddressRangeHint" xml:space="preserve">
-    <value>Digite um único endereço, um intervalo (192.168.1.1 - 192.168.1.254) ou um bloco CIDR (192.168.1.0/24). Há suporte para IPv4 e IPv6.</value>
+    <value>Digite um único endereço, um intervalo (192.168.1.1 - 192.168.1.254) ou um bloco CIDR (192.168.1.0/24). IPv4 e IPv6 são compatíveis.</value>
   </data>
   <data name="PortScanAddressRangePlaceholder" xml:space="preserve">
     <value>192.168.1.0/24</value>
@@ -1076,22 +1080,22 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Selecione o nível de autenticação que esta conexão deve usar.</value>
   </data>
   <data name="PropertyDescriptionAuthenticationMode" xml:space="preserve">
-    <value>Selecione como deseja se autenticar no servidor VNC.</value>
+    <value>Selecione como você deseja se autenticar no servidor VNC.</value>
   </data>
   <data name="PropertyDescriptionAutomaticResize" xml:space="preserve">
-    <value>Selecione se a conexão deve ser redimensionada automaticamente quando a janela for redimensionada ou quando o modo de tela cheia for alternado. Requer RDC 8.0 ou superior.</value>
+    <value>Selecione se a conexão deve ser redimensionada automaticamente quando a janela for redimensionada ou quando o modo de tela cheia for alternado. Requer o RDC 8.0 ou superior.</value>
   </data>
   <data name="PropertyDescriptionCacheBitmaps" xml:space="preserve">
-    <value>Selecione se deseja usar o cache de bitmap ou não.</value>
+    <value>Selecione se deve usar o cache de bitmaps.</value>
   </data>
   <data name="PropertyDescriptionColors" xml:space="preserve">
     <value>Selecione a qualidade de cor a ser usada.</value>
   </data>
   <data name="PropertyDescriptionCompression" xml:space="preserve">
-    <value>Selecione o valor de compactação a ser usado.</value>
+    <value>Selecione o nível de compactação a ser usado.</value>
   </data>
   <data name="PropertyDescriptionDescription" xml:space="preserve">
-    <value>Insira aqui suas anotações ou uma descrição para o host.</value>
+    <value>Coloque aqui suas anotações ou uma descrição do host.</value>
   </data>
   <data name="PropertyDescriptionDisplayThemes" xml:space="preserve">
     <value>Selecione Sim se o tema do host remoto deve ser exibido.</value>
@@ -1100,13 +1104,13 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Selecione Sim se o papel de parede do host remoto deve ser exibido.</value>
   </data>
   <data name="PropertyDescriptionDomain" xml:space="preserve">
-    <value>Digite o seu domínio.</value>
+    <value>Digite seu domínio.</value>
   </data>
   <data name="PropertyDescriptionEnableDesktopComposition" xml:space="preserve">
-    <value>Selecione se deseja usar a composição da área de trabalho ou não.</value>
+    <value>Selecione se deve usar a composição da área de trabalho.</value>
   </data>
   <data name="PropertyDescriptionEnableFontSmoothing" xml:space="preserve">
-    <value>Selecione se deseja usar a suavização de fontes ou não.</value>
+    <value>Selecione se deve usar a suavização de fontes.</value>
   </data>
   <data name="PropertyDescriptionEncoding" xml:space="preserve">
     <value>Selecione o modo de codificação a ser usado.</value>
@@ -1118,7 +1122,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Selecione uma ferramenta externa a ser iniciada após a desconexão do host remoto.</value>
   </data>
   <data name="PropertyDescriptionExternalToolBefore" xml:space="preserve">
-    <value>Selecione uma ferramenta externa a ser iniciada antes que a conexão com o host remoto seja estabelecida.</value>
+    <value>Selecione uma ferramenta externa a ser iniciada antes de a conexão com o host remoto ser estabelecida.</value>
   </data>
   <data name="PropertyDescriptionIcon" xml:space="preserve">
     <value>Escolha um ícone que será exibido quando conectado ao host.</value>
@@ -1127,7 +1131,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Especifica as informações de balanceamento de carga usadas pelos roteadores de balanceamento de carga para escolher o melhor servidor.</value>
   </data>
   <data name="PropertyDescriptionMACAddress" xml:space="preserve">
-    <value>Digite o endereço MAC do host remoto se desejar usá-lo em uma ferramenta externa.</value>
+    <value>Digite o endereço MAC do host remoto se quiser usá-lo em uma ferramenta externa.</value>
   </data>
   <data name="PropertyDescriptionName" xml:space="preserve">
     <value>Este é o nome que será exibido na árvore de conexões.</value>
@@ -1136,16 +1140,16 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Define o painel em que a conexão será aberta.</value>
   </data>
   <data name="PropertyDescriptionColor" xml:space="preserve">
-    <value>Define a cor da conexão ou pasta na árvore de conexões. As conexões herdam essa cor da pasta pai.</value>
+    <value>Define a cor da conexão ou da pasta na árvore de conexões. As conexões herdam essa cor da pasta pai.</value>
   </data>
   <data name="PropertyDescriptionTabColor" xml:space="preserve">
-    <value>Define a cor da aba da conexão. Deixe em branco para usar a cor padrão do tema.</value>
+    <value>Define a cor da guia da conexão. Deixe em branco para usar a cor padrão do tema.</value>
   </data>
   <data name="PropertyDescriptionPassword" xml:space="preserve">
     <value>Digite sua senha.</value>
   </data>
   <data name="PropertyDescriptionPort" xml:space="preserve">
-    <value>Digite a porta na qual o protocolo selecionado está escutando.</value>
+    <value>Digite a porta em que o protocolo selecionado está escutando.</value>
   </data>
   <data name="PropertyDescriptionProtocol" xml:space="preserve">
     <value>Escolha o protocolo que o mRemoteNG deve usar para se conectar ao host.</value>
@@ -1154,19 +1158,19 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Selecione uma sessão do PuTTY a ser usada ao conectar.</value>
   </data>
   <data name="PropertyDescriptionRDGatewayDomain" xml:space="preserve">
-    <value>Especifica o nome de domínio que o usuário fornece para se conectar ao servidor RD Gateway.</value>
+    <value>Especifica o nome de domínio que o usuário informa para se conectar ao servidor de Gateway de RD.</value>
   </data>
   <data name="PropertyDescriptionRDGatewayHostname" xml:space="preserve">
-    <value>Especifica o nome do host do servidor Gateway de Área de Trabalho Remota.</value>
+    <value>Especifica o nome do host do servidor de Gateway de Área de Trabalho Remota.</value>
   </data>
   <data name="PropertyDescriptionRdpGatewayUsageMethod" xml:space="preserve">
-    <value>Especifica quando usar um servidor Gateway de Área de Trabalho Remota (RD Gateway).</value>
+    <value>Especifica quando usar um servidor de Gateway de Área de Trabalho Remota (Gateway de RD).</value>
   </data>
   <data name="PropertyDescriptionRDGatewayUseConnectionCredentials" xml:space="preserve">
-    <value>Especifica se o logon no gateway deve usar o mesmo nome de usuário e senha da conexão.</value>
+    <value>Especifica se deve fazer logon no gateway usando o mesmo nome de usuário e senha da conexão.</value>
   </data>
   <data name="PropertyDescriptionRDGatewayUsername" xml:space="preserve">
-    <value>Especifica o nome de usuário que o usuário fornece para se conectar ao servidor RD Gateway.</value>
+    <value>Especifica o nome de usuário que o usuário informa para se conectar ao servidor de Gateway de RD.</value>
   </data>
   <data name="PropertyDescriptionRedirectDrives" xml:space="preserve">
     <value>Selecione se as unidades de disco locais devem ser mostradas no host remoto.</value>
@@ -1184,16 +1188,16 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Selecione se a área de transferência deve ser compartilhada.</value>
   </data>
   <data name="PropertyDescriptionRedirectSmartCards" xml:space="preserve">
-    <value>Selecione se os smart cards locais devem ficar disponíveis no host remoto.</value>
+    <value>Selecione se os cartões inteligentes locais devem ficar disponíveis no host remoto.</value>
   </data>
   <data name="PropertyDescriptionRedirectWebAuthn" xml:space="preserve">
-    <value>Selecione se as solicitações WebAuthn (chaves de acesso, Windows Hello, chaves de segurança FIDO2) feitas na sessão remota devem ser redirecionadas para este computador. Requer Windows 11 22H2 / Windows Server 2025 ou posterior no host remoto.</value>
+    <value>Selecione se as solicitações WebAuthn (chaves de acesso, Windows Hello, chaves de segurança FIDO2) feitas na sessão remota devem ser redirecionadas para este computador. Requer o Windows 11 22H2 / Windows Server 2025 ou posterior no host remoto.</value>
   </data>
   <data name="PropertyDescriptionRedirectSounds" xml:space="preserve">
     <value>Selecione como o som remoto deve ser redirecionado.</value>
   </data>
   <data name="PropertyDescriptionRedirectAudioCapture" xml:space="preserve">
-    <value>Selecione se o dispositivo de entrada de áudio padrão na máquina remota deve ser redirecionado para este computador.</value>
+    <value>Selecione se o dispositivo de entrada de áudio padrão da máquina remota deve ser redirecionado para este computador.</value>
   </data>
   <data name="PropertyDescriptionRenderingEngine" xml:space="preserve">
     <value>Selecione um dos mecanismos de renderização disponíveis que será usado para exibir HTML.</value>
@@ -1220,55 +1224,55 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Conectar à sessão de console do host remoto.</value>
   </data>
   <data name="PropertyDescriptionUseCredSsp" xml:space="preserve">
-    <value>Usar o Credential Security Support Provider (CredSSP) para autenticação, se estiver disponível.</value>
+    <value>Usar o Provedor de Suporte de Segurança de Credenciais (CredSSP) para autenticação, se estiver disponível.</value>
   </data>
   <data name="PropertyDescriptionUseRestrictedAdmin" xml:space="preserve">
-    <value>Usar o modo de administrador restrito no host de destino (contexto do sistema local). As credenciais não são encaminhadas ao host remoto. A autenticação pode usar credenciais conectadas, fornecidas ou salvas e pode negociar Kerberos ou NTLM; contas de Usuários Protegidos do AD exigem Kerberos porque o NTLM está desabilitado. Requer que o usuário que está conectando tenha direitos administrativos no destino.</value>
+    <value>Usar o modo de administrador restrito no host de destino (contexto do sistema local). As credenciais não são encaminhadas para o host remoto. A autenticação pode usar credenciais da sessão atual, informadas ou salvas e pode negociar Kerberos ou NTLM; contas do grupo Protected Users do AD exigem Kerberos porque o NTLM está desativado. Requer que o usuário que se conecta tenha direitos administrativos no destino.</value>
   </data>
   <data name="PropertyDescriptionUseRCG" xml:space="preserve">
-    <value>Usar o Remote Credential Guard para tunelar a autenticação no destino de volta à origem pelo canal RDP. As solicitações Kerberos são redirecionadas de volta ao dispositivo de conexão, de modo que as credenciais nunca são enviadas ao host remoto. Recomendado para contas de Usuários Protegidos do AD em que a autenticação NTLM está desabilitada. Requer que o cliente e o servidor estejam ingressados no domínio.</value>
+    <value>Usar o Remote Credential Guard para encapsular a autenticação do destino de volta à origem pelo canal RDP. As solicitações Kerberos são redirecionadas de volta ao dispositivo que se conecta, de modo que as credenciais nunca são enviadas ao host remoto. Recomendado para contas do grupo Protected Users do AD em que a autenticação NTLM está desativada. Requer que o cliente e o servidor estejam ingressados no domínio.</value>
   </data>
   <data name="PropertyDescriptionUseRedirectionServerName" xml:space="preserve">
-    <value>Usar o nome do servidor de redirecionamento em vez do nome do host da conexão para conexões RDP.</value>
+    <value>Usar o nome do servidor de redirecionamento em vez do nome do host da conexão nas conexões RDP.</value>
   </data>
   <data name="PropertyDescriptionClearCachedRdpCredentials" xml:space="preserve">
-    <value>Se uma conexão RDP falhar com erro de autenticação, o Windows pode estar substituindo as credenciais configuradas nesta conexão por uma credencial antiga em cache. Use esta ação para excluir a entrada TERMSRV/&lt;hostname&gt; do Gerenciador de Credenciais do Windows para que as credenciais desta conexão sejam enviadas sem alterações na próxima tentativa.</value>
+    <value>Se uma conexão RDP falhar com um erro de autenticação, o Windows pode estar substituindo as credenciais configuradas nesta conexão por uma credencial antiga em cache. Use esta ação para excluir a entrada TERMSRV/&lt;hostname&gt; do Gerenciador de Credenciais do Windows, para que as credenciais desta conexão sejam enviadas sem alteração na próxima tentativa.</value>
   </data>
   <data name="ConfirmDeleteCachedRdpCredential" xml:space="preserve">
     <value>Excluir a credencial em cache de {0}?</value>
   </data>
   <data name="ClearedCachedRdpCredentials" xml:space="preserve">
-    <value>Credenciais RDP em cache limpas para {0}.</value>
+    <value>As credenciais RDP em cache de {0} foram limpas.</value>
   </data>
   <data name="NoCachedRdpCredentialFound" xml:space="preserve">
-    <value>Nenhuma credencial RDP em cache foi encontrada para {0}. Nada para excluir.</value>
+    <value>Nenhuma credencial RDP em cache foi encontrada para {0}. Nada a excluir.</value>
   </data>
   <data name="FailedToClearCachedRdpCredential" xml:space="preserve">
-    <value>Falha ao limpar as credenciais RDP em cache de {0}. Consulte o painel Mensagens para obter detalhes.</value>
+    <value>Falha ao limpar as credenciais RDP em cache de {0}. Veja o painel Mensagens para obter detalhes.</value>
   </data>
   <data name="PropertyDescriptionUser1" xml:space="preserve">
-    <value>Fique à vontade para inserir qualquer informação necessária aqui.</value>
+    <value>Fique à vontade para digitar aqui qualquer informação de que precisar.</value>
   </data>
   <data name="PropertyDescriptionUserViaAPI" xml:space="preserve">
-    <value>Digite o ID dos dados do usuário na API externa (por exemplo, secret server). Quando usado, deixe os campos nome de usuário/senha/domínio vazios</value>
+    <value>Digite o ID dos dados do usuário na API externa (por exemplo, Secret Server). Quando usado, deixe os campos de nome de usuário/senha/domínio vazios</value>
   </data>
   <data name="PropertyDescriptionUsername" xml:space="preserve">
     <value>Digite seu nome de usuário.</value>
   </data>
   <data name="PropertyDescriptionViewOnly" xml:space="preserve">
-    <value>Se você deseja estabelecer uma conexão somente de visualização com o host, selecione Sim.</value>
+    <value>Se quiser estabelecer uma conexão somente de visualização com o host, selecione Sim.</value>
   </data>
   <data name="PropertyDescriptionVNCProxyAddress" xml:space="preserve">
-    <value>Digite o endereço de proxy a ser usado.</value>
+    <value>Digite o endereço do proxy a ser usado.</value>
   </data>
   <data name="PropertyDescriptionVNCProxyPassword" xml:space="preserve">
     <value>Digite sua senha para se autenticar no proxy.</value>
   </data>
   <data name="PropertyDescriptionVNCProxyPort" xml:space="preserve">
-    <value>Digite a porta na qual o servidor proxy escuta.</value>
+    <value>Digite a porta em que o servidor proxy escuta.</value>
   </data>
   <data name="PropertyDescriptionVNCProxyType" xml:space="preserve">
-    <value>Se você usar um proxy para tunelar conexões VNC, selecione qual é o tipo.</value>
+    <value>Se você usa um proxy para encapsular as conexões VNC, selecione o tipo dele.</value>
   </data>
   <data name="PropertyDescriptionVNCProxyUsername" xml:space="preserve">
     <value>Digite seu nome de usuário para se autenticar no proxy.</value>
@@ -1277,13 +1281,13 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Nome do host/IP</value>
   </data>
   <data name="HostnameAlreadyExists" xml:space="preserve">
-    <value>"{0}" já está sendo usado por estas conexões:{1}</value>
+    <value>"{0}" já é usado por estas conexões:{1}</value>
   </data>
   <data name="IpAddress" xml:space="preserve">
     <value>Endereço IP</value>
   </data>
   <data name="UseIpAddressForImport" xml:space="preserve">
-    <value>Usar endereço IP para conexões importadas</value>
+    <value>Usar o endereço IP nas conexões importadas</value>
   </data>
   <data name="ImportAllOpenPorts" xml:space="preserve">
     <value>Importar todas as portas abertas como o protocolo selecionado</value>
@@ -1325,7 +1329,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Composição da área de trabalho</value>
   </data>
   <data name="FontSmoothing" xml:space="preserve">
-    <value>Suavização de fonte</value>
+    <value>Suavização de fontes</value>
   </data>
   <data name="Encoding" xml:space="preserve">
     <value>Codificação</value>
@@ -1352,7 +1356,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Painel</value>
   </data>
   <data name="TabColor" xml:space="preserve">
-    <value>Cor da aba</value>
+    <value>Cor da guia</value>
   </data>
   <data name="Password" xml:space="preserve">
     <value>Senha</value>
@@ -1418,25 +1422,25 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Usar CredSSP</value>
   </data>
   <data name="UseRestrictedAdmin" xml:space="preserve">
-    <value>Usar Admin Restrito</value>
+    <value>Usar administrador restrito</value>
   </data>
   <data name="UseRCG" xml:space="preserve">
-    <value>Usar Remote Credential Guard</value>
+    <value>Usar o Remote Credential Guard</value>
   </data>
   <data name="UseRedirectionServerName" xml:space="preserve">
     <value>Usar nome do servidor de redirecionamento</value>
   </data>
   <data name="UseUserProfiles" xml:space="preserve">
-    <value>Usar perfis de usuário para armazenar conexões (experimental, entra em vigor após reiniciar)</value>
+    <value>Usar perfis de usuário para armazenar as conexões (experimental, tem efeito após reiniciar)</value>
   </data>
   <data name="ClearCachedRdpCredentials" xml:space="preserve">
     <value>Limpar credenciais RDP em cache</value>
   </data>
   <data name="WakeOnLan" xml:space="preserve">
-    <value>Acordar (Wake-on-LAN)</value>
+    <value>Ligar (Wake-on-LAN)</value>
   </data>
   <data name="PropertyDescriptionWakeOnLan" xml:space="preserve">
-    <value>Envia um pacote mágico Wake-on-LAN para o endereço MAC configurado nesta conexão para que uma máquina em suspensão ou desligada possa ser acordada antes de conectar. A máquina de destino deve ter o Wake-on-LAN ativado.</value>
+    <value>Envia um pacote mágico Wake-on-LAN para o endereço MAC configurado nesta conexão, para que uma máquina em suspensão ou desligada possa ser ligada antes da conexão. A máquina de destino precisa estar com o Wake-on-LAN ativado.</value>
   </data>
   <data name="WakeOnLanNoMacAddress" xml:space="preserve">
     <value>Nenhum endereço MAC está configurado para esta conexão. Defina a propriedade Endereço MAC para usar o Wake-on-LAN.</value>
@@ -1454,7 +1458,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Tags de ambiente</value>
   </data>
   <data name="PropertyDescriptionEnvironmentTags" xml:space="preserve">
-    <value>Tags para categorizar o ambiente (ex.: #PROD, #UAT, #TEST, #BETA, #FINDEPARTMENT)</value>
+    <value>Tags para categorizar o ambiente (por exemplo, #PROD, #UAT, #TEST, #BETA, #FINDEPARTMENT)</value>
   </data>
   <data name="ProxyAddress" xml:space="preserve">
     <value>Endereço do proxy</value>
@@ -1472,22 +1476,22 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Nome de usuário do proxy</value>
   </data>
   <data name="ProtocolEventDisconnected" xml:space="preserve">
-    <value>Evento de protocolo desconectado. Host: "{1}"; Protocolo: "{2}" Mensagem: "{0}"</value>
+    <value>Evento de protocolo: desconectado. Host: "{1}"; Protocolo: "{2}" Mensagem: "{0}"</value>
   </data>
   <data name="ProtocolEventDisconnectFailed" xml:space="preserve">
-    <value>Falha no evento de desconexão do protocolo.{0}</value>
+    <value>Falha no evento de protocolo desconectado.{0}</value>
   </data>
   <data name="ProtocolToImport" xml:space="preserve">
-    <value>Protocolo para importar</value>
+    <value>Protocolo a importar</value>
   </data>
   <data name="ProxyTestFailed" xml:space="preserve">
-    <value>O teste de proxy falhou!</value>
+    <value>Falha no teste do proxy!</value>
   </data>
   <data name="ProxyTestSucceeded" xml:space="preserve">
-    <value>Teste de proxy bem-sucedido!</value>
+    <value>Teste do proxy bem-sucedido!</value>
   </data>
   <data name="PuttyDisposeFailed" xml:space="preserve">
-    <value>Falha ao encerrar o processo do PuTTY!</value>
+    <value>Falha ao descartar o processo do PuTTY!</value>
   </data>
   <data name="PuttyFocusFailed" xml:space="preserve">
     <value>Não foi possível definir o foco!</value>
@@ -1496,10 +1500,10 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Identificador do PuTTY: {0}</value>
   </data>
   <data name="PuttyKillFailed" xml:space="preserve">
-    <value>Falha ao finalizar o processo do PuTTY!</value>
+    <value>Falha ao encerrar o processo do PuTTY!</value>
   </data>
   <data name="PuttyPasswordPipeFailed" xml:space="preserve">
-    <value>Erro ao fornecer o pipe de senha para o PuTTY</value>
+    <value>Erro ao fornecer o pipe de senha ao PuTTY</value>
   </data>
   <data name="PuttyPasswordPipeTimedOut" xml:space="preserve">
     <value>O PuTTY não leu o pipe de senha a tempo; a senha não foi enviada.</value>
@@ -1517,34 +1521,34 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Configurações do PuTTY</value>
   </data>
   <data name="PuttyShowSettingsDialogFailed" xml:space="preserve">
-    <value>Falha ao exibir a caixa de diálogo de configurações do PuTTY!</value>
+    <value>Falha ao mostrar a caixa de diálogo de configurações do PuTTY!</value>
   </data>
   <data name="PuttyStuff" xml:space="preserve">
-    <value>--- Opções do PuTTY ---</value>
+    <value>--- Dados do PuTTY ---</value>
   </data>
   <data name="PuttyTitle" xml:space="preserve">
     <value>Título do PuTTY: {0}</value>
   </data>
   <data name="Quick" xml:space="preserve">
-    <value>Rápido: {0}</value>
+    <value>Rápida: {0}</value>
   </data>
   <data name="QuickConnect" xml:space="preserve">
     <value>Conexão rápida</value>
   </data>
   <data name="QuickConnectAddFailed" xml:space="preserve">
-    <value>Falha ao adicionar conexão rápida!</value>
+    <value>Falha ao adicionar a conexão rápida!</value>
   </data>
   <data name="QuickConnectFailed" xml:space="preserve">
-    <value>Falha ao criar conexão rápida</value>
+    <value>Falha ao criar a conexão rápida</value>
   </data>
   <data name="_CloseWarnAll" xml:space="preserve">
     <value>Avisar ao fechar conexões</value>
   </data>
   <data name="RadioCloseWarnExit" xml:space="preserve">
-    <value>Avisar apenas ao &amp;sair do mRemoteNG</value>
+    <value>Avisar somente ao &amp;sair do mRemoteNG</value>
   </data>
   <data name="RadioCloseWarnMultiple" xml:space="preserve">
-    <value>Avisar apenas ao fechar &amp;múltiplas conexões</value>
+    <value>Avisar somente ao fechar &amp;várias conexões</value>
   </data>
   <data name="RadioCloseWarnNever" xml:space="preserve">
     <value>&amp;Não avisar ao fechar conexões</value>
@@ -1556,34 +1560,34 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>RDP</value>
   </data>
   <data name="Rdp16777216Colors" xml:space="preserve">
-    <value>16777216 Cores (24 bits)</value>
+    <value>16777216 cores (24 bits)</value>
   </data>
   <data name="Rdp256Colors" xml:space="preserve">
-    <value>256 Cores (8 bits)</value>
+    <value>256 cores (8 bits)</value>
   </data>
   <data name="Rdp32768Colors" xml:space="preserve">
-    <value>32768 Cores (15 bits)</value>
+    <value>32768 cores (15 bits)</value>
   </data>
   <data name="Rdp4294967296Colors" xml:space="preserve">
-    <value>16777216 Cores (32 bits)</value>
+    <value>16777216 cores (32 bits)</value>
   </data>
   <data name="Rdp65536Colors" xml:space="preserve">
-    <value>65536 Cores (16 bits)</value>
+    <value>65536 cores (16 bits)</value>
   </data>
   <data name="RdpControlCreationFailed" xml:space="preserve">
-    <value>Não foi possível criar o controle RDP; verifique os requisitos do mRemoteNG.</value>
+    <value>Não foi possível criar o controle RDP. Verifique os requisitos do mRemoteNG.</value>
   </data>
   <data name="DisableCursorBlinking" xml:space="preserve">
-    <value>Desativar intermitência do cursor</value>
+    <value>Desativar a intermitência do cursor</value>
   </data>
   <data name="DisableCursorShadow" xml:space="preserve">
-    <value>Desativar sombra do cursor</value>
+    <value>Desativar a sombra do cursor</value>
   </data>
   <data name="DisableFullWindowDrag" xml:space="preserve">
-    <value>Desativar arrastar janela inteira</value>
+    <value>Desativar o arrastar com conteúdo da janela</value>
   </data>
   <data name="DisableMenuAnimations" xml:space="preserve">
-    <value>Desativar animações de menu</value>
+    <value>Desativar as animações de menu</value>
   </data>
   <data name="RdpDisconnectFailed" xml:space="preserve">
     <value>Falha ao desconectar o RDP, tentando fechar!</value>
@@ -1607,13 +1611,13 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Falha em GetError (FatalErrors)</value>
   </data>
   <data name="RdpErrorOutOfMemory" xml:space="preserve">
-    <value>Ocorreu um erro de falta de memória.</value>
+    <value>Ocorreu um erro de memória insuficiente.</value>
   </data>
   <data name="RdpErrorUnknown" xml:space="preserve">
     <value>Ocorreu um erro desconhecido.</value>
   </data>
   <data name="RdpErrorWindowCreation" xml:space="preserve">
-    <value>Ocorreu um erro na criação da janela.</value>
+    <value>Ocorreu um erro ao criar a janela.</value>
   </data>
   <data name="RdpErrorWinsock" xml:space="preserve">
     <value>Erro de inicialização do Winsock.</value>
@@ -1622,16 +1626,16 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Ajustar ao painel</value>
   </data>
   <data name="RdpFocusFailed" xml:space="preserve">
-    <value>Falha no foco do RDP!</value>
+    <value>Falha ao focar o RDP!</value>
   </data>
   <data name="RdpGatewayIsSupported" xml:space="preserve">
-    <value>Há suporte para Gateway RDP.</value>
+    <value>O Gateway RDP é compatível.</value>
   </data>
   <data name="RdpGatewayNotSupported" xml:space="preserve">
-    <value>Não há suporte para Gateway RDP!</value>
+    <value>O Gateway RDP não é compatível!</value>
   </data>
   <data name="RdpReconnectCount" xml:space="preserve">
-    <value>Contagem de reconexões RDP:</value>
+    <value>Número de reconexões RDP:</value>
   </data>
   <data name="RdpSetAuthenticationLevelFailed" xml:space="preserve">
     <value>Falha em SetAuthenticationLevel do RDP!</value>
@@ -1640,7 +1644,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Falha em SetUseConsoleSession do RDP!</value>
   </data>
   <data name="RdpSetConsoleSwitch" xml:space="preserve">
-    <value>Definindo alternância de console RDP para RDC {0}.</value>
+    <value>RDP: definindo a opção Console para o RDC {0}.</value>
   </data>
   <data name="RdpSetCredentialsFailed" xml:space="preserve">
     <value>Falha em SetCredentials do RDP!</value>
@@ -1661,7 +1665,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Falha em SetProps do RDP!</value>
   </data>
   <data name="RdpSetRedirectionFailed" xml:space="preserve">
-    <value>Falha em SetRedirection do RDP!</value>
+    <value>Falha ao definir o redirecionamento do RDP!</value>
   </data>
   <data name="RdpWebAuthnPluginFailed" xml:space="preserve">
     <value>Falha ao ativar o redirecionamento WebAuthn (PluginDlls)</value>
@@ -1670,13 +1674,13 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Plug-in de redirecionamento WebAuthn não encontrado em '{0}'</value>
   </data>
   <data name="RdpSetRedirectKeysFailed" xml:space="preserve">
-    <value>Falha em SetRedirectKeys do RDP!</value>
+    <value>Falha ao definir o redirecionamento de teclas do RDP!</value>
   </data>
   <data name="RdpSetResolutionFailed" xml:space="preserve">
     <value>Falha em SetResolution do RDP!</value>
   </data>
   <data name="RdpSoundBringToThisComputer" xml:space="preserve">
-    <value>Reproduzir neste computador</value>
+    <value>Trazer para este computador</value>
   </data>
   <data name="DoNotPlay" xml:space="preserve">
     <value>Não reproduzir</value>
@@ -1712,7 +1716,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Salvar tudo</value>
   </data>
   <data name="SaveConnectionsFileBeforeOpeningAnother" xml:space="preserve">
-    <value>Deseja salvar o arquivo de conexões atual antes de abrir outro?</value>
+    <value>Deseja salvar o arquivo de conexões atual antes de carregar outro?</value>
   </data>
   <data name="SaveOptionsBeforeClosing" xml:space="preserve">
     <value>Deseja salvar as alterações feitas nas opções?</value>
@@ -1724,10 +1728,10 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Diariamente</value>
   </data>
   <data name="strConnectionBackupFrequency" xml:space="preserve">
-    <value>Frequência de backup das conexões</value>
+    <value>Frequência do backup das conexões</value>
   </data>
   <data name="ConnectionsBackupFrequencyWeekly" xml:space="preserve">
-    <value>Semanal</value>
+    <value>Semanalmente</value>
   </data>
   <data name="strConnectionsBackupMaxCount" xml:space="preserve">
     <value>Número máximo de backups</value>
@@ -1751,7 +1755,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Backup</value>
   </data>
   <data name="SaveImageFilter" xml:space="preserve">
-    <value>Arquivo Graphics Interchange Format (.gif)|*.gif|Arquivo Joint Photographic Experts Group (.jpeg)|*.jpeg|Arquivo Joint Photographic Experts Group (.jpg)|*.jpg|Arquivo Portable Network Graphics (.png)|*.png</value>
+    <value>Arquivo GIF (Graphics Interchange Format) (.gif)|*.gif|Arquivo JPEG (Joint Photographic Experts Group) (.jpeg)|*.jpeg|Arquivo JPEG (Joint Photographic Experts Group) (.jpg)|*.jpg|Arquivo PNG (Portable Network Graphics) (.png)|*.png</value>
   </data>
   <data name="Screen" xml:space="preserve">
     <value>Tela</value>
@@ -1769,22 +1773,22 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Enviar para...</value>
   </data>
   <data name="SendToRightClickFullscreenHint" xml:space="preserve">
-    <value>Clique com o botão direito para também alternar o RDP para tela cheia</value>
+    <value>Clique com o botão direito para também colocar o RDP em tela cheia</value>
   </data>
   <data name="SendToRightClickWindowedHint" xml:space="preserve">
-    <value>Clique com o botão direito para enviar sem alternar o RDP para tela cheia</value>
+    <value>Clique com o botão direito para enviar sem colocar o RDP em tela cheia</value>
   </data>
   <data name="SendToScreenUsesRdpFullscreen" xml:space="preserve">
-    <value>"Enviar para" uma tela alterna conexões RDP para tela cheia</value>
+    <value>"Enviar para" uma tela coloca as conexões RDP em tela cheia</value>
   </data>
   <data name="PrimaryScreen" xml:space="preserve">
     <value>Principal</value>
   </data>
   <data name="SetHostnameLikeDisplayName" xml:space="preserve">
-    <value>Definir o hostname igual ao nome de exibição ao criar ou renomear conexões</value>
+    <value>Definir o nome do host igual ao nome de exibição ao criar ou renomear conexões</value>
   </data>
   <data name="SettingsCouldNotBeSavedOrTrayDispose" xml:space="preserve">
-    <value>Não foi possível salvar as configurações ou liberar o ícone da área de notificação!</value>
+    <value>Não foi possível salvar as configurações ou descartar o ícone da área de notificação!</value>
   </data>
   <data name="ShowDescriptionTooltips" xml:space="preserve">
     <value>Mostrar dicas de descrição na árvore de conexões</value>
@@ -1796,22 +1800,22 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Mostrar o caminho completo do arquivo de conexões no título da janela</value>
   </data>
   <data name="ShowLogonInfoOnTabs" xml:space="preserve">
-    <value>Mostrar informações de logon nos nomes das abas</value>
+    <value>Mostrar as informações de logon nos nomes das guias</value>
   </data>
   <data name="ShowProtocolOnTabs" xml:space="preserve">
-    <value>Mostrar protocolos nos nomes das abas</value>
+    <value>Mostrar os protocolos nos nomes das guias</value>
   </data>
   <data name="SingleClickOnConnectionOpensIt" xml:space="preserve">
-    <value>Um clique na conexão a abre</value>
+    <value>Abrir a conexão com um clique</value>
   </data>
   <data name="SingleClickOnOpenConnectionSwitchesToIt" xml:space="preserve">
-    <value>Um clique na conexão aberta na Árvore de Conexões alterna para a Aba de Conexão aberta</value>
+    <value>Um clique em uma conexão aberta na árvore de conexões alterna para a guia dessa conexão</value>
   </data>
   <data name="Socks5" xml:space="preserve">
     <value>Socks 5</value>
   </data>
   <data name="Sort" xml:space="preserve">
-    <value>Ordenar</value>
+    <value>Classificar</value>
   </data>
   <data name="SortAsc" xml:space="preserve">
     <value>Crescente (A-Z)</value>
@@ -1820,7 +1824,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Decrescente (Z-A)</value>
   </data>
   <data name="SQLInfo" xml:space="preserve">
-    <value>Consulte Ajuda - Introdução - Configuração de SQL para mais informações!</value>
+    <value>Consulte Ajuda - Primeiros passos - Configuração do SQL para obter mais informações!</value>
   </data>
   <data name="SQLServer" xml:space="preserve">
     <value>SQL Server</value>
@@ -1850,13 +1854,13 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Status</value>
   </data>
   <data name="SwitchToErrorsAndInfos" xml:space="preserve">
-    <value>Alternar para o painel de Notificações em:</value>
+    <value>Alternar para o painel Notificações em:</value>
   </data>
   <data name="Advanced" xml:space="preserve">
     <value>Avançado</value>
   </data>
   <data name="TabsAndPanels" xml:space="preserve">
-    <value>Abas &amp;&amp; Painéis</value>
+    <value>Guias &amp;&amp; painéis</value>
   </data>
   <data name="Updates" xml:space="preserve">
     <value>Atualizações</value>
@@ -1865,13 +1869,13 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Telnet</value>
   </data>
   <data name="TheFollowing" xml:space="preserve">
-    <value>O seguinte:</value>
+    <value>Os seguintes:</value>
   </data>
   <data name="TitleError" xml:space="preserve">
     <value>Erro ({0})</value>
   </data>
   <data name="TitleInformation" xml:space="preserve">
-    <value>Informações ({0})</value>
+    <value>Informação ({0})</value>
   </data>
   <data name="TitlePassword" xml:space="preserve">
     <value>Senha do mRemoteNG</value>
@@ -1886,7 +1890,7 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Aviso ({0})</value>
   </data>
   <data name="Transfer" xml:space="preserve">
-    <value>Transferência</value>
+    <value>Transferir</value>
   </data>
   <data name="TryToIntegrate" xml:space="preserve">
     <value>Tentar integrar</value>
@@ -1895,13 +1899,13 @@ Se esse erro ocorrer, crie um novo arquivo de conexões!</value>
     <value>Mostrar na barra de ferramentas</value>
   </data>
   <data name="UltraVncRepeater" xml:space="preserve">
-    <value>Repetidor Ultra VNC</value>
+    <value>Ultra VNC Repeater</value>
   </data>
   <data name="UltraVNCSCListeningPort" xml:space="preserve">
-    <value>Porta UltraVNC SingleClick:</value>
+    <value>Porta do UltraVNC SingleClick:</value>
   </data>
   <data name="UncheckProperties" xml:space="preserve">
-    <value>Desmarque as propriedades que não deseja salvar!</value>
+    <value>Desmarque as propriedades que você não quer salvar!</value>
   </data>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>mRemoteNG disponível</value>
@@ -1926,16 +1930,16 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>A cada {0} dias</value>
   </data>
   <data name="Daily" xml:space="preserve">
-    <value>Diário</value>
+    <value>Diariamente</value>
   </data>
   <data name="Monthly" xml:space="preserve">
-    <value>Mensal</value>
+    <value>Mensalmente</value>
   </data>
   <data name="Weekly" xml:space="preserve">
-    <value>Semanal</value>
+    <value>Semanalmente</value>
   </data>
   <data name="UpdateGetChangeLogFailed" xml:space="preserve">
-    <value>Não foi possível baixar o registro de alterações.</value>
+    <value>Não foi possível baixar o log de alterações.</value>
   </data>
   <data name="UseDifferentUsernameAndPassword" xml:space="preserve">
     <value>Usar um nome de usuário e senha diferentes</value>
@@ -1947,10 +1951,10 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Usar o mesmo nome de usuário e senha</value>
   </data>
   <data name="UseSmartCard" xml:space="preserve">
-    <value>Usar um smart card</value>
+    <value>Usar um cartão inteligente</value>
   </data>
   <data name="UseSQLServer" xml:space="preserve">
-    <value>Usar um banco de dados para carregar &amp;&amp; salvar conexões</value>
+    <value>Usar um banco de dados para carregar &amp;&amp; salvar as conexões</value>
   </data>
   <data name="Version" xml:space="preserve">
     <value>Versão atual</value>
@@ -1965,19 +1969,19 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Falha ao atualizar a tela do VNC!</value>
   </data>
   <data name="VncSendSpecialKeysFailed" xml:space="preserve">
-    <value>Falha no SendSpecialKeys do VNC!</value>
+    <value>Falha em SendSpecialKeys do VNC!</value>
   </data>
   <data name="VncSetEventHandlersFailed" xml:space="preserve">
-    <value>Falha ao definir manipuladores de eventos do VNC!</value>
+    <value>Falha ao definir os manipuladores de eventos do VNC!</value>
   </data>
   <data name="VncSetPropsFailed" xml:space="preserve">
-    <value>Falha ao definir propriedades do VNC!</value>
+    <value>Falha ao definir as propriedades do VNC!</value>
   </data>
   <data name="VncToggleSmartSizeFailed" xml:space="preserve">
-    <value>Falha ao alternar SmartSize do VNC!</value>
+    <value>Falha ao alternar o SmartSize do VNC!</value>
   </data>
   <data name="VncToggleViewOnlyFailed" xml:space="preserve">
-    <value>Falha ao alternar ViewOnly do VNC!</value>
+    <value>Falha ao alternar o modo somente visualização do VNC!</value>
   </data>
   <data name="WarnIfAuthFails" xml:space="preserve">
     <value>Avisar se a autenticação falhar</value>
@@ -1986,10 +1990,10 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Avisos</value>
   </data>
   <data name="WarningDefaultKeyConnectionsFile" xml:space="preserve">
-    <value>As senhas no arquivo de conexões são criptografadas com a chave padrão, que é pública: qualquer pessoa que obtiver uma cópia do arquivo poderá descriptografá-las. Para protegê-las, defina uma senha no nó raiz da árvore de conexões (Proteger com senha) ou ative a proteção DPAPI em Opções &gt; Segurança.</value>
+    <value>As senhas do arquivo de conexões estão criptografadas com a chave padrão, que é pública: qualquer pessoa que obtiver uma cópia do arquivo pode descriptografá-las. Para protegê-las, defina uma senha no nó raiz da árvore de conexões (Proteger com senha) ou ative a proteção DPAPI em Opções > Segurança.</value>
   </data>
   <data name="WarningDefaultKeyDatabase" xml:space="preserve">
-    <value>As senhas no banco de dados SQL são criptografadas com a chave padrão, que é pública: qualquer pessoa que puder ler o banco de dados poderá descriptografá-las. Para protegê-las, defina uma senha no nó raiz da árvore de conexões (Proteger com senha).</value>
+    <value>As senhas do banco de dados SQL estão criptografadas com a chave padrão, que é pública: qualquer pessoa que puder ler o banco de dados pode descriptografá-las. Para protegê-las, defina uma senha no nó raiz da árvore de conexões (Proteger com senha).</value>
   </data>
   <data name="Yes" xml:space="preserve">
     <value>Sim</value>
@@ -2004,7 +2008,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Não é possível arrastar o nó para ele mesmo.</value>
   </data>
   <data name="NodeCannotDragParentOnChild" xml:space="preserve">
-    <value>Não é possível arrastar o nó pai para o nó filho.</value>
+    <value>Não é possível arrastar o nó pai para um nó filho.</value>
   </data>
   <data name="NodeNotDraggable" xml:space="preserve">
     <value>Este nó não pode ser arrastado.</value>
@@ -2022,16 +2026,16 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Iterações da função de derivação de chave</value>
   </data>
   <data name="Dynamic" xml:space="preserve">
-    <value>Dinâmico</value>
+    <value>Dinâmica</value>
   </data>
   <data name="High" xml:space="preserve">
-    <value>Alto</value>
+    <value>Alta</value>
   </data>
   <data name="Medium" xml:space="preserve">
-    <value>Médio</value>
+    <value>Média</value>
   </data>
   <data name="PropertyDescriptionSoundQuality" xml:space="preserve">
-    <value>Escolha a qualidade de som fornecida pelo protocolo: Dinâmico, Médio, Alto</value>
+    <value>Escolha a qualidade de som fornecida pelo protocolo: Dinâmica, Média, Alta</value>
   </data>
   <data name="SoundQuality" xml:space="preserve">
     <value>Qualidade do som</value>
@@ -2043,7 +2047,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Baixar</value>
   </data>
   <data name="PropertyDescriptionRDPMinutesToIdleTimeout" xml:space="preserve">
-    <value>Número de minutos em que a sessão RDP pode ficar ociosa antes de desconectar automaticamente (use 0 para sem limite)</value>
+    <value>O número de minutos que a sessão RDP pode ficar ociosa antes de ser desconectada automaticamente (para não ter limite, use 0)</value>
   </data>
   <data name="MinutesToIdleTimeout" xml:space="preserve">
     <value>Minutos até ociosidade</value>
@@ -2061,22 +2065,22 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Tem certeza de que deseja excluir o registro de credencial {0}?</value>
   </data>
   <data name="PropertyDescriptionRDPAlertIdleTimeout" xml:space="preserve">
-    <value>Selecione se deseja receber um alerta após a desconexão da sessão RDP por inatividade</value>
+    <value>Selecione se deseja receber um alerta depois que a sessão RDP for desconectada por inatividade</value>
   </data>
   <data name="PasswordConstainsSpecialCharactersConstraintHint" xml:space="preserve">
     <value>A senha deve conter pelo menos {0} dos seguintes caracteres: {1}</value>
   </data>
   <data name="PasswordContainsLowerCaseConstraintHint" xml:space="preserve">
-    <value>A senha deve conter pelo menos {0} caractere(s) minúsculo(s)</value>
+    <value>A senha deve conter pelo menos {0} letra(s) minúscula(s)</value>
   </data>
   <data name="PasswordContainsNumbersConstraint" xml:space="preserve">
     <value>A senha deve conter pelo menos {0} número(s)</value>
   </data>
   <data name="PasswordContainsUpperCaseConstraintHint" xml:space="preserve">
-    <value>A senha deve conter pelo menos {0} caractere(s) maiúsculo(s)</value>
+    <value>A senha deve conter pelo menos {0} letra(s) maiúscula(s)</value>
   </data>
   <data name="PasswordLengthConstraintHint" xml:space="preserve">
-    <value>O comprimento da senha deve ter entre {0} e {1} caracteres</value>
+    <value>O comprimento da senha deve estar entre {0} e {1}</value>
   </data>
   <data name="ChooseLogPath" xml:space="preserve">
     <value>Escolha um caminho para o arquivo de log do mRemoteNG</value>
@@ -2103,13 +2107,13 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Usar padrão</value>
   </data>
   <data name="Logging" xml:space="preserve">
-    <value>Registro de log</value>
+    <value>Log</value>
   </data>
   <data name="Popups" xml:space="preserve">
     <value>Pop-ups</value>
   </data>
   <data name="LogToAppDir" xml:space="preserve">
-    <value>Registrar log no diretório do aplicativo</value>
+    <value>Registrar no diretório do aplicativo</value>
   </data>
   <data name="AssignedCredential" xml:space="preserve">
     <value>Credencial atribuída</value>
@@ -2121,7 +2125,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Abrir outro arquivo</value>
   </data>
   <data name="CredentialUnavailable" xml:space="preserve">
-    <value>Credencial indisponível</value>
+    <value>Credencial não disponível</value>
   </data>
   <data name="OptionsThemeDeleteConfirmation" xml:space="preserve">
     <value>Deseja realmente excluir o tema?</value>
@@ -2136,7 +2140,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Digite o nome do novo tema</value>
   </data>
   <data name="OptionsThemeChangeWarning" xml:space="preserve">
-    <value>Aviso: é necessário reiniciar para aplicar qualquer alteração nas configurações de tema.</value>
+    <value>Aviso: é necessário reiniciar para aplicar qualquer alteração na configuração do tema.</value>
   </data>
   <data name="CouldNotFindExternalTool" xml:space="preserve">
     <value>Não foi possível encontrar a ferramenta externa com o nome "{0}"</value>
@@ -2145,7 +2149,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Criar um novo arquivo de conexões</value>
   </data>
   <data name="ConnectionFileNotFound" xml:space="preserve">
-    <value>O arquivo de conexões não foi encontrado.</value>
+    <value>Não foi possível encontrar o arquivo de conexões.</value>
   </data>
   <data name="ConfigurationImportFile" xml:space="preserve">
     <value>Importar um arquivo existente</value>
@@ -2154,7 +2158,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Usar um caminho de arquivo personalizado</value>
   </data>
   <data name="TestingConnection" xml:space="preserve">
-    <value>Testando conexão</value>
+    <value>Testando a conexão</value>
   </data>
   <data name="ServerNotAccessible" xml:space="preserve">
     <value>O servidor '{0}' não estava acessível.</value>
@@ -2166,7 +2170,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Falha de logon para o usuário '{0}'.</value>
   </data>
   <data name="DatabaseNotAvailable" xml:space="preserve">
-    <value>Banco de dados '{0}' indisponível.</value>
+    <value>O banco de dados '{0}' não está disponível.</value>
   </data>
   <data name="ErrorPlatformNotSupported" xml:space="preserve">
     <value>Erro de plataforma: {0}</value>
@@ -2175,13 +2179,13 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Dependência ausente: {0}</value>
   </data>
   <data name="ErrorArchitectureMismatch" xml:space="preserve">
-    <value>Incompatibilidade de arquitetura: {0}</value>
+    <value>Arquitetura incompatível: {0}</value>
   </data>
   <data name="SaveConnectionsAfterEveryEdit" xml:space="preserve">
-    <value>Salvar conexões após cada edição</value>
+    <value>Salvar as conexões após cada edição</value>
   </data>
   <data name="FilterSearchMatchesInConnectionTree" xml:space="preserve">
-    <value>Filtrar resultados da pesquisa na árvore de conexões</value>
+    <value>Filtrar os resultados da pesquisa na árvore de conexões</value>
   </data>
   <data name="TestConnection" xml:space="preserve">
     <value>Testar conexão</value>
@@ -2190,10 +2194,10 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Somente leitura:</value>
   </data>
   <data name="LoadBalanceInfoUseUtf8" xml:space="preserve">
-    <value>Usar codificação UTF8 na propriedade "Load Balance Info" do RDP</value>
+    <value>Usar a codificação UTF8 na propriedade "Informações de balanceamento de carga" do RDP</value>
   </data>
   <data name="RdpSendDesktopScaleFactor" xml:space="preserve">
-    <value>Enviar minha escala de exibição (DPI) ao computador remoto (desative se a área de trabalho remota parecer com zoom, por exemplo, GNOME Remote Desktop no Linux)</value>
+    <value>Enviar a minha escala de exibição (DPI) para o computador remoto (desative se a área de trabalho remota aparecer ampliada, por exemplo, no GNOME Remote Desktop no Linux)</value>
   </data>
   <data name="TimeoutInSeconds" xml:space="preserve">
     <value>Tempo limite [segundos]</value>
@@ -2205,13 +2209,13 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Executar com privilégios elevados</value>
   </data>
   <data name="ShowOnToolbarColumnHeader" xml:space="preserve">
-    <value>Mostrar na coluna da barra de ferramentas</value>
+    <value>Mostrar na barra de ferramentas</value>
   </data>
   <data name="WorkingDirColumnHeader" xml:space="preserve">
     <value>Diretório de trabalho</value>
   </data>
   <data name="LockToolbars" xml:space="preserve">
-    <value>Bloquear posição das barras de ferramentas</value>
+    <value>Bloquear as posições das barras de ferramentas</value>
   </data>
   <data name="MultiSshToolbar" xml:space="preserve">
     <value>Barra de ferramentas Multi SSH</value>
@@ -2220,13 +2224,13 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Importar sub-OUs</value>
   </data>
   <data name="AdvancedSecurityOptions" xml:space="preserve">
-    <value>Opções avançadas de segurança</value>
+    <value>Opções de segurança avançadas</value>
   </data>
   <data name="OptionsPageTitle" xml:space="preserve">
     <value>Opções do mRemoteNG</value>
   </data>
   <data name="CreateEmptyPanelOnStartUp" xml:space="preserve">
-    <value>Criar um painel vazio ao iniciar o mRemoteNG</value>
+    <value>Criar um painel vazio quando o mRemoteNG for iniciado</value>
   </data>
   <data name="MustBeBetween0And255" xml:space="preserve">
     <value>Deve estar entre 0 e 255</value>
@@ -2244,7 +2248,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>UltraVNC SingleClick</value>
   </data>
   <data name="DisconnectOthersRight" xml:space="preserve">
-    <value>Desconectar abas à direita</value>
+    <value>Desconectar as guias à direita</value>
   </data>
   <data name="DisconnectOthers" xml:space="preserve">
     <value>Desconectar todas, exceto esta</value>
@@ -2262,7 +2266,7 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Rastreamento de pilha</value>
   </data>
   <data name="ExceptionMessage" xml:space="preserve">
-    <value>Mensagem de exceção</value>
+    <value>Mensagem da exceção</value>
   </data>
   <data name="mRemoteNGUnhandledException" xml:space="preserve">
     <value>Exceção não tratada do mRemoteNG</value>
@@ -2271,27 +2275,27 @@ O mRemoteNG será fechado agora e iniciará a instalação.</value>
     <value>Ocorreu uma exceção não tratada</value>
   </data>
   <data name="ExceptionForcesmRemoteNGToClose" xml:space="preserve">
-    <value>Esta exceção forçará o encerramento do mRemoteNG</value>
+    <value>Esta exceção forçará o fechamento do mRemoteNG</value>
   </data>
   <data name="CopyHostname" xml:space="preserve">
     <value>Copiar nome do host</value>
   </data>
   <data name="PlaceSearchBarAboveConnectionTree" xml:space="preserve">
-    <value>Posicionar barra de pesquisa acima da árvore de conexões</value>
+    <value>Colocar a barra de pesquisa acima da árvore de conexões</value>
   </data>
   <data name="TrackActiveConnectionInConnectionTree" xml:space="preserve">
-    <value>Acompanhar conexão ativa na árvore de conexões</value>
+    <value>Acompanhar a conexão ativa na árvore de conexões</value>
   </data>
   <data name="AlwaysShowConnectionTabs" xml:space="preserve">
-    <value>Sempre mostrar abas de conexão</value>
+    <value>Sempre mostrar as guias de conexão</value>
   </data>
   <data name="ReleaseChannel" xml:space="preserve">
-    <value>Canal de lançamento</value>
+    <value>Canal de versões</value>
   </data>
   <data name="ReleaseChannelExplanation" xml:space="preserve">
-    <value>O canal Stable inclui apenas versões finais.
-O canal Preview inclui versões Beta e Release Candidate.
-O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
+    <value>O canal Estável inclui somente as versões finais.
+O canal Prévia inclui versões Beta e Release Candidates.
+O canal Nightly inclui versões Alpha, Beta e Release Candidates.</value>
   </data>
   <data name="Apply" xml:space="preserve">
     <value>Aplicar</value>
@@ -2315,7 +2319,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Favoritos</value>
   </data>
   <data name="ClearSearchString" xml:space="preserve">
-    <value>Limpar texto da pesquisa</value>
+    <value>Limpar o texto da pesquisa</value>
   </data>
   <data name="ConnectInViewOnlyMode" xml:space="preserve">
     <value>Conectar no modo somente visualização</value>
@@ -2327,7 +2331,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Ambiente</value>
   </data>
   <data name="EncryptionTestResultMessage" xml:space="preserve">
-    <value>A criptografia de {0} entradas usando {1}/{2} e {3} iterações levou {4} segundos.</value>
+    <value>Criptografar {0} entradas usando {1}/{2} e {3} iterações levou {4} segundos.</value>
   </data>
   <data name="EncryptionTest" xml:space="preserve">
     <value>Teste de criptografia</value>
@@ -2342,10 +2346,10 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Versão do RDP</value>
   </data>
   <data name="PropertyDescriptionUseVmId" xml:space="preserve">
-    <value>Usar o ID da VM para conectar à máquina virtual em execução no Hyper-V.</value>
+    <value>Usar o ID da VM para se conectar a uma VM em execução no Hyper-V.</value>
   </data>
   <data name="PropertyDescriptionVmId" xml:space="preserve">
-    <value>O ID da máquina virtual do Hyper-V à qual conectar.</value>
+    <value>O ID da máquina virtual do Hyper-V à qual se conectar.</value>
   </data>
   <data name="UseVmId" xml:space="preserve">
     <value>Usar ID da VM</value>
@@ -2357,46 +2361,46 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Não foi possível criar o cliente RDP. A versão {0} do protocolo RDP não é compatível com esta máquina. Escolha uma versão de protocolo mais antiga.</value>
   </data>
   <data name="PropertyDescriptionSshTunnel" xml:space="preserve">
-    <value>Para conectar por meio de um túnel SSH (jump host), especifique a conexão SSH a ser usada para estabelecer o túnel SSH.</value>
+    <value>Para se conectar por um túnel SSH (jump host), especifique a conexão SSH a ser usada para estabelecer o túnel SSH.</value>
   </data>
   <data name="SshTunnel" xml:space="preserve">
     <value>Túnel SSH</value>
   </data>
   <data name="PropertyDescriptionSshOptions" xml:space="preserve">
-    <value>Especifique aqui opções adicionais para usar na conexão SSH. Consulte a documentação do PuTTY para mais detalhes.</value>
+    <value>Especifique aqui opções adicionais a serem usadas na conexão SSH. Consulte a documentação do PuTTY para mais detalhes.</value>
   </data>
   <data name="SshOptions" xml:space="preserve">
     <value>Opções de SSH</value>
   </data>
   <data name="SshTunnelConfigProblem" xml:space="preserve">
-    <value>Problema na configuração da conexão de túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". Nenhuma conexão com o nome configurado como túnel SSH e protocolo SSH versão 1 ou SSH2 versão 2 foi encontrada na árvore de conexões. Limpe a configuração do túnel SSH ou especifique uma conexão SSH existente.</value>
+    <value>Problema na configuração da conexão do túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". Não foi encontrada na árvore de conexões uma conexão com o nome configurado como túnel SSH e o protocolo SSH versão 1 ou SSH2 versão 2. Limpe a configuração do túnel SSH ou especifique uma conexão SSH existente.</value>
   </data>
   <data name="SshTunnelIsNotPutty" xml:space="preserve">
-    <value>Problema na configuração do túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". A conexão configurada como túnel SSH foi encontrada na árvore, mas o protocolo não é derivado do PuTTY. Certifique-se de que a conexão configurada como túnel SSH esteja usando o protocolo SSH.</value>
+    <value>Problema na configuração do túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". A conexão configurada como túnel SSH foi encontrada na árvore, mas o protocolo não é derivado do PuTTY. Verifique se a conexão configurada como túnel SSH usa o protocolo SSH.</value>
   </data>
   <data name="SshTunnelNotInitialized" xml:space="preserve">
     <value>Problema na inicialização do túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". Não foi possível inicializar a conexão SSH. Verifique se há problemas na conexão configurada como túnel SSH.</value>
   </data>
   <data name="SshTunnelNotConnected" xml:space="preserve">
-    <value>Problema na conexão do túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". A conexão SSH falhou. Verifique se há problemas na conexão configurada como túnel SSH.</value>
+    <value>Problema na conexão do túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". Falha na conexão SSH. Verifique se há problemas na conexão configurada como túnel SSH.</value>
   </data>
   <data name="SshTunnelFailed" xml:space="preserve">
     <value>Falha na conexão do túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". O processo do PuTTY foi encerrado. Verifique se há problemas na conexão configurada como túnel SSH.</value>
   </data>
   <data name="SshTunnelPortNotReadyInTime" xml:space="preserve">
-    <value>Tempo limite da conexão do túnel SSH esgotado. Não é possível conectar a "{0}" via túnel SSH "{1}". A porta local do túnel não ficou disponível a tempo. Verifique se há problemas na conexão configurada como túnel SSH.</value>
+    <value>Tempo limite esgotado na conexão do túnel SSH. Não é possível conectar a "{0}" via túnel SSH "{1}". A porta local do túnel não ficou disponível a tempo. Verifique se há problemas na conexão configurada como túnel SSH.</value>
   </data>
   <data name="StartMinimized" xml:space="preserve">
     <value>Iniciar minimizado</value>
   </data>
   <data name="PropertyDescriptionPasswordProtect" xml:space="preserve">
-    <value>Defina uma senha necessária para criptografar o arquivo de conexões. Você deverá informar essa senha antes de iniciar o mRemoteNG.</value>
+    <value>Defina uma senha necessária para criptografar o arquivo de conexões. Será solicitado que você digite a senha antes de iniciar o mRemoteNG.</value>
   </data>
   <data name="PropertyDescriptionUseEnhancedMode" xml:space="preserve">
-    <value>Conectar a um host Hyper-V com o modo aprimorado ativado.</value>
+    <value>Conectar a um host Hyper-V com o modo avançado ativado.</value>
   </data>
   <data name="UseEnhancedMode" xml:space="preserve">
-    <value>Usar modo aprimorado</value>
+    <value>Usar modo avançado</value>
   </data>
   <data name="PropertyDescriptionRdpGatewayPassword" xml:space="preserve">
     <value>Especifica a senha do servidor de Gateway de Área de Trabalho Remota.</value>
@@ -2414,7 +2418,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Terminal</value>
   </data>
   <data name="Changelog" xml:space="preserve">
-    <value>Registro de alterações</value>
+    <value>Log de alterações</value>
   </data>
   <data name="Credits" xml:space="preserve">
     <value>Créditos</value>
@@ -2423,25 +2427,25 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Licença</value>
   </data>
   <data name="PropertyDescriptionDisableCursorBlinking" xml:space="preserve">
-    <value>Determina se o piscar do cursor deve ser desativado.</value>
+    <value>Determina se a intermitência do cursor deve ser desativada.</value>
   </data>
   <data name="PropertyDescriptionDisableCursorShadow" xml:space="preserve">
     <value>Determina se a sombra do mouse deve ficar visível.</value>
   </data>
   <data name="PropertyDescriptionDisableFullWindowDrag" xml:space="preserve">
-    <value>Determina se o conteúdo da janela é exibido ao arrastá-la para um novo local.</value>
+    <value>Determina se o conteúdo da janela é exibido quando você arrasta a janela para um novo local.</value>
   </data>
   <data name="PropertyDescriptionDisableMenuAnimations" xml:space="preserve">
-    <value>Determina se menus e janelas podem ser exibidos com efeitos de animação na sessão remota.</value>
+    <value>Determina se os menus e as janelas podem ser exibidos com efeitos de animação na sessão remota.</value>
   </data>
   <data name="HttpCEF" xml:space="preserve">
     <value>Edge Chromium</value>
   </data>
   <data name="HttpFailedUrlBuild" xml:space="preserve">
-    <value>Falha ao construir a URL para carregamento</value>
+    <value>Falha ao montar a URL a ser carregada</value>
   </data>
   <data name="ShowHideMenu" xml:space="preserve">
-    <value>Mostrar/ocultar barra de menu</value>
+    <value>Mostrar/ocultar a barra de menus</value>
   </data>
   <data name="PropertyDescriptionRDPStartProgram" xml:space="preserve">
     <value>O programa a ser iniciado no servidor remoto ao conectar.</value>
@@ -2456,7 +2460,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Diretório de trabalho do shell alternativo</value>
   </data>
   <data name="OpeningCommand" xml:space="preserve">
-    <value>Comando de abertura </value>
+    <value>Comando de abertura</value>
   </data>
   <data name="PropertyDescriptionOpeningCommand" xml:space="preserve">
     <value>Comando enviado ao terminal assim que a conexão é aberta.</value>
@@ -2471,28 +2475,28 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>WebAuthn (Windows Hello / chaves de segurança)</value>
   </data>
   <data name="ApplyInheritanceToChildren" xml:space="preserve">
-    <value>Aplicar herança aos filhos</value>
+    <value>Aplicar a herança aos filhos</value>
   </data>
   <data name="ApplyDefaultInheritance" xml:space="preserve">
-    <value>Aplicar herança padrão</value>
+    <value>Aplicar a herança padrão</value>
   </data>
   <data name="SmartCard" xml:space="preserve">
-    <value>SmartCard</value>
+    <value>Cartão inteligente</value>
   </data>
   <data name="RemoteDesktopServices" xml:space="preserve">
     <value>Serviços de Área de Trabalho Remota</value>
   </data>
   <data name="EC2InstanceId" xml:space="preserve">
-    <value>ID da instância EC2</value>
+    <value>ID da instância do EC2</value>
   </data>
   <data name="EC2Region" xml:space="preserve">
-    <value>Região EC2</value>
+    <value>Região do EC2</value>
   </data>
   <data name="PropertyDescriptionEC2InstanceId" xml:space="preserve">
-    <value>usar este ID de instância para obter o IP público da instância AWS EC2</value>
+    <value>usar este ID de instância para obter o IP público da instância do AWS EC2</value>
   </data>
   <data name="PropertyDescriptionEC2Region" xml:space="preserve">
-    <value>obter informações da instância AWS desta região</value>
+    <value>obter as informações da instância da AWS nesta região</value>
   </data>
   <data name="ACLPermissionsHidden" xml:space="preserve">
     <value>Oculto</value>
@@ -2501,7 +2505,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Somente leitura</value>
   </data>
   <data name="ACLPermissionsWriteAllow" xml:space="preserve">
-    <value>Permitir gravação</value>
+    <value>Gravação permitida</value>
   </data>
   <data name="lblConnectionsBackupPath" xml:space="preserve">
     <value>Selecione o local da pasta de backup dos dados de conexão</value>
@@ -2522,13 +2526,13 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Tipo de backup</value>
   </data>
   <data name="lblConnectionsBackupFrequency" xml:space="preserve">
-    <value>Frequência de backup das conexões</value>
+    <value>Frequência do backup das conexões</value>
   </data>
   <data name="lblConnectionsBackupMaxCount" xml:space="preserve">
     <value>Número máximo de backups</value>
   </data>
   <data name="PageControlInOptionsMenu" xml:space="preserve">
-    <value>Controle de página no menu Opções</value>
+    <value>Controle de páginas no menu Opções</value>
   </data>
   <data name="ShowForUser" xml:space="preserve">
     <value>Mostrar para o usuário</value>
@@ -2540,7 +2544,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Menu Arquivo</value>
   </data>
   <data name="FileMenuWillBeHiddenNow" xml:space="preserve">
-    <value>O menu Arquivo está oculto agora. Pressione a tecla Alt para visualizá-lo</value>
+    <value>O menu Arquivo está oculto agora. Pressione a tecla Alt para exibi-lo temporariamente</value>
   </data>
   <data name="ECPDelineaSecretServer" xml:space="preserve">
     <value>Delinea Secret Server</value>
@@ -2576,7 +2580,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Provedor externo de onde obter o endereço do host</value>
   </data>
   <data name="ExternalAddressProvider" xml:space="preserve">
-    <value>Provedor de endereços externo</value>
+    <value>Provedor de endereço externo</value>
   </data>
   <data name="UseExternalCredentialProvider" xml:space="preserve">
     <value>Usar provedor de credenciais externo</value>
@@ -2585,7 +2589,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Tentar reconectar automaticamente quando desconectado do servidor (somente RDP &amp;&amp; ICA)</value>
   </data>
   <data name="PropertyDescriptionRedirectDiskDrivesCustom" xml:space="preserve">
-    <value>Informe as unidades personalizadas para redirecionar: C,D,X</value>
+    <value>Digite as unidades personalizadas a redirecionar: C,D,X</value>
   </data>
   <data name="RdpDrivesAll" xml:space="preserve">
     <value>Todas</value>
@@ -2606,52 +2610,38 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Especifica o token de acesso do servidor de Gateway de Área de Trabalho Remota.</value>
   </data>
   <data name="RdpGatewayAccessToken" xml:space="preserve">
-    <value>Token de acesso do RDP-Gateway</value>
+    <value>Token de acesso do Gateway RDP</value>
   </data>
   <data name="UseAccessToken" xml:space="preserve">
     <value>Usar token de acesso do Gateway de RD</value>
   </data>
   <data name="PsCanceled" xml:space="preserve">
-    <value>Login cancelado! Reinicie, se necessário.</value>
+    <value>Logon cancelado! Reinicie se necessário.</value>
   </data>
   <data name="PsConnectionFailed" xml:space="preserve">
     <value>Verifique o nome de usuário e a senha e tente novamente. Se o PSRemoting não estiver ativado no servidor, ative-o primeiro.</value>
   </data>
   <data name="PsFailed" xml:space="preserve">
-    <value>Falha no login!</value>
+    <value>Falha no logon!</value>
   </data>
   <data name="PsLoginAttempts" xml:space="preserve">
-    <value>Número máximo de tentativas de login excedido. Conecte-se novamente.</value>
+    <value>Número máximo de tentativas de logon excedido. Conecte-se novamente.</value>
   </data>
   <data name="FilterSecureCRT" xml:space="preserve">
     <value>SecureCRT (*.xml)</value>
   </data>
   <data name="OptionsCompanyPolicyMessage" xml:space="preserve">
-    <value>*Algumas configurações são determinadas pela sua empresa. Para mais informações, entre em contato com o administrador</value>
+    <value>*Algumas configurações são definidas pela sua empresa. Para obter mais informações, entre em contato com o administrador</value>
   </data>
   <data name="Gateway" xml:space="preserve">
     <value>Gateway</value>
   </data>
-  <data name="SaveConsOnExit" xml:space="preserve">
-    <value>Salvar conexões ao sair</value>
-  </data>
-  <data name="SetHostnameLikeDisplayNameNewConnection" xml:space="preserve">
-    <value>Definir nome do host como nome de exibição da nova conexão</value>
-  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="RdpReconnectionCount" xml:space="preserve">
-    <value>Contagem de reconexões RDP:</value>
+    <value>Número de reconexões RDP:</value>
   </data>
   <data name="RdpConnectionTimeout" xml:space="preserve">
     <value>Tempo limite de conexão RDP</value>
-  </data>
-  <data name="WhenClosingConnections" xml:space="preserve">
-    <value>Ao fechar conexões</value>
-  </data>
-  <data name="WarnMeWhenClosingConnections" xml:space="preserve">
-    <value>Avisar ao fechar conexões</value>
-  </data>
-  <data name="WarnMeOnlyWhenExitingProgram" xml:space="preserve">
-    <value>Avisar apenas ao sair do programa</value>
   </data>
   <data name="DoNotWarnMeWhenClosingConnections" xml:space="preserve">
     <value>Não avisar ao fechar conexões</value>
@@ -2659,26 +2649,11 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
   <data name="StartFullScreen" xml:space="preserve">
     <value>Iniciar em tela cheia</value>
   </data>
-  <data name="ReconnectToPreviouslyOpenedSessionsOnStartup" xml:space="preserve">
-    <value>Reconectar às sessões abertas anteriormente na inicialização</value>
-  </data>
-  <data name="SaveConnectionsOnExit" xml:space="preserve">
-    <value>Salvar conexões ao sair</value>
-  </data>
   <data name="TrackActiveConnectionInTheConnectionTree" xml:space="preserve">
-    <value>Acompanhar conexão ativa na árvore de conexões</value>
-  </data>
-  <data name="AutoSaveInMinutes" xml:space="preserve">
-    <value>Salvamento automático em minutos</value>
-  </data>
-  <data name="WebView2InitializationFailed" xml:space="preserve">
-    <value>Falha ao inicializar o WebView2</value>
-  </data>
-  <data name="WarnMeOnlyWhenClosingMultipleConnections" xml:space="preserve">
-    <value>Avisar apenas ao fechar várias conexões</value>
+    <value>Acompanhar a conexão ativa na árvore de conexões</value>
   </data>
   <data name="MsgExit" xml:space="preserve">
-    <value>O aplicativo será encerrado agora.</value>
+    <value>O aplicativo será fechado agora.</value>
   </data>
   <data name="MsgDownloadLatestRuntime" xml:space="preserve">
     <value>Baixe e instale o runtime mais recente:</value>
@@ -2687,43 +2662,43 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Runtime ausente:</value>
   </data>
   <data name="MsgRuntimeIsRequired" xml:space="preserve">
-    <value>a biblioteca de runtime é necessária</value>
+    <value>é necessária a biblioteca de runtime</value>
   </data>
   <data name="VaultOpenbao" xml:space="preserve">
     <value>Vault ou Openbao</value>
   </data>
   <data name="VaultOpenbaoMount" xml:space="preserve">
-    <value></value>
+    <value>Montagem</value>
   </data>
   <data name="VaultOpenbaoMountDescription" xml:space="preserve">
-    <value></value>
+    <value>Montagem onde o segredo está armazenado</value>
   </data>
   <data name="VaultOpenbaoRole" xml:space="preserve">
-    <value></value>
+    <value>Função</value>
   </data>
   <data name="VaultOpenbaoRoleDescription" xml:space="preserve">
-    <value></value>
+    <value>Nome ou caminho do segredo</value>
   </data>
   <data name="VaultOpenbaoToken" xml:space="preserve">
-    <value></value>
+    <value>Token do Vault/Openbao</value>
   </data>
   <data name="VaultOpenbaoTokenPropertyDescription" xml:space="preserve">
-    <value></value>
+    <value>Token para acessar o servidor Vault/Openbao</value>
   </data>
   <data name="VaultOpenbaoSecretEngine" xml:space="preserve">
-    <value></value>
+    <value>Mecanismo de segredos do Vault/Openbao</value>
   </data>
   <data name="PropertyDescriptionVaultOpenbaoSecretEngine" xml:space="preserve">
-    <value></value>
+    <value>Mecanismo de segredos usado no Vault/Openbao para armazenar o segredo</value>
   </data>
   <data name="VaultOpenbaoSecretEngineKeyValue" xml:space="preserve">
-    <value></value>
+    <value>KeyValue (nome de usuário como chave)</value>
   </data>
   <data name="VaultOpenbaoSecretEngineLDAPDynamic" xml:space="preserve">
-    <value></value>
+    <value>Função dinâmica LDAP</value>
   </data>
   <data name="VaultOpenbaoSecretEngineLDAPStatic" xml:space="preserve">
-    <value></value>
+    <value>Função estática LDAP</value>
   </data>
   <data name="MenuItem_Chat" xml:space="preserve">
     <value>mR Chat</value>
@@ -2732,10 +2707,10 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Comunidade</value>
   </data>
   <data name="ConnectionFrameColor" xml:space="preserve">
-    <value>Cor da borda da conexão</value>
+    <value>Cor da moldura da conexão</value>
   </data>
   <data name="PropertyDescriptionConnectionFrameColor" xml:space="preserve">
-    <value>Define uma borda colorida ao redor do painel de conexão para distinguir visualmente entre diferentes ambientes (ex.: produção, teste, desenvolvimento).</value>
+    <value>Define uma borda colorida ao redor do painel da conexão para distinguir visualmente ambientes diferentes (por exemplo, produção, teste, desenvolvimento).</value>
   </data>
   <data name="FrameColorNone" xml:space="preserve">
     <value>Nenhuma</value>
@@ -2759,13 +2734,13 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>WSL</value>
   </data>
   <data name="VaultOpenbaoSecretEngineSSHOTP" xml:space="preserve">
-    <value></value>
+    <value>Mecanismo SSH no modo OTP</value>
   </data>
   <data name="MasterKeyProviderPassword" xml:space="preserve">
     <value>Senha</value>
   </data>
   <data name="MasterKeyProviderDpapi" xml:space="preserve">
-    <value>Conta de Usuário do Windows (DPAPI)</value>
+    <value>Conta de usuário do Windows (DPAPI)</value>
   </data>
   <data name="SettingsStoreFirstRunTitle" xml:space="preserve">
     <value>Definir senha mestra</value>
@@ -2774,13 +2749,13 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Desbloquear configurações</value>
   </data>
   <data name="SlowClickRenameEnabled" xml:space="preserve">
-    <value>Renomear itens usando clique duplo lento (estilo Explorer)</value>
+    <value>Renomear itens com clique duplo lento (estilo do Explorador de Arquivos)</value>
   </data>
   <data name="DisableRefocus" xml:space="preserve">
-    <value>Desabilitar refoco</value>
+    <value>Desativar refoco</value>
   </data>
   <data name="CredentialsUserViaAPI" xml:space="preserve">
-    <value>Usuário via API ID:</value>
+    <value>ID de usuário da API:</value>
   </data>
   <data name="SecureKeyGenerator" xml:space="preserve">
     <value>Gerador de chave segura</value>
@@ -2789,28 +2764,28 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Copiar para a área de transferência</value>
   </data>
   <data name="PasswdGenDescription" xml:space="preserve">
-    <value>Gera uma senha criptografada para as configurações do Registro deste computador. Apenas este computador pode descriptografá-la, portanto gere-a em cada computador que a utilize.</value>
+    <value>Gere uma senha criptografada para as configurações do Registro deste computador. Somente este computador pode descriptografá-la, portanto gere-a em cada computador que a usar.</value>
   </data>
   <data name="RegistryPasswordOldForm" xml:space="preserve">
-    <value>O valor {0} no Registro está criptografado com a chave padrão, que é pública, portanto qualquer pessoa com uma cópia do valor pode descriptografá-lo em qualquer computador. Gere-o novamente neste computador com o Gerador de chave segura em Opções &gt; Segurança, ou com o script na documentação das configurações do Registro.</value>
+    <value>O valor {0} no Registro está criptografado com a chave padrão, que é pública, então qualquer pessoa com uma cópia do valor pode descriptografá-lo em qualquer computador. Gere-o novamente neste computador com o Gerador de chave segura em Opções > Segurança ou com o script da documentação das configurações do Registro.</value>
   </data>
   <data name="RegistryPasswordOtherComputer" xml:space="preserve">
-    <value>O valor {0} no Registro foi protegido em outro computador e não pode ser lido neste, portanto não é usado. Gere-o neste computador.</value>
+    <value>O valor {0} no Registro foi protegido em outro computador e não pode ser lido neste, então não será usado. Gere-o neste computador.</value>
   </data>
   <data name="MakeABackup" xml:space="preserve">
-    <value>Fazer backup</value>
+    <value>Fazer um backup</value>
   </data>
   <data name="Enable" xml:space="preserve">
-    <value>Habilitar</value>
+    <value>Ativar</value>
   </data>
   <data name="Disable" xml:space="preserve">
-    <value>Desabilitar</value>
+    <value>Desativar</value>
   </data>
   <data name="BackupToDb" xml:space="preserve">
-    <value>para banco de dados</value>
+    <value>no BD</value>
   </data>
   <data name="BackupToFile" xml:space="preserve">
-    <value>para arquivo</value>
+    <value>em arquivo</value>
   </data>
   <data name="BackupFolder" xml:space="preserve">
     <value>Pasta de backup</value>
@@ -2831,16 +2806,16 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Nome da cor</value>
   </data>
   <data name="DatabaseConnectionManager" xml:space="preserve">
-    <value>Gerenciador de conexão de banco de dados</value>
+    <value>Gerenciador de conexão do banco de dados</value>
   </data>
   <data name="ServerAndCredentials" xml:space="preserve">
-    <value>Servidor &amp; Credenciais</value>
+    <value>Servidor &amp; credenciais</value>
   </data>
   <data name="SqlAuthentication" xml:space="preserve">
     <value>Autenticação:</value>
   </data>
   <data name="DatabasePlatform" xml:space="preserve">
-    <value>Plataforma de banco de dados:</value>
+    <value>Plataforma do banco de dados:</value>
   </data>
   <data name="ConnectionProperties" xml:space="preserve">
     <value>Propriedades da conexão</value>
@@ -2852,7 +2827,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Protocolo de rede:</value>
   </data>
   <data name="ConnectionTimeoutSeconds" xml:space="preserve">
-    <value>Tempo limite da conexão (s):</value>
+    <value>Tempo limite de conexão (s):</value>
   </data>
   <data name="ExecutionTimeoutSeconds" xml:space="preserve">
     <value>Tempo limite de execução (s):</value>
@@ -2870,10 +2845,10 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Criptografia:</value>
   </data>
   <data name="EnableAlwaysEncrypted" xml:space="preserve">
-    <value>Habilitar Always Encrypted:</value>
+    <value>Ativar Always Encrypted:</value>
   </data>
   <data name="EnableSecureEnclaves" xml:space="preserve">
-    <value>Habilitar enclaves seguros:</value>
+    <value>Ativar enclaves seguros:</value>
   </data>
   <data name="EnclaveAttestation" xml:space="preserve">
     <value>Atestado de enclave:</value>
@@ -2882,22 +2857,22 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>URL:</value>
   </data>
   <data name="EnableMARS" xml:space="preserve">
-    <value>Habilitar MARS:</value>
+    <value>Ativar MARS:</value>
   </data>
   <data name="TabSetup" xml:space="preserve">
     <value>Configuração</value>
   </data>
   <data name="CreateTableStructure" xml:space="preserve">
-    <value>Criar estrutura de tabelas</value>
+    <value>Criar a estrutura das tabelas</value>
   </data>
   <data name="VerifyTableStructure" xml:space="preserve">
-    <value>Verificar estrutura de tabelas</value>
+    <value>Verificar a estrutura das tabelas</value>
   </data>
   <data name="ChooseSchema" xml:space="preserve">
     <value>Escolher esquema:</value>
   </data>
   <data name="DbAdminUser" xml:space="preserve">
-    <value>Usuário admin do BD:</value>
+    <value>Usuário administrador do BD:</value>
   </data>
   <data name="DbUserPassword" xml:space="preserve">
     <value>Senha do usuário do BD:</value>
@@ -2909,13 +2884,13 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Nome do banco de dados:</value>
   </data>
   <data name="DbAdminPassword" xml:space="preserve">
-    <value>Senha do admin do BD:</value>
+    <value>Senha do administrador do BD:</value>
   </data>
   <data name="TestConnectionDetails" xml:space="preserve">
-    <value>Testar detalhes da conexão</value>
+    <value>Testar os detalhes da conexão</value>
   </data>
   <data name="AdvancedExpand" xml:space="preserve">
-    <value>Avançado &gt;&gt;</value>
+    <value>Avançado >></value>
   </data>
   <data name="ServerNameOrIp" xml:space="preserve">
     <value>Nome do servidor ou IP:</value>
@@ -2924,10 +2899,10 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Nome de usuário:</value>
   </data>
   <data name="BindConnectionsAndConfigPanels" xml:space="preserve">
-    <value>Vincular painéis de Conexões e Configuração quando ocultos automaticamente</value>
+    <value>Vincular os painéis Conexões e Configuração quando ocultos automaticamente</value>
   </data>
   <data name="DisplayReconnectionDialog" xml:space="preserve">
-    <value>Exibir caixa de diálogo de reconexão ao desconectar do servidor (apenas RDP &amp;&amp; ICA)</value>
+    <value>Exibir a caixa de diálogo de reconexão quando desconectado do servidor (somente RDP &amp;&amp; ICA)</value>
   </data>
   <data name="OptionsManagement" xml:space="preserve">
     <value>Gerenciamento de opções (Dev)</value>
@@ -2963,28 +2938,28 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Atualizar</value>
   </data>
   <data name="OptionAddedSuccessfully" xml:space="preserve">
-    <value>Opção adicionada com sucesso.</value>
+    <value>Opção adicionada com êxito.</value>
   </data>
   <data name="OptionUpdatedSuccessfully" xml:space="preserve">
-    <value>Opção atualizada com sucesso.</value>
+    <value>Opção atualizada com êxito.</value>
   </data>
   <data name="OptionDeletedSuccessfully" xml:space="preserve">
-    <value>Opção excluída com sucesso.</value>
+    <value>Opção excluída com êxito.</value>
   </data>
   <data name="ConfirmDeleteOption" xml:space="preserve">
     <value>Tem certeza de que deseja excluir a opção '{0}'?</value>
   </data>
   <data name="ErrorLoadingOptions" xml:space="preserve">
-    <value>Erro ao carregar opções: {0}</value>
+    <value>Erro ao carregar as opções: {0}</value>
   </data>
   <data name="ErrorAddingOption" xml:space="preserve">
-    <value>Erro ao adicionar opção: {0}</value>
+    <value>Erro ao adicionar a opção: {0}</value>
   </data>
   <data name="ErrorUpdatingOption" xml:space="preserve">
-    <value>Erro ao atualizar opção: {0}</value>
+    <value>Erro ao atualizar a opção: {0}</value>
   </data>
   <data name="ErrorDeletingOption" xml:space="preserve">
-    <value>Erro ao excluir opção: {0}</value>
+    <value>Erro ao excluir a opção: {0}</value>
   </data>
   <data name="OptionKeyRequired" xml:space="preserve">
     <value>A chave é obrigatória.</value>
@@ -3002,22 +2977,22 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>IP</value>
   </data>
   <data name="MultiAddress" xml:space="preserve">
-    <value>Multi-endereço</value>
+    <value>Vários endereços</value>
   </data>
   <data name="MultiAddressEnableSeparateHostnameIp" xml:space="preserve">
-    <value>Habilitar nome do host/IP separados</value>
+    <value>Ativar nome do host/IP separados</value>
   </data>
   <data name="MultiAddressDescriptionEnableSeparateHostnameIp" xml:space="preserve">
-    <value>Armazenar o nome do host e o endereço IP separadamente e permitir que o plugin escolha a qual endereço conectar.</value>
+    <value>Armazenar o nome do host e o endereço IP separadamente e deixar o plug-in escolher a qual endereço se conectar.</value>
   </data>
   <data name="MultiAddressDescriptionHostname" xml:space="preserve">
-    <value>Nome do host salvo usado para verificação de DNS ou como destino da conexão quando o IP não for o principal.</value>
+    <value>Nome do host salvo, usado na verificação de DNS ou como destino da conexão quando o IP não é o principal.</value>
   </data>
   <data name="MultiAddressDescriptionIpAddress" xml:space="preserve">
-    <value>Endereço IP salvo usado quando for o principal ou quando a verificação do nome do host falhar.</value>
+    <value>Endereço IP salvo, usado quando é o principal ou quando a verificação do nome do host falha.</value>
   </data>
   <data name="MultiAddressUseIpAddressAsPrimary" xml:space="preserve">
-    <value>Usar endereço IP como principal</value>
+    <value>Usar o endereço IP como principal</value>
   </data>
   <data name="MultiAddressDescriptionUseIpAddressAsPrimary" xml:space="preserve">
     <value>Conectar primeiro com o endereço IP salvo quando o nome do host e o endereço IP estiverem configurados.</value>
@@ -3026,25 +3001,25 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Verificar se o nome do host corresponde ao IP</value>
   </data>
   <data name="MultiAddressDescriptionVerifyHostnameMatchesIp" xml:space="preserve">
-    <value>Resolver o nome do host salvo antes de conectar e avisar quando não corresponder ao endereço IP salvo.</value>
+    <value>Resolver o nome do host salvo antes de conectar e avisar quando ele não for resolvido para o endereço IP salvo.</value>
   </data>
   <data name="MultiAddressInvalidSavedIpAddress" xml:space="preserve">
-    <value>Plugin Multi-endereço: '{0}' possui um endereço IP salvo inválido.</value>
+    <value>Plug-in de vários endereços: '{0}' tem um endereço IP salvo inválido.</value>
   </data>
   <data name="MultiAddressInvalidSavedHostname" xml:space="preserve">
-    <value>Plugin Multi-endereço: '{0}' possui um nome do host salvo inválido. Usando o endereço IP salvo.</value>
+    <value>Plug-in de vários endereços: '{0}' tem um nome do host salvo inválido. Usando o endereço IP salvo.</value>
   </data>
   <data name="MultiAddressInvalidSavedHostnameNoFallback" xml:space="preserve">
-    <value>Plugin Multi-endereço: '{0}' possui um nome do host salvo inválido e não há endereço IP válido alternativo disponível.</value>
+    <value>Plug-in de vários endereços: '{0}' tem um nome do host salvo inválido e não há um endereço IP válido como alternativa.</value>
   </data>
   <data name="MultiAddressHostnameNotResolved" xml:space="preserve">
-    <value>Plugin Multi-endereço: o nome do host salvo para '{0}' não pôde ser resolvido.</value>
+    <value>Plug-in de vários endereços: não foi possível resolver o nome do host salvo de '{0}'.</value>
   </data>
   <data name="MultiAddressHostnameNotResolvedUsingIp" xml:space="preserve">
-    <value>Plugin Multi-endereço: o nome do host salvo para '{0}' não pôde ser resolvido. Usando o endereço IP salvo.</value>
+    <value>Plug-in de vários endereços: não foi possível resolver o nome do host salvo de '{0}'. Usando o endereço IP salvo.</value>
   </data>
   <data name="MultiAddressHostnameDidNotMatchIp" xml:space="preserve">
-    <value>Plugin Multi-endereço: o nome do host salvo para '{0}' não correspondeu ao endereço IP salvo. Usando o endereço IP salvo.</value>
+    <value>Plug-in de vários endereços: o nome do host salvo de '{0}' não corresponde ao endereço IP salvo. Usando o endereço IP salvo.</value>
   </data>
   <data name="LogOff" xml:space="preserve">
     <value>Fazer logoff</value>
@@ -3068,7 +3043,7 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Tipo de conexão de rede</value>
   </data>
   <data name="PropertyDescriptionNetworkConnectionType" xml:space="preserve">
-    <value>A velocidade de conexão que o cliente RDP informa ao servidor. Com qualquer tipo fixo, o servidor usa as configurações de aparência desta conexão (cores, papel de parede, temas, suavização de fontes, composição da área de trabalho e as demais opções visuais). Com "Detectar qualidade de conexão automaticamente", o servidor mede a rede e escolhe a experiência visual por conta própria, ignorando essas configurações.</value>
+    <value>A velocidade de conexão que o cliente RDP informa ao servidor. Com qualquer tipo fixo, o servidor usa as configurações de aparência desta conexão (cores, papel de parede, temas, suavização de fontes, composição da área de trabalho e as outras opções visuais). Com "Detectar a qualidade da conexão automaticamente", o próprio servidor mede a rede e escolhe a experiência visual, ignorando essas configurações.</value>
   </data>
   <data name="RdpNetworkModem" xml:space="preserve">
     <value>Modem (56 Kbps)</value>
@@ -3083,12 +3058,12 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidate.</value>
     <value>Banda larga de alta velocidade (2 Mbps - 10 Mbps)</value>
   </data>
   <data name="RdpNetworkWan" xml:space="preserve">
-    <value>WAN (10 Mbps ou superior com alta latência)</value>
+    <value>WAN (10 Mbps ou mais com alta latência)</value>
   </data>
   <data name="RdpNetworkLan" xml:space="preserve">
-    <value>LAN (10 Mbps ou superior)</value>
+    <value>LAN (10 Mbps ou mais)</value>
   </data>
   <data name="RdpNetworkAutoDetect" xml:space="preserve">
-    <value>Detectar qualidade de conexão automaticamente</value>
+    <value>Detectar a qualidade da conexão automaticamente</value>
   </data>
 </root>

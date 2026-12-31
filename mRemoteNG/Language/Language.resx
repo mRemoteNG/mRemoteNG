@@ -429,6 +429,9 @@
   <data name="Connections" xml:space="preserve">
     <value>Connections</value>
   </data>
+  <data name="ConnectionSearch" xml:space="preserve">
+    <value>Connection Search</value>
+  </data>
   <data name="ConnectionSetDefaultPortFailed" xml:space="preserve">
     <value>Couldn't set default port!</value>
   </data>
@@ -1778,6 +1781,9 @@ If you run into such an error, please create a new connection file!</value>
   <data name="SendToScreenUsesRdpFullscreen" xml:space="preserve">
     <value>"Send To" a screen switches RDP connections to fullscreen</value>
   </data>
+  <data name="ShowMenuInPanelTabRow" xml:space="preserve">
+    <value>Show the main menu in the panel tab row</value>
+  </data>
   <data name="PrimaryScreen" xml:space="preserve">
     <value>Primary</value>
   </data>
@@ -2159,6 +2165,9 @@ mRemoteNG will now quit and begin with the installation.</value>
   </data>
   <data name="ServerNotAccessible" xml:space="preserve">
     <value>Server '{0}' was not accessible.</value>
+  </data>
+  <data name="ServerCertificateNotTrusted" xml:space="preserve">
+    <value>The server certificate is not trusted. Install a trusted certificate on the server, or select Trust server certificate on the Security tab (Advanced).</value>
   </data>
   <data name="ConnectionSuccessful" xml:space="preserve">
     <value>Connection successful</value>

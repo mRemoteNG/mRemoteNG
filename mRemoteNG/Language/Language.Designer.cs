@@ -1420,6 +1420,15 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Connection Search.
+        /// </summary>
+        internal static string ConnectionSearch {
+            get {
+                return ResourceManager.GetString("ConnectionSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Daily.
         /// </summary>
         internal static string ConnectionsBackupFrequencyDaily {
@@ -6846,11 +6855,29 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Show the main menu in the panel tab row.
+        /// </summary>
+        internal static string ShowMenuInPanelTabRow {
+            get {
+                return ResourceManager.GetString("ShowMenuInPanelTabRow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Server &amp; Credentials.
         /// </summary>
         internal static string ServerAndCredentials {
             get {
                 return ResourceManager.GetString("ServerAndCredentials", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server certificate is not trusted. Install a trusted certificate on the server, or select Trust server certificate on the Security tab (Advanced)..
+        /// </summary>
+        internal static string ServerCertificateNotTrusted {
+            get {
+                return ResourceManager.GetString("ServerCertificateNotTrusted", resourceCulture);
             }
         }
         

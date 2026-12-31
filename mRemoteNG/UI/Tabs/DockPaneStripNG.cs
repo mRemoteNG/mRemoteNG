@@ -63,6 +63,8 @@ namespace mRemoteNG.UI.Tabs
 
         private const int _DocumentStripGapTop = 0;
         private const int _DocumentStripGapBottom = 1;
+        private const int _HostedControlGapRight = 4;
+        private const int _HostedControlMinTabsWidth = 100;
         private const int _DocumentTabMaxWidth = 200;
         private const int _DocumentButtonGapTop = 3;
         private const int _DocumentButtonGapBottom = 3;
@@ -138,8 +140,9 @@ namespace mRemoteNG.UI.Tabs
                 int width = rectWindow.Width;
                 int height = rectWindow.Height;
 
-                x += DocumentTabGapLeft;
-                width -= DocumentTabGapLeft +
+                int hostedWidth = HostedControlReservedWidth;
+                x += DocumentTabGapLeft + hostedWidth;
+                width -= DocumentTabGapLeft + hostedWidth +
                          DocumentTabGapRight +
                          DocumentButtonGapRight +
                          ButtonOverflow.Width +
@@ -151,6 +154,93 @@ namespace mRemoteNG.UI.Tabs
         }
 
         private ContextMenuStrip SelectMenu { get; }
+
+        private Control m_hostedControl;
+        private bool m_layingOutHostedControl;
+
+        /// <summary>
+        /// A control (the main menu) shown at the left end of a document tab strip. The tabs are
+        /// moved right to make room for it, so the menu and the tabs share one row.
+        /// </summary>
+        internal Control HostedControl
+        {
+            get => m_hostedControl;
+            set
+            {
+                if (m_hostedControl == value)
+                    return;
+
+                if (m_hostedControl != null)
+                {
+                    m_hostedControl.SizeChanged -= HostedControl_SizeChanged;
+                    m_hostedControl.VisibleChanged -= HostedControl_SizeChanged;
+                    if (m_hostedControl.Parent == this)
+                        Controls.Remove(m_hostedControl);
+                }
+
+                m_hostedControl = value;
+
+                if (m_hostedControl != null)
+                {
+                    Controls.Add(m_hostedControl);
+                    m_hostedControl.SizeChanged += HostedControl_SizeChanged;
+                    m_hostedControl.VisibleChanged += HostedControl_SizeChanged;
+                }
+
+                RelayoutForHostedControl();
+            }
+        }
+
+        private int HostedControlReservedWidth =>
+            Appearance == DockPane.AppearanceStyle.Document && m_hostedControl is { Visible: true }
+                ? m_hostedControl.Width + LogicalToDeviceUnits(_HostedControlGapRight)
+                : 0;
+
+        /// <summary>
+        /// The widest control this strip can host while still leaving room for its tabs.
+        /// Negative when the strip is too narrow to host anything.
+        /// </summary>
+        internal int MaxHostedControlWidth =>
+            Appearance == DockPane.AppearanceStyle.Document
+                ? TabsRectangle.Width + HostedControlReservedWidth
+                  - LogicalToDeviceUnits(_HostedControlGapRight + _HostedControlMinTabsWidth)
+                : -1;
+
+        private void HostedControl_SizeChanged(object sender, EventArgs e)
+        {
+            // Our own height change in LayoutHostedControl needs no new layout.
+            if (!m_layingOutHostedControl)
+                RelayoutForHostedControl();
+        }
+
+        private void RelayoutForHostedControl()
+        {
+            if (IsDisposed || Disposing)
+                return;
+
+            PerformLayout();
+            Invalidate();
+        }
+
+        private void LayoutHostedControl()
+        {
+            if (m_hostedControl == null)
+                return;
+
+            // Fill the row above the active-tab underline, so the strip keeps its usual height.
+            Rectangle rectTabStrip = TabStripRectangle;
+            int height = Math.Max(0, Math.Min(rectTabStrip.Height, ClientRectangle.Bottom - rectTabStrip.Y) - 1);
+            Rectangle bounds = new(rectTabStrip.X + DocumentTabGapLeft, rectTabStrip.Y, m_hostedControl.Width, height);
+            m_layingOutHostedControl = true;
+            try
+            {
+                m_hostedControl.Bounds = DrawHelper.RtlTransform(this, bounds);
+            }
+            finally
+            {
+                m_layingOutHostedControl = false;
+            }
+        }
 
         public int SelectMenuMargin { get; set; } = 5;
 
@@ -367,6 +457,9 @@ namespace mRemoteNG.UI.Tabs
         {
             if (disposing)
             {
+                // The hosted menu belongs to the main form: hand it back instead of disposing it with this strip.
+                HostedControl = null;
+
                 if(Components != null)
                     Components.Dispose();
 
@@ -1518,6 +1611,7 @@ namespace mRemoteNG.UI.Tabs
             if (Appearance == DockPane.AppearanceStyle.Document)
             {
                 LayoutButtons();
+                LayoutHostedControl();
                 OnRefreshChanges();
             }
 
@@ -1563,7 +1657,8 @@ namespace mRemoteNG.UI.Tabs
 
         protected override int HitTest(Point point)
         {
-            if (!TabsRectangle.Contains(point))
+            // The tabs are drawn mirrored in a right-to-left layout, so test against the mirrored area.
+            if (!DrawHelper.RtlTransform(this, TabsRectangle).Contains(point))
                 return -1;
 
             foreach (Tab tab in Tabs)
