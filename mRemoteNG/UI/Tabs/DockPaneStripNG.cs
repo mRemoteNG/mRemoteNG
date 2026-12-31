@@ -63,6 +63,8 @@ namespace mRemoteNG.UI.Tabs
 
         private const int _DocumentStripGapTop = 0;
         private const int _DocumentStripGapBottom = 1;
+        private const int _HostedControlGapRight = 4;
+        private const int _HostedControlMinTabsWidth = 100;
         private const int _DocumentTabMaxWidth = 200;
         private const int _DocumentButtonGapTop = 3;
         private const int _DocumentButtonGapBottom = 3;
@@ -77,6 +79,9 @@ namespace mRemoteNG.UI.Tabs
         private const int _DocumentIconHeight = 16;
         private const int _DocumentIconWidth = 16;
         private const int _DocumentTextGapRight = 6;
+        private const int _DocumentActionButtonGap = 3;
+        private const int _DocumentActionButtonSpacing = 1;
+        private const int _DocumentActionButtonLegacySize = 15;
 
         #endregion
 
@@ -88,7 +93,6 @@ namespace mRemoteNG.UI.Tabs
         private Font m_font;
         private Font m_boldFont;
         private Font m_documentTextFont;
-        private Font m_documentBoldFont;
         private int m_startDisplayingTab;
         private bool m_documentTabsOverflow;
         private static string m_toolTipSelect;
@@ -136,8 +140,9 @@ namespace mRemoteNG.UI.Tabs
                 int width = rectWindow.Width;
                 int height = rectWindow.Height;
 
-                x += DocumentTabGapLeft;
-                width -= DocumentTabGapLeft +
+                int hostedWidth = HostedControlReservedWidth;
+                x += DocumentTabGapLeft + hostedWidth;
+                width -= DocumentTabGapLeft + hostedWidth +
                          DocumentTabGapRight +
                          DocumentButtonGapRight +
                          ButtonOverflow.Width +
@@ -149,6 +154,93 @@ namespace mRemoteNG.UI.Tabs
         }
 
         private ContextMenuStrip SelectMenu { get; }
+
+        private Control m_hostedControl;
+        private bool m_layingOutHostedControl;
+
+        /// <summary>
+        /// A control (the main menu) shown at the left end of a document tab strip. The tabs are
+        /// moved right to make room for it, so the menu and the tabs share one row.
+        /// </summary>
+        internal Control HostedControl
+        {
+            get => m_hostedControl;
+            set
+            {
+                if (m_hostedControl == value)
+                    return;
+
+                if (m_hostedControl != null)
+                {
+                    m_hostedControl.SizeChanged -= HostedControl_SizeChanged;
+                    m_hostedControl.VisibleChanged -= HostedControl_SizeChanged;
+                    if (m_hostedControl.Parent == this)
+                        Controls.Remove(m_hostedControl);
+                }
+
+                m_hostedControl = value;
+
+                if (m_hostedControl != null)
+                {
+                    Controls.Add(m_hostedControl);
+                    m_hostedControl.SizeChanged += HostedControl_SizeChanged;
+                    m_hostedControl.VisibleChanged += HostedControl_SizeChanged;
+                }
+
+                RelayoutForHostedControl();
+            }
+        }
+
+        private int HostedControlReservedWidth =>
+            Appearance == DockPane.AppearanceStyle.Document && m_hostedControl is { Visible: true }
+                ? m_hostedControl.Width + LogicalToDeviceUnits(_HostedControlGapRight)
+                : 0;
+
+        /// <summary>
+        /// The widest control this strip can host while still leaving room for its tabs.
+        /// Negative when the strip is too narrow to host anything.
+        /// </summary>
+        internal int MaxHostedControlWidth =>
+            Appearance == DockPane.AppearanceStyle.Document
+                ? TabsRectangle.Width + HostedControlReservedWidth
+                  - LogicalToDeviceUnits(_HostedControlGapRight + _HostedControlMinTabsWidth)
+                : -1;
+
+        private void HostedControl_SizeChanged(object sender, EventArgs e)
+        {
+            // Our own height change in LayoutHostedControl needs no new layout.
+            if (!m_layingOutHostedControl)
+                RelayoutForHostedControl();
+        }
+
+        private void RelayoutForHostedControl()
+        {
+            if (IsDisposed || Disposing)
+                return;
+
+            PerformLayout();
+            Invalidate();
+        }
+
+        private void LayoutHostedControl()
+        {
+            if (m_hostedControl == null)
+                return;
+
+            // Fill the row above the active-tab underline, so the strip keeps its usual height.
+            Rectangle rectTabStrip = TabStripRectangle;
+            int height = Math.Max(0, Math.Min(rectTabStrip.Height, ClientRectangle.Bottom - rectTabStrip.Y) - 1);
+            Rectangle bounds = new(rectTabStrip.X + DocumentTabGapLeft, rectTabStrip.Y, m_hostedControl.Width, height);
+            m_layingOutHostedControl = true;
+            try
+            {
+                m_hostedControl.Bounds = DrawHelper.RtlTransform(this, bounds);
+            }
+            finally
+            {
+                m_layingOutHostedControl = false;
+            }
+        }
 
         public int SelectMenuMargin { get; set; } = 5;
 
@@ -205,29 +297,11 @@ namespace mRemoteNG.UI.Tabs
                 else if (!Equals(m_font, TextFont))
                 {
                     m_documentTextFont.Dispose();
-                    m_documentBoldFont?.Dispose();
                     m_font = TextFont;
                     m_documentTextFont = new Font(TextFont, TextFont.Style);
-                    m_documentBoldFont = null;
                 }
 
                 return m_documentTextFont;
-            }
-        }
-
-        private Font BoldFont
-        {
-            get
-            {
-                if (IsDisposed)
-                    return null;
-
-                if (m_documentBoldFont == null)
-                {
-                    m_documentBoldFont = new Font(DocumentTextFont, FontStyle.Bold);
-                }
-
-                return m_documentBoldFont;
             }
         }
 
@@ -319,7 +393,15 @@ namespace mRemoteNG.UI.Tabs
             }
         }
 
-        private static int DocumentTabMaxWidth => _DocumentTabMaxWidth;
+        /// <summary>
+        /// The widest a document tab may get, scaled to the current DPI so that a long
+        /// name gets the same room on a high-DPI display as on a 96 DPI one.
+        /// </summary>
+        private int DocumentTabMaxWidth => LogicalToDeviceUnits(_DocumentTabMaxWidth);
+
+        private static int DocumentActionButtonGap => _DocumentActionButtonGap;
+
+        private static int DocumentActionButtonSpacing => _DocumentActionButtonSpacing;
 
         private static int DocumentButtonGapTop => _DocumentButtonGapTop;
 
@@ -375,6 +457,9 @@ namespace mRemoteNG.UI.Tabs
         {
             if (disposing)
             {
+                // The hosted menu belongs to the main form: hand it back instead of disposing it with this strip.
+                HostedControl = null;
+
                 if(Components != null)
                     Components.Dispose();
 
@@ -388,12 +473,6 @@ namespace mRemoteNG.UI.Tabs
                 {
                     m_documentTextFont.Dispose();
                     m_documentTextFont = null;
-                }
-
-                if (m_documentBoldFont != null)
-                {
-                    m_documentBoldFont.Dispose();
-                    m_documentBoldFont = null;
                 }
 
             }
@@ -729,24 +808,82 @@ namespace mRemoteNG.UI.Tabs
                  + ToolWindowImageGapRight + ToolWindowTextGapRight;
         }
 
-        private const int TAB_CLOSE_BUTTON_WIDTH = 30;
-
         private int GetMaxTabWidth_Document(int index)
         {
             IDockContent content = Tabs[index].Content;
             int height = GetTabRectangle_Document(index).Height;
-            Size sizeText = TextRenderer.MeasureText(content.DockHandler.TabText, BoldFont,
-                                                    new Size(DocumentTabMaxWidth, height), DocumentTextFormat);
+            return MeasureDocumentTabText(content, height).Width + GetDocumentTabReservedWidth(content, height);
+        }
 
-            int width;
+        /// <summary>
+        /// The width of a document tab that is not available to its text, so that a tab
+        /// sized for a name leaves <see cref="GetDocumentTextRectangle(int)"/> exactly that wide.
+        /// </summary>
+        private int GetDocumentTabReservedWidth(IDockContent content, int tabHeight)
+        {
+            int width = DocumentIconGapLeft + DocumentTextGapRight + GetDocumentActionButtonsWidth(content, tabHeight);
             if (DockPane.DockPanel.ShowDocumentIcon)
-                width = sizeText.Width + DocumentIconWidth + DocumentIconGapLeft + DocumentIconGapRight +
-                        DocumentTextGapRight;
-            else
-                width = sizeText.Width + DocumentIconGapLeft + DocumentTextGapRight;
-
-            width += TAB_CLOSE_BUTTON_WIDTH;
+                width += DocumentIconWidth + DocumentIconGapRight;
             return width;
+        }
+
+        /// <summary>
+        /// Measures the tab text with the font and format <see cref="DrawTab_Document"/> draws it with.
+        /// </summary>
+        internal Size MeasureDocumentTabText(IDockContent content)
+        {
+            return MeasureDocumentTabText(content, GetTabRectangle_Document(Tabs.IndexOf(content)).Height);
+        }
+
+        private Size MeasureDocumentTabText(IDockContent content, int tabHeight)
+        {
+            return TextRenderer.MeasureText(content.DockHandler.TabText, DocumentTextFont,
+                                            new Size(int.MaxValue, tabHeight), DocumentTextFormat);
+        }
+
+        /// <summary>
+        /// The part of a document tab the text may be drawn in: the tab minus the icon,
+        /// the action buttons and the gaps around them.
+        /// </summary>
+        internal Rectangle GetDocumentTextRectangle(int index)
+        {
+            return GetDocumentTextRectangle(GetTabRectangle_Document(index), Tabs[index].Content);
+        }
+
+        private Rectangle GetDocumentTextRectangle(Rectangle rectTab, IDockContent content)
+        {
+            Rectangle rectIcon = GetDocumentIconRectangle(rectTab);
+            Rectangle rectText = PatchController.EnableHighDpi == true
+                ? new Rectangle(
+                                rectTab.X + DocumentIconGapLeft,
+                                rectTab.Y + rectTab.Height - DocumentIconGapBottom - DocumentTextFont.Height,
+                                DocumentIconWidth, DocumentTextFont.Height)
+                : rectIcon;
+            if (DockPane.DockPanel.ShowDocumentIcon)
+            {
+                rectText.X += rectIcon.Width + DocumentIconGapRight;
+                rectText.Y = rectTab.Y;
+            }
+            rectText.Height = rectTab.Height;
+
+            Rectangle rectCloseButton = GetCloseButtonRect(rectTab, content);
+            Rectangle rectMinimizeButton = GetMinimizeButtonRect(rectTab, content);
+            int textRight = rectTab.Right - DocumentTextGapRight;
+            if (!rectCloseButton.IsEmpty)
+                textRight = Math.Min(textRight, rectCloseButton.Left - DocumentTextGapRight);
+            if (!rectMinimizeButton.IsEmpty)
+                textRight = Math.Min(textRight, rectMinimizeButton.Left - DocumentTextGapRight);
+            rectText.Width = Math.Max(0, textRight - rectText.X);
+
+            return rectText;
+        }
+
+        private static Rectangle GetDocumentIconRectangle(Rectangle rectTab)
+        {
+            return new Rectangle(
+                                 rectTab.X + DocumentIconGapLeft,
+                                 rectTab.Y + rectTab.Height - DocumentIconGapBottom - DocumentIconHeight,
+                                 DocumentIconWidth, DocumentIconHeight);
         }
 
         private void DrawTabStrip(Graphics g)
@@ -995,31 +1132,8 @@ namespace mRemoteNG.UI.Tabs
 
             Rectangle rectCloseButton = GetCloseButtonRect(rect, tab.Content);
             Rectangle rectMinimizeButton = GetMinimizeButtonRect(rect, tab.Content);
-            Rectangle rectIcon = new(
-                                         rect.X + DocumentIconGapLeft,
-                                         rect.Y + rect.Height - DocumentIconGapBottom - DocumentIconHeight,
-                                         DocumentIconWidth, DocumentIconHeight);
-            Rectangle rectText = PatchController.EnableHighDpi == true
-                ? new Rectangle(
-                                rect.X + DocumentIconGapLeft,
-                                rect.Y + rect.Height - DocumentIconGapBottom - DocumentTextFont.Height,
-                                DocumentIconWidth, DocumentTextFont.Height)
-                : rectIcon;
-            if (DockPane.DockPanel.ShowDocumentIcon)
-            {
-                rectText.X += rectIcon.Width + DocumentIconGapRight;
-                rectText.Y = rect.Y;
-                rectText.Height = rect.Height;
-            }
-            else
-                rectText.Height = rect.Height;
-
-            int textRight = rect.Right - DocumentTextGapRight;
-            if (!rectCloseButton.IsEmpty)
-                textRight = Math.Min(textRight, rectCloseButton.Left - DocumentTextGapRight);
-            if (!rectMinimizeButton.IsEmpty)
-                textRight = Math.Min(textRight, rectMinimizeButton.Left - DocumentTextGapRight);
-            rectText.Width = Math.Max(0, textRight - rectText.X);
+            Rectangle rectIcon = GetDocumentIconRectangle(rect);
+            Rectangle rectText = GetDocumentTextRectangle(rect, tab.Content);
 
             Rectangle rectTab = DrawHelper.RtlTransform(this, rect);
             Rectangle rectBack = DrawHelper.RtlTransform(this, rect);
@@ -1098,7 +1212,18 @@ namespace mRemoteNG.UI.Tabs
                 g.DrawImage(image, rectCloseButtonVisual);
 
             if (rectTab.Contains(rectIcon) && DockPane.DockPanel.ShowDocumentIcon)
+            {
+                // The icon under the mouse is a Log off button: frame it, the way the close
+                // button is highlighted, so it reads as clickable before anyone clicks it.
+                if (!ActiveLogOffIcon.IsEmpty && ActiveLogOffIcon == rectIcon)
+                {
+                    Rectangle frame = Rectangle.Inflate(rectIcon, 1, 1);
+                    using Pen framePen = new(DockPane.DockPanel.Theme.ColorPalette.TabButtonSelectedActiveHovered.Border);
+                    g.DrawRectangle(framePen, frame.X, frame.Y, frame.Width - 1, frame.Height - 1);
+                }
+
                 g.DrawIcon(tab.Content.DockHandler.Icon, rectIcon);
+            }
         }
 
         private Color? GetCustomTabColor(IDockContent content)
@@ -1151,8 +1276,9 @@ namespace mRemoteNG.UI.Tabs
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            // suspend drag if mouse is down on an action button.
-            m_suspendDrag = ActiveCloseHitTest(e.Location) || ActiveMinimizeHitTest(e.Location);
+            // suspend drag if mouse is down on an action button (the Log off icon counts as one).
+            m_suspendDrag = ActiveCloseHitTest(e.Location) || ActiveMinimizeHitTest(e.Location) ||
+                            (!ActiveLogOffIcon.IsEmpty && ActiveLogOffIcon.Contains(e.Location));
             if (!IsMouseDown)
                 IsMouseDown = true;
         }
@@ -1162,7 +1288,8 @@ namespace mRemoteNG.UI.Tabs
             if (!m_suspendDrag)
                 base.OnMouseMove(e);
 
-            int index = HitTest(PointToClient(MousePosition));
+            // The position the event was raised for, not where the cursor is by the time it is handled.
+            int index = HitTest(e.Location);
             string toolTip = string.Empty;
 
             bool tabUpdate = false;
@@ -1182,7 +1309,7 @@ namespace mRemoteNG.UI.Tabs
                     else if (tab.MaxWidth > tab.TabWidth)
                         toolTip = tab.Content.DockHandler.TabText;
 
-                    Point mousePos = PointToClient(MousePosition);
+                    Point mousePos = e.Location;
                     if (tab.Rectangle != null)
                     {
                         Rectangle tabRect = tab.Rectangle.Value;
@@ -1195,14 +1322,24 @@ namespace mRemoteNG.UI.Tabs
                         bool closeUpdated = SetActiveClose(closeButtonRect.IntersectsWith(mouseRect)
                                                                ? closeButtonRect
                                                                : Rectangle.Empty);
-                        buttonUpdate = minimizeUpdated || closeUpdated;
+
+                        // The tab's icon doubles as a Log off button. Hovering it highlights the
+                        // icon and says so in the tooltip, so the button isn't a hidden trap.
+                        Rectangle logOffIconRect = GetLogOffIconRect(tab);
+                        bool overLogOffIcon = logOffIconRect.IntersectsWith(mouseRect);
+                        bool logOffUpdated = SetActiveLogOffIcon(overLogOffIcon ? logOffIconRect : Rectangle.Empty);
+                        if (overLogOffIcon)
+                            toolTip = Language.LogOffTabIconToolTip;
+
+                        buttonUpdate = minimizeUpdated || closeUpdated || logOffUpdated;
                     }
                 }
             }
             else
             {
                 tabUpdate = SetMouseOverTab(null);
-                buttonUpdate = SetActiveMinimize(Rectangle.Empty) || SetActiveClose(Rectangle.Empty);
+                // "|", not "||": every hover state must be cleared, not just the first that changed.
+                buttonUpdate = SetActiveMinimize(Rectangle.Empty) | SetActiveClose(Rectangle.Empty) | SetActiveLogOffIcon(Rectangle.Empty);
             }
 
             if (tabUpdate || buttonUpdate)
@@ -1223,10 +1360,43 @@ namespace mRemoteNG.UI.Tabs
             int indexHit = HitTest();
             if (indexHit > -1)
             {
+                if (TabLogOffIconHit(indexHit))
+                    return;
                 if (TabMinimizeButtonHit(indexHit))
                     return;
                 TabCloseButtonHit(indexHit);
             }
+        }
+
+        /// <summary>
+        /// A click on the icon of a connection that can log off asks to log it off; see
+        /// <see cref="SessionLogOff"/>, which the tab's right-click menu uses too.
+        /// </summary>
+        private bool TabLogOffIconHit(int index)
+        {
+            if (ActiveLogOffIcon.IsEmpty || Tabs[index].Content is not ConnectionTab connectionTab)
+                return false;
+
+            Point mousePos = PointToClient(MousePosition);
+            if (!GetTabBounds(Tabs[index]).Contains(ActiveLogOffIcon) || !ActiveLogOffIcon.Contains(mousePos))
+                return false;
+
+            SessionLogOff.Request(connectionTab, FindForm());
+            return true;
+        }
+
+        /// <summary>
+        /// Where the tab's icon is drawn, when that icon works as a Log off button: document tabs
+        /// that show icons, for a connection that can log off right now. Empty otherwise.
+        /// </summary>
+        private Rectangle GetLogOffIconRect(MremoteNGTab tab)
+        {
+            if (Appearance != DockPane.AppearanceStyle.Document || !DockPane.DockPanel.ShowDocumentIcon ||
+                tab.Rectangle == null || tab.Content is not ConnectionTab connectionTab ||
+                !SessionLogOff.CanLogOff(connectionTab))
+                return Rectangle.Empty;
+
+            return DrawHelper.RtlTransform(this, GetDocumentIconRectangle(tab.Rectangle.Value));
         }
 
         private void TabCloseButtonHit(int index)
@@ -1301,23 +1471,41 @@ namespace mRemoteNG.UI.Tabs
 
         private Rectangle GetRightAlignedDocumentButtonRect(Rectangle rectTab)
         {
-            const int gap = 3;
-            int imageSize = PatchController.EnableHighDpi == true ? rectTab.Height - gap * 2 : 15;
+            int imageSize = GetDocumentActionButtonSize(rectTab.Height);
             int rightEdge = Math.Min(rectTab.Right, TabsRectangle.Right);
-            return new Rectangle(rightEdge - imageSize - gap - 1, rectTab.Y + gap, imageSize,
-                                 imageSize);
+            return new Rectangle(rightEdge - imageSize - DocumentActionButtonGap - 1, rectTab.Y + DocumentActionButtonGap,
+                                 imageSize, imageSize);
+        }
+
+        private static int GetDocumentActionButtonSize(int tabHeight)
+        {
+            return PatchController.EnableHighDpi == true
+                ? tabHeight - DocumentActionButtonGap * 2
+                : _DocumentActionButtonLegacySize;
+        }
+
+        /// <summary>
+        /// Width taken up at the right edge of a document tab by the close and minimize
+        /// buttons, laid out as <see cref="GetCloseButtonRect"/> and
+        /// <see cref="GetMinimizeButtonRect"/> place them. Zero when the tab shows neither.
+        /// </summary>
+        private int GetDocumentActionButtonsWidth(IDockContent content, int tabHeight)
+        {
+            int buttonCount = (ShouldShowCloseButton(content) ? 1 : 0) + (CanShowMinimizeButton(content) ? 1 : 0);
+            if (buttonCount == 0)
+                return 0;
+
+            int buttonSize = GetDocumentActionButtonSize(tabHeight);
+            return DocumentActionButtonGap + 1 + buttonSize + (buttonCount - 1) * (DocumentActionButtonSpacing + buttonSize);
         }
 
         private Rectangle GetMinimizeButtonRect(Rectangle rectTab, IDockContent content)
         {
-            if (Appearance != DockPane.AppearanceStyle.Document ||
-                content is not ConnectionTab connectionTab ||
-                !connectionTab.CanMinimizeToBottomAutoHide())
+            if (Appearance != DockPane.AppearanceStyle.Document || !CanShowMinimizeButton(content))
             {
                 return Rectangle.Empty;
             }
 
-            const int buttonGap = 1;
             Rectangle closeButtonRect = GetCloseButtonRect(rectTab, content);
             if (closeButtonRect.IsEmpty)
             {
@@ -1325,9 +1513,14 @@ namespace mRemoteNG.UI.Tabs
                 return rightAlignedButtonRect.Left >= rectTab.Left ? rightAlignedButtonRect : Rectangle.Empty;
             }
 
-            Rectangle minimizeButtonRect = new(closeButtonRect.X - closeButtonRect.Width - buttonGap, closeButtonRect.Y,
-                                               closeButtonRect.Width, closeButtonRect.Height);
+            Rectangle minimizeButtonRect = new(closeButtonRect.X - closeButtonRect.Width - DocumentActionButtonSpacing,
+                                               closeButtonRect.Y, closeButtonRect.Width, closeButtonRect.Height);
             return minimizeButtonRect.Left >= rectTab.Left ? minimizeButtonRect : closeButtonRect;
+        }
+
+        private static bool CanShowMinimizeButton(IDockContent content)
+        {
+            return content is ConnectionTab connectionTab && connectionTab.CanMinimizeToBottomAutoHide();
         }
 
         private bool ShouldShowCloseButton(IDockContent content)
@@ -1418,6 +1611,7 @@ namespace mRemoteNG.UI.Tabs
             if (Appearance == DockPane.AppearanceStyle.Document)
             {
                 LayoutButtons();
+                LayoutHostedControl();
                 OnRefreshChanges();
             }
 
@@ -1463,7 +1657,8 @@ namespace mRemoteNG.UI.Tabs
 
         protected override int HitTest(Point point)
         {
-            if (!TabsRectangle.Contains(point))
+            // The tabs are drawn mirrored in a right-to-left layout, so test against the mirrored area.
+            if (!DrawHelper.RtlTransform(this, TabsRectangle).Contains(point))
                 return -1;
 
             foreach (Tab tab in Tabs)
@@ -1513,6 +1708,18 @@ namespace mRemoteNG.UI.Tabs
 
         private Rectangle ActiveMinimize { get; set; }
 
+        /// <summary>The icon under the mouse that works as a Log off button, or empty.</summary>
+        private Rectangle ActiveLogOffIcon { get; set; }
+
+        private bool SetActiveLogOffIcon(Rectangle rectangle)
+        {
+            if (ActiveLogOffIcon == rectangle)
+                return false;
+
+            ActiveLogOffIcon = rectangle;
+            return true;
+        }
+
         private bool SetActiveClose(Rectangle rectangle)
         {
             if (ActiveClose == rectangle)
@@ -1543,7 +1750,8 @@ namespace mRemoteNG.UI.Tabs
         protected override void OnMouseLeave(EventArgs e)
         {
             bool tabUpdate = SetMouseOverTab(null);
-            bool buttonUpdate = SetActiveMinimize(Rectangle.Empty) || SetActiveClose(Rectangle.Empty);
+            // "|", not "||": every hover state must be cleared, not just the first that changed.
+            bool buttonUpdate = SetActiveMinimize(Rectangle.Empty) | SetActiveClose(Rectangle.Empty) | SetActiveLogOffIcon(Rectangle.Empty);
             if (tabUpdate || buttonUpdate)
                 Invalidate();
 

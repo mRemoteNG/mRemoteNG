@@ -25,7 +25,7 @@ RDP 6
 	* - Use Console Session
 	  - Connect to the console session of the remote host
 	* - Server Authentication
-	  - When connecting, RDP clients attempt to authenticate the remote server to ensure that it is who you expect. This option allows you to select how to handle authentication failures. The possible values are ``Always connect, even if authentication fails``, ``Don't connect if authentication fails``, ``Warn me if authentication fails``.
+	  - When connecting, RDP clients attempt to authenticate the remote server to ensure that it is who you expect. This option allows you to select how to handle authentication failures. The possible values are ``Always connect, even if authentication fails``, ``Don't connect if authentication fails``, ``Warn me if authentication fails``. A new installation starts with ``Warn me if authentication fails``, as the Windows Remote Desktop client does.
 	* - Minute to Idle
 	  - Allows you to specify the number of minutes an RDP connection can sit idle before automatically being disconnected. A value of ``0`` means the connection will never disconnect due to inactivity.
 	* - Load Balance Info
@@ -57,6 +57,8 @@ RDP 6
   		- Specific resolutions are also provided which will guarantee the resolution of the connection. Scroll bars or grey space will be shown if the connection size does not match the connection window size.
 	* - Colors
 	  - Allows you the specify the color quality to use for the connection. Higher values look better but increases network utilization.
+	* - Network Connection Type
+	  - The connection speed reported to the server. With any fixed type (the default is Modem) the server uses the connection's Colors, Display Wallpaper, Display Themes, Font Smoothing, Desktop Composition and other visual options as set. With ``Detect connection quality automatically`` the server measures the network and picks the visual experience itself, ignoring those options.
 	* - Cache Bitmaps
 	  - Uses additional system memory to reduce network bandwidth usage.
 	* - Display Wallpaper
@@ -79,6 +81,8 @@ RDP 6
 	  - Select whether local ports (ie. com, parallel) should be shown on the remote host.
 	* - Redirect Smart Cards
 	  - Select whether local smart cards should be available on the remote host.
+	* - WebAuthn (Windows Hello / security keys)
+	  - Select whether WebAuthn requests (passkeys, Windows Hello, FIDO2 security keys) made in the remote session are redirected to the local computer. Requires Windows 11 22H2 / Windows Server 2025 or later on the remote host and an up-to-date RDP client on the local computer.
 	* - Redirect Sounds
 	  - Determine how remote sound should be redirected. Possible values are ``Bring to this computer``, ``Leave at remote computer``, ``Do not play``
 

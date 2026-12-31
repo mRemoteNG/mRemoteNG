@@ -429,6 +429,9 @@
   <data name="Connections" xml:space="preserve">
     <value>Connections</value>
   </data>
+  <data name="ConnectionSearch" xml:space="preserve">
+    <value>Connection Search</value>
+  </data>
   <data name="ConnectionSetDefaultPortFailed" xml:space="preserve">
     <value>Couldn't set default port!</value>
   </data>
@@ -602,6 +605,9 @@ See the Microsoft Support article at http://support.microsoft.com/kb/811833 for 
   <data name="FilterRDP" xml:space="preserve">
     <value>RDP Files (*.rdp)</value>
   </data>
+  <data name="FilterRoyalTs" xml:space="preserve">
+    <value>Royal TS documents (*.rtsz)</value>
+  </data>
   <data name="FormatInherit" xml:space="preserve">
     <value>Inherit {0}</value>
   </data>
@@ -733,6 +739,41 @@ See the Microsoft Support article at http://support.microsoft.com/kb/811833 for 
   </data>
   <data name="Verify" xml:space="preserve">
     <value>Verify:</value>
+  </data>
+  <data name="ProfilePromptStopAsking" xml:space="preserve">
+    <value>Stop asking for a profile password at startup?
+
+Connections saved in the profile are kept. You can turn the prompt back on in Options &gt; Startup/Exit.</value>
+  </data>
+  <data name="AskProfilePasswordAtStartup" xml:space="preserve">
+    <value>Ask for a profile password at startup</value>
+  </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="HidePassword" xml:space="preserve">
+    <value>Hide password</value>
+  </data>
+  <data name="PasswordStrength" xml:space="preserve">
+    <value>Strength: {0}</value>
+  </data>
+  <data name="PasswordStrengthWeak" xml:space="preserve">
+    <value>Weak</value>
+  </data>
+  <data name="PasswordStrengthFair" xml:space="preserve">
+    <value>Fair</value>
+  </data>
+  <data name="PasswordStrengthGood" xml:space="preserve">
+    <value>Good</value>
+  </data>
+  <data name="PasswordStrengthStrong" xml:space="preserve">
+    <value>Strong</value>
+  </data>
+  <data name="PasswordStrengthNotEstimated" xml:space="preserve">
+    <value>Not estimated (over 256 characters)</value>
+  </data>
+  <data name="PasswordStrengthUnavailable" xml:space="preserve">
+    <value>Unable to estimate</value>
   </data>
   <data name="LanguageString" xml:space="preserve">
     <value>Language</value>
@@ -994,7 +1035,7 @@ If you run into such an error, please create a new connection file!</value>
     <value>Both passwords must match.</value>
   </data>
   <data name="PasswordStatusTooShort" xml:space="preserve">
-    <value>The password must be at least 3 characters long.</value>
+    <value>The password must be at least 4 characters long.</value>
   </data>
   <data name="PleaseFillAllFields" xml:space="preserve">
     <value>Please fill all fields</value>
@@ -1148,6 +1189,9 @@ If you run into such an error, please create a new connection file!</value>
   </data>
   <data name="PropertyDescriptionRedirectSmartCards" xml:space="preserve">
     <value>Select whether local smart cards should be available on the remote host.</value>
+  </data>
+  <data name="PropertyDescriptionRedirectWebAuthn" xml:space="preserve">
+    <value>Select whether WebAuthn requests (passkeys, Windows Hello, FIDO2 security keys) made in the remote session should be redirected to this computer. Requires Windows 11 22H2 / Windows Server 2025 or later on the remote host.</value>
   </data>
   <data name="PropertyDescriptionRedirectSounds" xml:space="preserve">
     <value>Select how remote sound should be redirected.</value>
@@ -1386,6 +1430,9 @@ If you run into such an error, please create a new connection file!</value>
   <data name="UseRedirectionServerName" xml:space="preserve">
     <value>Use Redirection Server Name</value>
   </data>
+  <data name="UseUserProfiles" xml:space="preserve">
+    <value>Use user profiles to store connections (experimental, takes effect after restart)</value>
+  </data>
   <data name="ClearCachedRdpCredentials" xml:space="preserve">
     <value>Clear Cached RDP Credentials</value>
   </data>
@@ -1454,6 +1501,12 @@ If you run into such an error, please create a new connection file!</value>
   </data>
   <data name="PuttyKillFailed" xml:space="preserve">
     <value>Killing Putty Process failed!</value>
+  </data>
+  <data name="PuttyPasswordPipeFailed" xml:space="preserve">
+    <value>Error serving the password pipe to PuTTY</value>
+  </data>
+  <data name="PuttyPasswordPipeTimedOut" xml:space="preserve">
+    <value>PuTTY did not read the password pipe in time; the password was not sent.</value>
   </data>
   <data name="PanelHandle" xml:space="preserve">
     <value>Panel Handle: {0}</value>
@@ -1614,6 +1667,12 @@ If you run into such an error, please create a new connection file!</value>
   <data name="RdpSetRedirectionFailed" xml:space="preserve">
     <value>RDP Set Redirection Failed!</value>
   </data>
+  <data name="RdpWebAuthnPluginFailed" xml:space="preserve">
+    <value>Failed to enable WebAuthn redirection (PluginDlls)</value>
+  </data>
+  <data name="RdpWebAuthnPluginNotFound" xml:space="preserve">
+    <value>WebAuthn redirection plugin not found at '{0}'</value>
+  </data>
   <data name="RdpSetRedirectKeysFailed" xml:space="preserve">
     <value>RDP Set Redirect Keys Failed!</value>
   </data>
@@ -1712,6 +1771,21 @@ If you run into such an error, please create a new connection file!</value>
   </data>
   <data name="SendTo" xml:space="preserve">
     <value>Send To...</value>
+  </data>
+  <data name="SendToRightClickFullscreenHint" xml:space="preserve">
+    <value>Right-click to also switch RDP to fullscreen</value>
+  </data>
+  <data name="SendToRightClickWindowedHint" xml:space="preserve">
+    <value>Right-click to send without switching RDP to fullscreen</value>
+  </data>
+  <data name="SendToScreenUsesRdpFullscreen" xml:space="preserve">
+    <value>"Send To" a screen switches RDP connections to fullscreen</value>
+  </data>
+  <data name="ShowMenuInPanelTabRow" xml:space="preserve">
+    <value>Show the main menu in the panel tab row</value>
+  </data>
+  <data name="PrimaryScreen" xml:space="preserve">
+    <value>Primary</value>
   </data>
   <data name="SetHostnameLikeDisplayName" xml:space="preserve">
     <value>Set hostname like display name when creating or renaming connections</value>
@@ -1883,7 +1957,7 @@ mRemoteNG will now quit and begin with the installation.</value>
     <value>Use a smart card</value>
   </data>
   <data name="UseSQLServer" xml:space="preserve">
-    <value>Use SQL Server to load &amp;&amp; save connections</value>
+    <value>Use a database to load &amp;&amp; save connections</value>
   </data>
   <data name="Version" xml:space="preserve">
     <value>Current Version</value>
@@ -1917,6 +1991,12 @@ mRemoteNG will now quit and begin with the installation.</value>
   </data>
   <data name="Warnings" xml:space="preserve">
     <value>Warnings</value>
+  </data>
+  <data name="WarningDefaultKeyConnectionsFile" xml:space="preserve">
+    <value>The passwords in the connections file are encrypted with the default key, which is public: anyone who gets a copy of the file can decrypt them. To protect them, set a password on the root node of the connection tree (Password protect), or turn on DPAPI protection in Options &gt; Security.</value>
+  </data>
+  <data name="WarningDefaultKeyDatabase" xml:space="preserve">
+    <value>The passwords in the SQL database are encrypted with the default key, which is public: anyone who can read the database can decrypt them. To protect them, set a password on the root node of the connection tree (Password protect).</value>
   </data>
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
@@ -2086,6 +2166,9 @@ mRemoteNG will now quit and begin with the installation.</value>
   <data name="ServerNotAccessible" xml:space="preserve">
     <value>Server '{0}' was not accessible.</value>
   </data>
+  <data name="ServerCertificateNotTrusted" xml:space="preserve">
+    <value>The server certificate is not trusted. Install a trusted certificate on the server, or select Trust server certificate on the Security tab (Advanced).</value>
+  </data>
   <data name="ConnectionSuccessful" xml:space="preserve">
     <value>Connection successful</value>
   </data>
@@ -2118,6 +2201,9 @@ mRemoteNG will now quit and begin with the installation.</value>
   </data>
   <data name="LoadBalanceInfoUseUtf8" xml:space="preserve">
     <value>Use UTF8 encoding for RDP "Load Balance Info" property</value>
+  </data>
+  <data name="RdpSendDesktopScaleFactor" xml:space="preserve">
+    <value>Send my display scaling (DPI) to the remote computer (disable if the remote desktop appears zoomed in, e.g. GNOME Remote Desktop on Linux)</value>
   </data>
   <data name="TimeoutInSeconds" xml:space="preserve">
     <value>Timeout [seconds]</value>
@@ -2393,6 +2479,9 @@ Nightly Channel includes Alphas, Betas &amp; Release Candidates.</value>
   </data>
   <data name="RedirectSmartCards" xml:space="preserve">
     <value>Smart Cards</value>
+  </data>
+  <data name="RedirectWebAuthn" xml:space="preserve">
+    <value>WebAuthn (Windows Hello / security keys)</value>
   </data>
   <data name="ApplyInheritanceToChildren" xml:space="preserve">
     <value>Apply inheritance to children</value>
@@ -2724,7 +2813,13 @@ Nightly Channel includes Alphas, Betas &amp; Release Candidates.</value>
     <value>Copy to Clipboard</value>
   </data>
   <data name="PasswdGenDescription" xml:space="preserve">
-    <value>Generate an encrypted password suitable for registry settings.</value>
+    <value>Generate an encrypted password for the registry settings of this computer. Only this computer can decrypt it, so generate it on each computer that uses it.</value>
+  </data>
+  <data name="RegistryPasswordOldForm" xml:space="preserve">
+    <value>The {0} value in the registry is encrypted with the default key, which is public, so anyone with a copy of the value can decrypt it, on any computer. Generate it again on this computer with the Secure Key Generator in Options &gt; Security, or with the script in the documentation of the registry settings.</value>
+  </data>
+  <data name="RegistryPasswordOtherComputer" xml:space="preserve">
+    <value>The {0} value in the registry was protected on another computer and cannot be read on this one, so it is not used. Generate it on this computer.</value>
   </data>
   <data name="MakeABackup" xml:space="preserve">
     <value>Make a backup</value>
@@ -2974,5 +3069,50 @@ Nightly Channel includes Alphas, Betas &amp; Release Candidates.</value>
   </data>
   <data name="MultiAddressHostnameDidNotMatchIp" xml:space="preserve">
     <value>Multi-address plugin: the saved hostname for '{0}' did not match the saved IP address. Using the saved IP address.</value>
+  </data>
+  <data name="LogOff" xml:space="preserve">
+    <value>Log off</value>
+  </data>
+  <data name="LogOffTabIconToolTip" xml:space="preserve">
+    <value>Log off this session</value>
+  </data>
+  <data name="ConfirmLogOffInstruction" xml:space="preserve">
+    <value>Log off {0}?</value>
+  </data>
+  <data name="ConfirmLogOffContent" xml:space="preserve">
+    <value>Unsaved work in that session will be lost.</value>
+  </data>
+  <data name="AskBeforeLogOff" xml:space="preserve">
+    <value>Ask before logging off a session</value>
+  </data>
+  <data name="LogOffFailed" xml:space="preserve">
+    <value>Could not log off {0}</value>
+  </data>
+  <data name="NetworkConnectionType" xml:space="preserve">
+    <value>Network Connection Type</value>
+  </data>
+  <data name="PropertyDescriptionNetworkConnectionType" xml:space="preserve">
+    <value>The connection speed the RDP client reports to the server. With any fixed type the server uses this connection's appearance settings (colors, wallpaper, themes, font smoothing, desktop composition and the other visual options). With "Detect connection quality automatically" the server measures the network and chooses the visual experience itself, ignoring those settings.</value>
+  </data>
+  <data name="RdpNetworkModem" xml:space="preserve">
+    <value>Modem (56 Kbps)</value>
+  </data>
+  <data name="RdpNetworkBroadbandLow" xml:space="preserve">
+    <value>Low-speed broadband (256 Kbps - 2 Mbps)</value>
+  </data>
+  <data name="RdpNetworkSatellite" xml:space="preserve">
+    <value>Satellite (2 Mbps - 16 Mbps with high latency)</value>
+  </data>
+  <data name="RdpNetworkBroadbandHigh" xml:space="preserve">
+    <value>High-speed broadband (2 Mbps - 10 Mbps)</value>
+  </data>
+  <data name="RdpNetworkWan" xml:space="preserve">
+    <value>WAN (10 Mbps or higher with high latency)</value>
+  </data>
+  <data name="RdpNetworkLan" xml:space="preserve">
+    <value>LAN (10 Mbps or higher)</value>
+  </data>
+  <data name="RdpNetworkAutoDetect" xml:space="preserve">
+    <value>Detect connection quality automatically</value>
   </data>
 </root>

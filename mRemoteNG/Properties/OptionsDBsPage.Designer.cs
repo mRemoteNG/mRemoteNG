@@ -73,6 +73,18 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool SQLTrustServerCertificate {
+            get {
+                return ((bool)(this["SQLTrustServerCertificate"]));
+            }
+            set {
+                this["SQLTrustServerCertificate"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string SQLDatabaseName {
             get {
@@ -116,6 +128,30 @@ namespace mRemoteNG.Properties {
             }
             set {
                 this["cbDBsPageInOptionMenu"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool UseUserProfiles {
+            get {
+                return ((bool)(this["UseUserProfiles"]));
+            }
+            set {
+                this["UseUserProfiles"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool UserProfilePromptDeclined {
+            get {
+                return ((bool)(this["UserProfilePromptDeclined"]));
+            }
+            set {
+                this["UserProfilePromptDeclined"] = value;
             }
         }
     }

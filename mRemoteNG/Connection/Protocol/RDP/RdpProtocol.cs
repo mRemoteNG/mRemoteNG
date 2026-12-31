@@ -3,26 +3,29 @@ using mRemoteNG.App;
 using mRemoteNG.Messages;
 using mRemoteNG.Properties;
 using mRemoteNG.Resources.Language;
-using mRemoteNG.Security.SymmetricEncryption;
 using mRemoteNG.Tools;
 using mRemoteNG.Tree.Root;
 using mRemoteNG.UI;
 using mRemoteNG.UI.Forms;
 using mRemoteNG.UI.Tabs;
+using mRemoteNG.Security;
 using MSTSCLib;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Timers;
 using System.Windows.Forms;
 
 namespace mRemoteNG.Connection.Protocol.RDP
 {
     [SupportedOSPlatform("windows")]
-    public class RdpProtocol : ProtocolBase, ISupportsViewOnly
+    public class RdpProtocol : ProtocolBase, ISupportsViewOnly, ISupportsLogOff
     {
         /* RDP v8 requires Windows 7 with:
          * https://support.microsoft.com/en-us/kb/2592687
@@ -40,10 +43,48 @@ namespace mRemoteNG.Connection.Protocol.RDP
         protected readonly FrmMain _frmMain = FrmMain.Default;
         protected bool loginComplete;
         private bool _alertOnIdleDisconnect;
-        protected uint DesktopScaleFactor => (uint)(_displayProperties.ResolutionScalingFactor.Width * 100);
+        // Read from 1Password by ReadExternalCredentialsAsync, and used once by SetCredentials and SetRdGateway
+        private ExternalConnectors.OP.OnePasswordRead _onePasswordRead;
+        private ExternalConnectors.OP.OnePasswordRead _onePasswordGatewayRead;
+        /// <summary>
+        /// The display scale, in percent, of the monitor the session is shown on. It is read again
+        /// on every resize, so a session moved to a monitor with a different scale gets that
+        /// monitor's scale with its new size.
+        /// </summary>
+        protected uint DesktopScaleFactor =>
+            Properties.OptionsAdvancedPage.Default.RdpSendDesktopScaleFactor
+                ? GetDesktopScaleFactor()
+                : 100;
         protected readonly uint DeviceScaleFactor = 100;
         protected readonly uint Orientation = 0;
         private AxHost AxHost => (AxHost)Control;
+
+        private static readonly HashSet<RdpProtocol> LiveSessions = new();
+
+        /// <summary>
+        /// True if any open RDP session is currently showing in the ActiveX control's full screen window.
+        /// </summary>
+        internal static bool AnySessionInFullscreen()
+        {
+            RdpProtocol[] sessions;
+            lock (LiveSessions)
+                sessions = LiveSessions.ToArray();
+
+            foreach (RdpProtocol session in sessions)
+            {
+                try
+                {
+                    if (session._rdpClient != null && session._rdpClient.FullScreen)
+                        return true;
+                }
+                catch
+                {
+                    // the control may already be gone
+                }
+            }
+
+            return false;
+        }
 
 
         #region Properties
@@ -133,6 +174,24 @@ namespace mRemoteNG.Connection.Protocol.RDP
             return new AxMsRdpClient6NotSafeForScripting();
         }
 
+        /// <summary>
+        /// Reads from 1Password the items that <see cref="SetCredentials"/> and <see cref="SetRdGateway"/> will ask
+        /// for, under the same conditions, so that the UI thread is not blocked while op waits (#3628).
+        /// </summary>
+        public override async Task ReadExternalCredentialsAsync(ConnectionInfo info)
+        {
+            if (Force.HasFlag(ConnectionInfo.Force.NoCredentials)) return;
+
+            if (info.ExternalCredentialProvider == ExternalCredentialProvider.OnePassword)
+                _onePasswordRead = await ExternalConnectors.OP.OnePasswordCli.ReadPasswordAsync($"{info.UserViaAPI}");
+
+            // The gateway's provider does not depend on the connection's: a gateway can use 1Password on a
+            // connection that does not, and the other way around
+            if (info.RDGatewayUsageMethod != RDGatewayUsageMethod.Never
+                && GatewayCredentialProvider(info) == ExternalCredentialProvider.OnePassword)
+                _onePasswordGatewayRead = await ExternalConnectors.OP.OnePasswordCli.ReadPasswordAsync($"{info.RDGatewayUserViaAPI}");
+        }
+
         public override bool Initialize()
         {
             connectionInfo = InterfaceControl.Info;
@@ -149,6 +208,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
                 if (RdpVersion < Versions.RDC61) return false; // only RDP versions 6.1 and greater are supported; minimum dll version checked, MSTSCLIB is not capable 
 
                 SetRdpClientProperties();
+
+                lock (LiveSessions)
+                    LiveSessions.Add(this);
 
                 return true;
             }
@@ -231,6 +293,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public override void Close()
         {
+            lock (LiveSessions)
+                LiveSessions.Remove(this);
+
             try
             {
                 if (_rdpClient != null)
@@ -312,6 +377,58 @@ namespace mRemoteNG.Connection.Protocol.RDP
             }
         }
 
+        #region Log off
+
+        /// <summary>
+        /// Log off needs a live session to type into; the RDP control reports 1 while connected.
+        /// </summary>
+        public bool CanLogOff => _rdpClient != null && Control is AxHost && _rdpClient.Connected == 1;
+
+        /// <summary>
+        /// Logs the Windows user off by typing Win+R, "shutdown /l /f", Enter into the session
+        /// (see <see cref="RdpLogOffKeys"/> for why typing, why forced, and the limits).
+        /// </summary>
+        public async Task LogOffAsync()
+        {
+            if (!CanLogOff)
+                return;
+
+            IMsRdpClientNonScriptable keyboard = (IMsRdpClientNonScriptable)((AxHost)Control).GetOcx();
+
+            // The session types with the client's keyboard layout, so the keys are looked up in it.
+            // Build everything before sending anything: a layout that can't type the command must
+            // not leave a Run box open in the session.
+            IntPtr keyboardLayout = InputLanguage.CurrentInputLanguage.Handle;
+            IReadOnlyList<RdpLogOffKeys.Key> openRunBox = RdpLogOffKeys.OpenRunBox(keyboardLayout);
+            IReadOnlyList<RdpLogOffKeys.Key> typeCommand = RdpLogOffKeys.TypeLogOffCommand(keyboardLayout);
+
+            // The keys go to the session the RDP control has focus for; the confirmation
+            // dialog took focus away, so give it back first.
+            Focus();
+            SendKeys(keyboard, openRunBox);
+            await Task.Delay(RdpLogOffKeys.RunBoxOpenDelay);
+
+            // The tab may have been closed or the session dropped while we waited.
+            if (!CanLogOff)
+                return;
+
+            SendKeys(keyboard, typeCommand);
+        }
+
+        internal static void SendKeys(IMsRdpClientNonScriptable keyboard, IEnumerable<RdpLogOffKeys.Key> keys)
+        {
+            // The generated interop declares SendKeys' two arrays as single "ref" values, so only the
+            // first element of an array would reach the control. Sending one key per call avoids that.
+            foreach (RdpLogOffKeys.Key key in keys)
+            {
+                bool keyUp = key.KeyUp;
+                int keyData = key.KeyData;
+                keyboard.SendKeys(1, ref keyUp, ref keyData);
+            }
+        }
+
+        #endregion
+
         /// <summary>
         /// Determines if this version of the RDP client
         /// is supported on this machine.
@@ -333,6 +450,45 @@ namespace mRemoteNG.Connection.Protocol.RDP
         #endregion
 
         #region Private Methods
+
+        private uint GetDesktopScaleFactor()
+        {
+            // mRemoteNG is per-monitor DPI aware, so the scale of the session's own window is the one
+            // to send. The fallback (a new form's DPI) is the primary monitor's scale, which was always
+            // sent before: a session on a 100% monitor next to a 125% primary came out 25% too large.
+            int dpi = GetWindowDpi(InterfaceControl, Control, _frmMain);
+            return dpi > 0
+                ? ScaleFactorForDpi(dpi)
+                : (uint)(_displayProperties.ResolutionScalingFactor.Width * 100);
+        }
+
+        /// <summary>
+        /// The DPI of the first of <paramref name="windows"/> that has a window handle, or 0 if none has.
+        /// </summary>
+        internal static int GetWindowDpi(params Control[] windows)
+        {
+            foreach (Control window in windows)
+            {
+                if (window == null || window.IsDisposed || !window.IsHandleCreated) continue;
+
+                try
+                {
+                    uint dpi = GetDpiForWindow(window.Handle);
+                    if (dpi > 0) return (int)dpi;
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    return 0; // before Windows 10 1607
+                }
+            }
+
+            return 0;
+        }
+
+        internal static uint ScaleFactorForDpi(int dpi) => (uint)Math.Round(dpi * 100.0 / 96);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
 
         protected static class Versions
         {
@@ -428,6 +584,32 @@ namespace mRemoteNG.Connection.Protocol.RDP
             return string.IsNullOrWhiteSpace(username);
         }
 
+        /// <summary>
+        /// The external credential provider that the RD Gateway credentials are read from, or None. Only the
+        /// "different username and password" and "external credential provider" modes read them from one.
+        /// Delinea Secret Server, Passwordstate and 1Password read the item in the gateway's own "API User ID"
+        /// field, so the provider chosen for the gateway decides. OpenBao reads with the connection's secret
+        /// engine, mount and role, which the Config panel shows only when the connection itself uses OpenBao,
+        /// so the gateway uses it only then. In the "external credential provider" mode the typed gateway
+        /// fields are hidden, so a gateway left without a provider of its own uses the connection's.
+        /// </summary>
+        internal static ExternalCredentialProvider GatewayCredentialProvider(ConnectionInfo info)
+        {
+            RDGatewayUseConnectionCredentials mode = info.RDGatewayUseConnectionCredentials;
+            if (mode is not (RDGatewayUseConnectionCredentials.No or RDGatewayUseConnectionCredentials.ExternalCredentialProvider))
+                return ExternalCredentialProvider.None;
+
+            return info.RDGatewayExternalCredentialProvider switch
+            {
+                ExternalCredentialProvider.DelineaSecretServer or
+                ExternalCredentialProvider.ClickstudiosPasswordState or
+                ExternalCredentialProvider.OnePassword => info.RDGatewayExternalCredentialProvider,
+                ExternalCredentialProvider.VaultOpenbao when info.ExternalCredentialProvider == ExternalCredentialProvider.VaultOpenbao => ExternalCredentialProvider.VaultOpenbao,
+                ExternalCredentialProvider.None when mode == RDGatewayUseConnectionCredentials.ExternalCredentialProvider => info.ExternalCredentialProvider,
+                _ => ExternalCredentialProvider.None
+            };
+        }
+
         private void SetRdGateway()
         {
             try
@@ -473,8 +655,10 @@ namespace mRemoteNG.Connection.Protocol.RDP
                             string gwd = connectionInfo.RDGatewayDomain;
                             string pkey = "";
 
+                        ExternalCredentialProvider gatewayProvider = GatewayCredentialProvider(InterfaceControl.Info);
+
                         // access secret server api if necessary
-                        if (InterfaceControl.Info.RDGatewayExternalCredentialProvider == ExternalCredentialProvider.DelineaSecretServer)
+                        if (gatewayProvider == ExternalCredentialProvider.DelineaSecretServer)
                         {
                             try
                             {
@@ -486,7 +670,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
                                 Event_ErrorOccured(this, "Secret Server Interface Error: " + ex.Message, 0);
                             }
                         }
-                        else if (InterfaceControl.Info.ExternalCredentialProvider == ExternalCredentialProvider.ClickstudiosPasswordState)
+                        else if (gatewayProvider == ExternalCredentialProvider.ClickstudiosPasswordState)
                         {
                             try
                             {
@@ -498,20 +682,27 @@ namespace mRemoteNG.Connection.Protocol.RDP
                                 Event_ErrorOccured(this, "Passwordstate Interface Error: " + ex.Message, 0);
                             }
                         }
-                        else if (InterfaceControl.Info.ExternalCredentialProvider == ExternalCredentialProvider.OnePassword)
+                        else if (gatewayProvider == ExternalCredentialProvider.OnePassword)
                         {
                             try
                             {
                                 string RDGUserViaAPI = InterfaceControl.Info.RDGatewayUserViaAPI;
-                                ExternalConnectors.OP.OnePasswordCli.ReadPassword($"{RDGUserViaAPI}", out gwu, out gwp, out gwd, out pkey);
+                                ExternalConnectors.OP.OnePasswordRead readAhead = _onePasswordGatewayRead;
+                                _onePasswordGatewayRead = null;
+                                ExternalConnectors.OP.OnePasswordCli.ReadPassword(readAhead, $"{RDGUserViaAPI}", ref gwu, ref gwp, ref gwd, ref pkey);
                             }
                             catch (ExternalConnectors.OP.OnePasswordCliException ex)
                             {
                                 Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg, Language.ECPOnePasswordCommandLine + ": " + ex.Arguments);
                                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, Language.ECPOnePasswordReadFailed + Environment.NewLine + ex.Message);
                             }
+                            catch (Exception ex)
+                            {
+                                // Such as UriFormatException for an empty or malformed reference, or op not being installed
+                                Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, Language.ECPOnePasswordReadFailed + Environment.NewLine + ex.Message);
+                            }
                         }
-                        else if (InterfaceControl.Info.ExternalCredentialProvider == ExternalCredentialProvider.VaultOpenbao)
+                        else if (gatewayProvider == ExternalCredentialProvider.VaultOpenbao)
                         {
                             try {
                                 if (connectionInfo.VaultOpenbaoSecretEngine == VaultOpenbaoSecretEngine.Kv)
@@ -625,7 +816,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
                 {
                     try
                     {
-                        ExternalConnectors.OP.OnePasswordCli.ReadPassword($"{userViaApi}", out userName, out password, out domain, out pkey);
+                        ExternalConnectors.OP.OnePasswordRead readAhead = _onePasswordRead;
+                        _onePasswordRead = null;
+                        ExternalConnectors.OP.OnePasswordCli.ReadPassword(readAhead, $"{userViaApi}", ref userName, ref password, ref domain, ref pkey);
                     }
                     catch (ExternalConnectors.OP.OnePasswordCliException ex)
                     {
@@ -683,8 +876,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
                         {
                             if (Properties.OptionsCredentialsPage.Default.DefaultPassword != "")
                             {
-                                LegacyRijndaelCryptographyProvider cryptographyProvider = new();
-                                _rdpClient.AdvancedSettings2.ClearTextPassword = cryptographyProvider.Decrypt(Properties.OptionsCredentialsPage.Default.DefaultPassword, Runtime.EncryptionKey);
+                                _rdpClient.AdvancedSettings2.ClearTextPassword = OptionPasswords.Unprotect(Properties.OptionsCredentialsPage.Default.DefaultPassword);
                             }
                         }
                     }
@@ -720,6 +912,25 @@ namespace mRemoteNG.Connection.Protocol.RDP
                 || (!connectionInfo.UseRestrictedAdmin && !connectionInfo.UseRCG);
         }
 
+        /// <summary>
+        /// Whether the remote session resolution is renegotiated to follow the panel
+        /// (or the screen, while in fullscreen) after the connection is established.
+        /// SmartSize scales the image client-side and never resizes the session.
+        /// </summary>
+        internal static bool SessionFollowsPanelSize(ConnectionInfo info)
+        {
+            return info.AutomaticResize && info.Resolution != RDPResolutions.SmartSize;
+        }
+
+        /// <summary>
+        /// Whether both the control and the remote session stay at the size they had
+        /// when the connection was established, with scrollbars handling the overflow.
+        /// </summary>
+        internal static bool IsLockedAtConnectSize(ConnectionInfo info)
+        {
+            return info.Resolution == RDPResolutions.FitToWindow && !info.AutomaticResize;
+        }
+
         private void SetResolution()
         {
             try
@@ -739,10 +950,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
                 switch (InterfaceControl.Info.Resolution)
                 {
                     case RDPResolutions.FitToWindow:
-                        // Lock the RDP session to the current content area size.
-                        // The control is undocked so it keeps this fixed size;
-                        // AutoScroll on the parent panel provides scrollbars
-                        // when the panel shrinks below the session resolution.
+                        // Connect at the current content area size.
                         // Use DisplayRectangle to respect Padding (connection frame border).
                         var fitRect = InterfaceControl.DisplayRectangle;
                         _rdpClient.DesktopWidth = fitRect.Width;
@@ -750,8 +958,21 @@ namespace mRemoteNG.Connection.Protocol.RDP
                         Control.Dock = DockStyle.None;
                         Control.Location = fitRect.Location;
                         Control.Size = fitRect.Size;
-                        InterfaceControl.AutoScroll = true;
-                        InterfaceControl.AutoScrollMinSize = fitRect.Size;
+                        if (IsLockedAtConnectSize(InterfaceControl.Info))
+                        {
+                            // The control keeps this fixed size; AutoScroll on the
+                            // parent panel provides scrollbars when the panel shrinks
+                            // below the session resolution.
+                            InterfaceControl.AutoScroll = true;
+                            InterfaceControl.AutoScrollMinSize = fitRect.Size;
+                        }
+                        else
+                        {
+                            // Automatic resize: the control follows the panel and the
+                            // session resolution is renegotiated to match on every resize
+                            // (see RdpProtocol8.DoResizeClient). Same anchoring as SmartSize.
+                            Control.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+                        }
                         break;
                     case RDPResolutions.SmartSize:
                         // Connect at the full screen resolution so the remote
@@ -1030,7 +1251,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public enum Defaults
         {
-            Colors = RDPColors.Colors16Bit,
+            Colors = RDPColors.Colors32Bit,
             Sounds = RDPSounds.DoNotPlay,
             Resolution = RDPResolutions.SmartSize,
             Port = 3389

@@ -9,6 +9,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - fixed random string generator never picking the last character of its pool
 - fixed connection and credential files with unreadable encryption settings silently falling back to legacy encryption
 - hardened connection, credential and profile encryption: PBKDF2-HMAC-SHA256 over UTF-8 with at least 600,000 iterations; older files still open and are upgraded on their next save
+- fixed Send To > Screen putting a panel (and its full screen RDP session) on the wrong screen when Windows had minimized the panel's floating window before, e.g. after its monitor was disconnected
+- #3769: fixed panel titles and panel/connection tabs being drawn too large or too small next to the rest of the window when monitors have different display scales: their font kept the size of the primary monitor, and now follows the monitor the main window is on
+- fixed RDP sessions on a monitor whose display scale differs from the main monitor's getting the main monitor's scale (e.g. 125% on a 100% monitor, so everything in the session was 25% too large); the scale of the monitor the session is on is now sent, and sent again when the window moves to a monitor with a different scale (including with "Send To")
+- fixed text in new RDP connections being drawn without anti-aliasing: new connections now default to font smoothing on and 32-bit color. The RDP client is told it is on a modem link so that the performance options are applied as set, so the old defaults (font smoothing off, 16-bit color) were applied too; existing connections keep their settings
+- fixed app hanging on exit when PuTTY never read the password pipe; the pipe now times out and its name is no longer guessable
+- fixed the default disk drive redirection for new RDP connections coming back as "All" after a restart when "Local" or "Custom" was chosen, and an error about it in the log at every start
+- fixed random string generator never picking the last character of its pool
+- #3249: fixed SQL Server options saving an empty server, a replaced user name or the wrong database type, re-applying unchanged settings on OK, and losing changed options without a question when mRemoteNG exits
+- #3628: fixed mRemoteNG and 1Password both hanging when a connection takes its credentials from 1Password and the CLI asks for authorization; credentials are now read from 1Password before the connection starts, without blocking the UI, and `op` is stopped if it has not finished after 3 minutes
+- #3361: fixed the passwords set in the registry (SQLPassword, DefaultPassword and ProxyAuthPass) being encrypted under the default key, which is public (part of CVE-2026-87868); the Secure Key Generator in Options > Security now protects them with DPAPI for the computer, the documentation gives a script that does the same on each computer, values in the old form still work with a warning, and a proxy password set in the registry is kept encrypted like the others instead of decrypted, which mRemoteNG then failed to read
+- fixed opening a connection that is already open, "Disconnect All But This" and "Disconnect Tabs To The Right" failing while the Options window is open in the same connection panel
+- fixed the RD Gateway taking its credentials from the connection's external credential provider instead of its own for 1Password and Passwordstate: a gateway set to either was not read from it unless the connection used the same provider, and on a connection using 1Password a gateway with typed credentials got none
+- #3361: fixed Microsoft SQL Server connections accepting any server certificate (CVE-2026-87867); the certificate is now validated, and a server whose certificate this computer does not trust, such as a self-signed one, needs "Trust server certificate" on the Security tab of the SQL Server options (under Advanced) or the SQLTrustServerCertificate registry setting
+- fixed Test connection in the SQL Server options doing nothing when clicked
+### Added
+- Tabs & Panels option "Show the main menu in the panel tab row" (also on the View menu): the File/Sessions/View/Tools/Help menu moves to the left end of the panel tab row, so the menu row no longer takes up its own line. The menu goes back to its row when no panel tabs are showing
+- Network Connection Type setting for RDP connections (Appearance). It defaults to Modem, the type every RDP connection has used since 1.77 so that the server applies the connection's colors, wallpaper, font smoothing and other visual options (#323). "Detect connection quality automatically" lets the server measure the network and choose those itself, as 1.76 did. Saved in connection files and CSV exports, read from "connection type" in imported .rdp files; not stored in SQL databases yet
+- Log off for connection tabs: click the tab's icon, or choose Log off in the tab's right-click menu, to end the remote session instead of only disconnecting. RDP types Win+R, `shutdown /l /f`, Enter into the Windows session, a forced log off that closes open programs (so not while it is locked; keys follow the client's keyboard layout); SSH, Telnet and rlogin type `exit`. It asks first, with No as the default; Options > Advanced > "Ask before logging off a session" turns the question back on after "Do not show this message again"
+- #3581: before a connection file is first saved in a newer format, which older versions of mRemoteNG cannot open, a copy of it is kept in its earlier format, named after that format (e.g. confCons.xml.v2.6.bak), and the pruning of rolling backups never deletes it
+- Option to stop sending the local display scaling factor (DPI) to RDP servers that scale the whole remote desktop with it (e.g. GNOME Remote Desktop on Linux, where a 125% Windows host made the remote desktop appear 25% larger); the option is on by default, so existing behaviour is unchanged
+- a warning in the Notifications panel, once a session, when the passwords in the connections file or the SQL database are encrypted under the default key because the root node of the connection tree has no password of its own: that key is public, so the encryption only hides them (part of CVE-2026-87868)
+### Fixed
+- fixed connection files being truncated when a save fails; files are now written to a temporary file and replaced only after a complete write, and save errors are reported instead of being ignored
+- #3570: fixed inheritance changes being lost at exit: "Apply inheritance to children", "Apply default inheritance" and the Inheritance tab of the Config panel now save the connection file like other edits
+- fixed RDP sessions in a floating panel not resizing to fit when the panel window is resized, maximized or restored
+- fixed the messages raised while mRemoteNG starts, before the main window loads, never reaching the log or the Notifications panel
+- #3178: fixed "Reconnect to previously opened sessions on startup" being turned off by the "Automatically try to reconnect when disconnected from server" option, and for good after one start with /noreconnect
+- fixed the AllowExportUsernames and AllowExportPasswords registry settings not being enforced in the export dialog and CSV export, including VNC proxy and RD Gateway credentials
+- #3247: fixed the rename box in the connection tree being shifted and showing the old name behind it
+- fixed exiting mRemoteNG asking "Do you want to close all open connections?" when no connection was open, after the Options window had been opened
+- #3301: fixed an unhandled exception that closed mRemoteNG when the Config panel was closed while the host status check was still running
+- #3580: fixed a "Profile password" prompt on every startup; user profiles are now opt-in (UseUserProfiles, off by default) and an existing profile store still prompts
+- fixed clipboard sharing being turned off for every RDP connection loaded from a connection file saved by 1.76 or earlier (format 2.6 and older)
+- fixed the new password dialog accepting an empty, too short or mismatched password when clicking OK
 - #2154: fixed "Alert on Idle Disconnect" and "Disable Cursor Blinking" showing the labels of other RDP properties in the Config panel
 - fixed connection tree search bar ignoring the "place search bar above connection tree" setting at startup
 - fixed connection tree filter hiding matches inside collapsed folders; folders opened by the filter are collapsed again when the search is cleared
@@ -31,6 +65,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - #2496: fixed use pwfile instead of cleartext password for putty connections 
 
 ### Added
+- "Send To" a screen on a panel tab now fills that screen; right-click a screen to also switch RDP to fullscreen (an option in Tabs & Panels makes fullscreen the default), and hovering a screen entry highlights that monitor
+- added a password strength rating (zxcvbn) when setting a new password; new passwords must now be at least 4 characters
+- added a "show password" eye to the password dialog; while the new password is shown, it does not need to be typed again in Verify
 - added a warning when a connection's hostname is already used by another connection, listing where the existing ones are in the tree
 - changed connection tree search to filter the tree by default instead of jumping to the first match
 - #876: added Wake-on-LAN option to the connection tree context menu to wake sleeping or powered-off machines using the connection's MAC Address

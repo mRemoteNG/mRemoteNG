@@ -15,13 +15,13 @@ using mRemoteNG.Container;
 using mRemoteNG.Messages;
 using mRemoteNG.Plugins;
 using mRemoteNG.Security;
-using mRemoteNG.Security.KeyDerivation;
 using mRemoteNG.Tools;
 using mRemoteNG.Tree;
 using mRemoteNG.Tree.Root;
 using mRemoteNG.UI.Forms;
 using mRemoteNG.UI.TaskDialog;
 using mRemoteNG.Resources.Language;
+using mRemoteNG.Security.SymmetricEncryption;
 using System.Runtime.Versioning;
 
 namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
@@ -29,9 +29,17 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
     [SupportedOSPlatform("windows")]
     public class XmlConnectionsDeserializer(Func<Optional<SecureString>>? authenticationRequestor = null) : IDeserializer<string, ConnectionTreeModel>
     {
+        // Marker written to the root element's KeyProtection attribute by XmlRootNodeSerializer when
+        // the file was saved with DPAPI protection.
+        private const string DpapiKeyProtectionMarker = "Dpapi";
+
         private XmlDocument _xmlDocument;
         private double _confVersion;
         private XmlConnectionsDecryptor _decryptor;
+        private bool _isDpapiProtected;
+
+        /// <summary>True when the file just read is protected with DPAPI instead of a key derived from a password.</summary>
+        internal bool IsDpapiProtected => _isDpapiProtected;
         private readonly string ConnectionFileName = "";
         // Must match the newest version written by XmlConnectionSerializerFactory,
         // otherwise the app refuses to open files it saved itself
@@ -62,8 +70,12 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 ConnectionTreeModel connectionTreeModel = new();
                 connectionTreeModel.AddRootNode(_rootNodeInfo);
 
-
-                if (_confVersion > 1.3)
+                if (_isDpapiProtected)
+                {
+                    string dpapiProtectedString = _xmlDocument.DocumentElement?.Attributes["Protected"]?.Value;
+                    _decryptor.VerifyDpapiProtectedRoot(dpapiProtectedString);
+                }
+                else if (_confVersion > 1.3)
                 {
                     string protectedString = _xmlDocument.DocumentElement?.Attributes["Protected"]?.Value;
                     if (!_decryptor.ConnectionsFileIsAuthentic(protectedString, _rootNodeInfo.PasswordString.ConvertToSecureString()))
@@ -133,19 +145,25 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
         private void CreateDecryptor(RootNodeInfo rootNodeInfo, XmlElement? connectionsRootElement = null)
         {
-            if (_confVersion >= 2.6)
+            _isDpapiProtected = connectionsRootElement?.GetAttributeAsString("KeyProtection") == DpapiKeyProtectionMarker;
+
+            if (_isDpapiProtected)
+            {
+                _decryptor = new XmlConnectionsDecryptor(new DpapiCryptographyProvider(), rootNodeInfo)
+                {
+                    AuthenticationRequestor = AuthenticationRequestor
+                };
+            }
+            else if (_confVersion >= 2.6)
             {
                 BlockCipherEngines engine = connectionsRootElement.GetAttributeAsEnum<BlockCipherEngines>("EncryptionEngine");
                 BlockCipherModes mode = connectionsRootElement.GetAttributeAsEnum<BlockCipherModes>("BlockCipherMode");
                 int keyDerivationIterations = connectionsRootElement.GetAttributeAsInt("KdfIterations");
-                // Files saved before this attribute existed used the legacy derivation
-                KeyDerivationAlgorithms keyDerivationAlgorithm = connectionsRootElement.GetAttributeAsEnum("KdfAlgorithm", KeyDerivationAlgorithms.Pbkdf2Sha1Legacy);
 
                 _decryptor = new XmlConnectionsDecryptor(engine, mode, rootNodeInfo)
                 {
                     AuthenticationRequestor = AuthenticationRequestor,
-                    KeyDerivationIterations = keyDerivationIterations,
-                    KeyDerivationAlgorithm = keyDerivationAlgorithm
+                    KeyDerivationIterations = keyDerivationIterations
                 };
             }
             else
@@ -174,10 +192,21 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                             parentContainer.AddChild(connectionInfo);
                             break;
                         case TreeNodeType.Container:
-                            ContainerInfo containerInfo = new();
+                            ContainerInfo containerInfo;
 
                             if (_confVersion >= 0.9)
-                                containerInfo.CopyFrom(GetConnectionInfoFromXml(xmlNode));
+                            {
+                                // Built with the Id from the file: CopyFrom cannot carry the read-only
+                                // ConstantID, so a folder created first and filled in afterwards got a
+                                // new Id on every load.
+                                ConnectionInfo folderInfo = GetConnectionInfoFromXml(xmlNode);
+                                containerInfo = new ContainerInfo(folderInfo.ConstantID);
+                                containerInfo.CopyFrom(folderInfo);
+                            }
+                            else
+                            {
+                                containerInfo = new ContainerInfo();
+                            }
                             if (_confVersion >= 0.8)
                             {
                                 containerInfo.IsExpanded = xmlNode.GetAttributeAsBool("Expanded");
@@ -195,6 +224,12 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.AddNodeFromXmlFailed, ex);
                 throw;
             }
+        }
+
+        private static RdpNetworkConnectionType ReadNetworkConnectionType(XmlNode xmlnode)
+        {
+            RdpNetworkConnectionType type = xmlnode.GetAttributeAsEnum("NetworkConnectionType", RdpNetworkConnectionType.Modem);
+            return Enum.IsDefined(type) ? type : RdpNetworkConnectionType.Modem;
         }
 
         private ConnectionInfo GetConnectionInfoFromXml(XmlNode xmlnode)
@@ -557,6 +592,27 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.Inheritance.RDGatewayExternalCredentialProvider = xmlnode.GetAttributeAsBool("InheritRDGatewayExternalCredentialProvider");
                     connectionInfo.Inheritance.RDGatewayUserViaAPI = xmlnode.GetAttributeAsBool("InheritRDGatewayUserViaAPI");
                 }
+                else
+                {
+                    // Files older than 2.7 (mRemoteNG 1.76 and earlier) have no RedirectClipboard attribute. Those
+                    // versions never set the option, so the RDP client shared the clipboard by default. Keep it shared
+                    // instead of falling back to ConDefaultRedirectClipboard (false), which silently disabled copy and
+                    // paste for every upgraded connection.
+                    connectionInfo.RedirectClipboard = true;
+                }
+
+                if (_confVersion >= 2.9)
+                {
+                    connectionInfo.Color = xmlnode.GetAttributeAsString("Color");
+                    connectionInfo.Inheritance.Color = xmlnode.GetAttributeAsBool("InheritColor");
+                    connectionInfo.RedirectWebAuthn = xmlnode.GetAttributeAsBool("RedirectWebAuthn");
+                    connectionInfo.Inheritance.RedirectWebAuthn = xmlnode.GetAttributeAsBool("InheritRedirectWebAuthn");
+                }
+
+                // Missing from files saved before the option existed, whatever their version: keep the type
+                // those builds always connected with rather than the default for new connections
+                connectionInfo.NetworkConnectionType = ReadNetworkConnectionType(xmlnode);
+                connectionInfo.Inheritance.NetworkConnectionType = xmlnode.GetAttributeAsBool("InheritNetworkConnectionType");
 
                 switch (_confVersion)
                 {

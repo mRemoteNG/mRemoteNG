@@ -22,7 +22,8 @@ public class RemoteDesktopConnectionDeserializerTests
     private const int ExpectedPort = 9933;
     private const RDPColors ExpectedColors = RDPColors.Colors24Bit;
     private const bool ExpectedBitmapCaching = true;
-    private const RDPResolutions ExpectedResolutionMode = RDPResolutions.FitToWindow;
+    // A windowed file (screen mode id:i:1) is imported as SmartSize since the resizing rework.
+    private const RDPResolutions ExpectedResolutionMode = RDPResolutions.SmartSize;
     private const bool ExpectedWallpaperDisplay = true;
     private const bool ExpectedThemesDisplay = true;
     private const bool ExpectedFontSmoothing = true;
@@ -182,12 +183,12 @@ public class RemoteDesktopConnectionDeserializerTests
         Assert.That(connectionInfo.RDPStartProgram, Is.EqualTo(ExpectedStartProgram));
     }
 
-    //[Test]
-    //public void GatewayHostnameImportedCorrectly()
-    //{
-    //    var connectionInfo = _connectionTreeModel.RootNodes.First().Children.First();
-    //    Assert.That(connectionInfo.RDGatewayHostname, Is.EqualTo(_expectedGatewayHostname));
-    //}
+    [Test]
+    public void GatewayHostnameImportedCorrectly()
+    {
+        var connectionInfo = _connectionTreeModel.RootNodes.First().Children.First();
+        Assert.That(connectionInfo.RDGatewayHostname, Is.EqualTo(ExpectedGatewayHostname));
+    }
 
     private static ConnectionInfo Import(params string[] lines)
     {
@@ -217,6 +218,33 @@ public class RemoteDesktopConnectionDeserializerTests
     {
         var connectionInfo = Import("full address:s:host", $"enablecredsspsupport:i:{value}");
         Assert.That(connectionInfo.UseCredSsp, Is.EqualTo(expected));
+    }
+
+    [TestCase("1", RdpNetworkConnectionType.Modem)]
+    [TestCase("6", RdpNetworkConnectionType.Lan)]
+    [TestCase("7", RdpNetworkConnectionType.AutoDetect)]
+    public void ConnectionTypeImported(string value, RdpNetworkConnectionType expected)
+    {
+        var connectionInfo = Import("full address:s:host", $"connection type:i:{value}");
+        Assert.That(connectionInfo.NetworkConnectionType, Is.EqualTo(expected));
+    }
+
+    [TestCase("0")]
+    [TestCase("9")]
+    [TestCase("fast")]
+    public void UnknownConnectionTypeIsIgnored(string value)
+    {
+        var withoutIt = Import("full address:s:host");
+        var connectionInfo = Import("full address:s:host", $"connection type:i:{value}");
+        Assert.That(connectionInfo.NetworkConnectionType, Is.EqualTo(withoutIt.NetworkConnectionType));
+    }
+
+    [TestCase("0", false)]
+    [TestCase("1", true)]
+    public void WebAuthnRedirectionImported(string value, bool expected)
+    {
+        var connectionInfo = Import("full address:s:host", $"redirectwebauthn:i:{value}");
+        Assert.That(connectionInfo.RedirectWebAuthn, Is.EqualTo(expected));
     }
 
     [Test]

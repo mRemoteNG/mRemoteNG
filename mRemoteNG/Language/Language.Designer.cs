@@ -1420,6 +1420,15 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Connection Search.
+        /// </summary>
+        internal static string ConnectionSearch {
+            get {
+                return ResourceManager.GetString("ConnectionSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Daily.
         /// </summary>
         internal static string ConnectionsBackupFrequencyDaily {
@@ -2856,6 +2865,15 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Royal TS documents (*.rtsz).
+        /// </summary>
+        internal static string FilterRoyalTs {
+            get {
+                return ResourceManager.GetString("FilterRoyalTs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Filter search matches in connection tree.
         /// </summary>
         internal static string FilterSearchMatchesInConnectionTree {
@@ -3104,6 +3122,15 @@ namespace mRemoteNG.Resources.Language {
         internal static string UseIpAddressForImport {
             get {
                 return ResourceManager.GetString("UseIpAddressForImport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Use user profiles to store connections (experimental, takes effect after restart).
+        /// </summary>
+        internal static string UseUserProfiles {
+            get {
+                return ResourceManager.GetString("UseUserProfiles", resourceCulture);
             }
         }
 
@@ -3491,6 +3518,15 @@ namespace mRemoteNG.Resources.Language {
         internal static string LoadBalanceInfoUseUtf8 {
             get {
                 return ResourceManager.GetString("LoadBalanceInfoUseUtf8", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send my display scaling (DPI) to the remote computer (disable if the remote desktop appears zoomed in, e.g. GNOME Remote Desktop on Linux).
+        /// </summary>
+        internal static string RdpSendDesktopScaleFactor {
+            get {
+                return ResourceManager.GetString("RdpSendDesktopScaleFactor", resourceCulture);
             }
         }
         
@@ -4351,11 +4387,29 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Generate an encrypted password suitable for registry settings..
+        ///   Looks up a localized string similar to Generate an encrypted password for the registry settings of this computer. Only this computer can decrypt it, so generate it on each computer that uses it..
         /// </summary>
         internal static string PasswdGenDescription {
             get {
                 return ResourceManager.GetString("PasswdGenDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The {0} value in the registry is encrypted with the default key, which is public, so anyone with a copy of the value can decrypt it, on any computer. Generate it again on this computer with the Secure Key Generator in Options &gt; Security, or with the script in the documentation of the registry settings..
+        /// </summary>
+        internal static string RegistryPasswordOldForm {
+            get {
+                return ResourceManager.GetString("RegistryPasswordOldForm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The {0} value in the registry was protected on another computer and cannot be read on this one, so it is not used. Generate it on this computer..
+        /// </summary>
+        internal static string RegistryPasswordOtherComputer {
+            get {
+                return ResourceManager.GetString("RegistryPasswordOtherComputer", resourceCulture);
             }
         }
         
@@ -4432,7 +4486,7 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The password must be at least 3 characters long..
+        ///   Looks up a localized string similar to The password must be at least 4 characters long..
         /// </summary>
         internal static string PasswordStatusTooShort {
             get {
@@ -4608,6 +4662,15 @@ namespace mRemoteNG.Resources.Language {
         internal static string PreviousSession {
             get {
                 return ResourceManager.GetString("PreviousSession", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Primary.
+        /// </summary>
+        internal static string PrimaryScreen {
+            get {
+                return ResourceManager.GetString("PrimaryScreen", resourceCulture);
             }
         }
         
@@ -5188,6 +5251,15 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Select whether WebAuthn requests (passkeys, Windows Hello, FIDO2 security keys) made in the remote session should be redirected to this computer.
+        /// </summary>
+        internal static string PropertyDescriptionRedirectWebAuthn {
+            get {
+                return ResourceManager.GetString("PropertyDescriptionRedirectWebAuthn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Select how remote sound should be redirected..
         /// </summary>
         internal static string PropertyDescriptionRedirectSounds {
@@ -5643,6 +5715,24 @@ namespace mRemoteNG.Resources.Language {
         internal static string PuttyKillFailed {
             get {
                 return ResourceManager.GetString("PuttyKillFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error serving the password pipe to PuTTY.
+        /// </summary>
+        internal static string PuttyPasswordPipeFailed {
+            get {
+                return ResourceManager.GetString("PuttyPasswordPipeFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PuTTY did not read the password pipe in time; the password was not sent..
+        /// </summary>
+        internal static string PuttyPasswordPipeTimedOut {
+            get {
+                return ResourceManager.GetString("PuttyPasswordPipeTimedOut", resourceCulture);
             }
         }
         
@@ -6241,6 +6331,24 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to enable WebAuthn redirection (PluginDlls).
+        /// </summary>
+        internal static string RdpWebAuthnPluginFailed {
+            get {
+                return ResourceManager.GetString("RdpWebAuthnPluginFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WebAuthn redirection plugin not found at '{0}'.
+        /// </summary>
+        internal static string RdpWebAuthnPluginNotFound {
+            get {
+                return ResourceManager.GetString("RdpWebAuthnPluginNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to RDP Set Redirect Keys Failed!.
         /// </summary>
         internal static string RdpSetRedirectKeysFailed {
@@ -6408,6 +6516,15 @@ namespace mRemoteNG.Resources.Language {
         internal static string RedirectSmartCards {
             get {
                 return ResourceManager.GetString("RedirectSmartCards", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WebAuthn (Windows Hello / security keys).
+        /// </summary>
+        internal static string RedirectWebAuthn {
+            get {
+                return ResourceManager.GetString("RedirectWebAuthn", resourceCulture);
             }
         }
         
@@ -6711,11 +6828,56 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Right-click to also switch RDP to fullscreen.
+        /// </summary>
+        internal static string SendToRightClickFullscreenHint {
+            get {
+                return ResourceManager.GetString("SendToRightClickFullscreenHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right-click to send without switching RDP to fullscreen.
+        /// </summary>
+        internal static string SendToRightClickWindowedHint {
+            get {
+                return ResourceManager.GetString("SendToRightClickWindowedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &quot;Send To&quot; a screen switches RDP connections to fullscreen.
+        /// </summary>
+        internal static string SendToScreenUsesRdpFullscreen {
+            get {
+                return ResourceManager.GetString("SendToScreenUsesRdpFullscreen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show the main menu in the panel tab row.
+        /// </summary>
+        internal static string ShowMenuInPanelTabRow {
+            get {
+                return ResourceManager.GetString("ShowMenuInPanelTabRow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Server &amp; Credentials.
         /// </summary>
         internal static string ServerAndCredentials {
             get {
                 return ResourceManager.GetString("ServerAndCredentials", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server certificate is not trusted. Install a trusted certificate on the server, or select Trust server certificate on the Security tab (Advanced)..
+        /// </summary>
+        internal static string ServerCertificateNotTrusted {
+            get {
+                return ResourceManager.GetString("ServerCertificateNotTrusted", resourceCulture);
             }
         }
         
@@ -7810,7 +7972,7 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Use SQL Server to load &amp;&amp; save connections.
+        ///   Looks up a localized string similar to Use a database to load &amp;&amp; save connections.
         /// </summary>
         internal static string UseSQLServer {
             get {
@@ -7943,7 +8105,106 @@ namespace mRemoteNG.Resources.Language {
                 return ResourceManager.GetString("Verify", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop asking for a profile password at startup?.
+        /// </summary>
+        internal static string ProfilePromptStopAsking {
+            get {
+                return ResourceManager.GetString("ProfilePromptStopAsking", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show password.
+        /// </summary>
+        internal static string ShowPassword {
+            get {
+                return ResourceManager.GetString("ShowPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ask for a profile password at startup.
+        /// </summary>
+        internal static string AskProfilePasswordAtStartup {
+            get {
+                return ResourceManager.GetString("AskProfilePasswordAtStartup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hide password.
+        /// </summary>
+        internal static string HidePassword {
+            get {
+                return ResourceManager.GetString("HidePassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Strength: {0}.
+        /// </summary>
+        internal static string PasswordStrength {
+            get {
+                return ResourceManager.GetString("PasswordStrength", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Weak.
+        /// </summary>
+        internal static string PasswordStrengthWeak {
+            get {
+                return ResourceManager.GetString("PasswordStrengthWeak", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fair.
+        /// </summary>
+        internal static string PasswordStrengthFair {
+            get {
+                return ResourceManager.GetString("PasswordStrengthFair", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Good.
+        /// </summary>
+        internal static string PasswordStrengthGood {
+            get {
+                return ResourceManager.GetString("PasswordStrengthGood", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Strong.
+        /// </summary>
+        internal static string PasswordStrengthStrong {
+            get {
+                return ResourceManager.GetString("PasswordStrengthStrong", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not estimated (over 256 characters).
+        /// </summary>
+        internal static string PasswordStrengthNotEstimated {
+            get {
+                return ResourceManager.GetString("PasswordStrengthNotEstimated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to estimate.
+        /// </summary>
+        internal static string PasswordStrengthUnavailable {
+            get {
+                return ResourceManager.GetString("PasswordStrengthUnavailable", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Verify table structure.
         /// </summary>
@@ -8080,6 +8341,24 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The passwords in the connections file are encrypted with the default key, which is public: anyone who gets a copy of the file can decrypt them. To protect them, set a password on the root node of the connection tree (Password protect), or turn on DPAPI protection in Options &gt; Security..
+        /// </summary>
+        internal static string WarningDefaultKeyConnectionsFile {
+            get {
+                return ResourceManager.GetString("WarningDefaultKeyConnectionsFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The passwords in the SQL database are encrypted with the default key, which is public: anyone who can read the database can decrypt them. To protect them, set a password on the root node of the connection tree (Password protect)..
+        /// </summary>
+        internal static string WarningDefaultKeyDatabase {
+            get {
+                return ResourceManager.GetString("WarningDefaultKeyDatabase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to WarnMeOnlyWhenClosingMultipleConnections.
         /// </summary>
         internal static string WarnMeOnlyWhenClosingMultipleConnections {
@@ -8175,6 +8454,141 @@ namespace mRemoteNG.Resources.Language {
         internal static string Yes {
             get {
                 return ResourceManager.GetString("Yes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Log off.
+        /// </summary>
+        internal static string LogOff {
+            get {
+                return ResourceManager.GetString("LogOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Log off this session.
+        /// </summary>
+        internal static string LogOffTabIconToolTip {
+            get {
+                return ResourceManager.GetString("LogOffTabIconToolTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Log off {0}?.
+        /// </summary>
+        internal static string ConfirmLogOffInstruction {
+            get {
+                return ResourceManager.GetString("ConfirmLogOffInstruction", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unsaved work in that session will be lost..
+        /// </summary>
+        internal static string ConfirmLogOffContent {
+            get {
+                return ResourceManager.GetString("ConfirmLogOffContent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ask before logging off a session.
+        /// </summary>
+        internal static string AskBeforeLogOff {
+            get {
+                return ResourceManager.GetString("AskBeforeLogOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not log off {0}.
+        /// </summary>
+        internal static string LogOffFailed {
+            get {
+                return ResourceManager.GetString("LogOffFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Network Connection Type.
+        /// </summary>
+        internal static string NetworkConnectionType {
+            get {
+                return ResourceManager.GetString("NetworkConnectionType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connection speed the RDP client reports to the server. With any fixed type the server uses this connection's appearance settings (colors, wallpaper, themes, font smoothing, desktop composition and the other visual options). With "Detect connection quality automatically" the server measures the network and chooses the visual experience itself, ignoring those settings..
+        /// </summary>
+        internal static string PropertyDescriptionNetworkConnectionType {
+            get {
+                return ResourceManager.GetString("PropertyDescriptionNetworkConnectionType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modem (56 Kbps).
+        /// </summary>
+        internal static string RdpNetworkModem {
+            get {
+                return ResourceManager.GetString("RdpNetworkModem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Low-speed broadband (256 Kbps - 2 Mbps).
+        /// </summary>
+        internal static string RdpNetworkBroadbandLow {
+            get {
+                return ResourceManager.GetString("RdpNetworkBroadbandLow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Satellite (2 Mbps - 16 Mbps with high latency).
+        /// </summary>
+        internal static string RdpNetworkSatellite {
+            get {
+                return ResourceManager.GetString("RdpNetworkSatellite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to High-speed broadband (2 Mbps - 10 Mbps).
+        /// </summary>
+        internal static string RdpNetworkBroadbandHigh {
+            get {
+                return ResourceManager.GetString("RdpNetworkBroadbandHigh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WAN (10 Mbps or higher with high latency).
+        /// </summary>
+        internal static string RdpNetworkWan {
+            get {
+                return ResourceManager.GetString("RdpNetworkWan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to LAN (10 Mbps or higher).
+        /// </summary>
+        internal static string RdpNetworkLan {
+            get {
+                return ResourceManager.GetString("RdpNetworkLan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Detect connection quality automatically.
+        /// </summary>
+        internal static string RdpNetworkAutoDetect {
+            get {
+                return ResourceManager.GetString("RdpNetworkAutoDetect", resourceCulture);
             }
         }
     }

@@ -109,13 +109,25 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Colors16Bit")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Colors32Bit")]
         public string ConDefaultColors {
             get {
                 return ((string)(this["ConDefaultColors"]));
             }
             set {
                 this["ConDefaultColors"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Modem")]
+        public string ConDefaultNetworkConnectionType {
+            get {
+                return ((string)(this["ConDefaultNetworkConnectionType"]));
+            }
+            set {
+                this["ConDefaultNetworkConnectionType"] = value;
             }
         }
         
@@ -169,10 +181,10 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool ConDefaultRedirectDiskDrives {
+        [global::System.Configuration.DefaultSettingValueAttribute("None")]
+        public string ConDefaultRedirectDiskDrives {
             get {
-                return ((bool)(this["ConDefaultRedirectDiskDrives"]));
+                return ((string)(this["ConDefaultRedirectDiskDrives"]));
             }
             set {
                 this["ConDefaultRedirectDiskDrives"] = value;
@@ -224,6 +236,18 @@ namespace mRemoteNG.Properties {
             }
             set {
                 this["ConDefaultRedirectSmartCards"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool ConDefaultRedirectWebAuthn {
+            get {
+                return ((bool)(this["ConDefaultRedirectWebAuthn"]));
+            }
+            set {
+                this["ConDefaultRedirectWebAuthn"] = value;
             }
         }
         
@@ -356,6 +380,18 @@ namespace mRemoteNG.Properties {
             }
             set {
                 this["InhDefaultColors"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultNetworkConnectionType {
+            get {
+                return ((bool)(this["InhDefaultNetworkConnectionType"]));
+            }
+            set {
+                this["InhDefaultNetworkConnectionType"] = value;
             }
         }
         
@@ -536,6 +572,18 @@ namespace mRemoteNG.Properties {
             }
             set {
                 this["InhDefaultRedirectSmartCards"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultRedirectWebAuthn {
+            get {
+                return ((bool)(this["InhDefaultRedirectWebAuthn"]));
+            }
+            set {
+                this["InhDefaultRedirectWebAuthn"] = value;
             }
         }
         
@@ -949,7 +997,7 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("NoAuth")]
+        [global::System.Configuration.DefaultSettingValueAttribute("WarnOnFailedAuth")]
         public string ConDefaultRDPAuthenticationLevel {
             get {
                 return ((string)(this["ConDefaultRDPAuthenticationLevel"]));
@@ -1285,7 +1333,7 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool ConDefaultEnableFontSmoothing {
             get {
                 return ((bool)(this["ConDefaultEnableFontSmoothing"]));
@@ -2483,6 +2531,162 @@ namespace mRemoteNG.Properties {
             }
             set {
                 this["PluginPanelAssignments"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string ConDefaultColor {
+            get {
+                return ((string)(this["ConDefaultColor"]));
+            }
+            set {
+                this["ConDefaultColor"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string ConDefaultTabColor {
+            get {
+                return ((string)(this["ConDefaultTabColor"]));
+            }
+            set {
+                this["ConDefaultTabColor"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("None")]
+        public string ConDefaultConnectionFrameColor {
+            get {
+                return ((string)(this["ConDefaultConnectionFrameColor"]));
+            }
+            set {
+                this["ConDefaultConnectionFrameColor"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string ConDefaultVaultOpenbaoMount {
+            get {
+                return ((string)(this["ConDefaultVaultOpenbaoMount"]));
+            }
+            set {
+                this["ConDefaultVaultOpenbaoMount"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string ConDefaultVaultOpenbaoRole {
+            get {
+                return ((string)(this["ConDefaultVaultOpenbaoRole"]));
+            }
+            set {
+                this["ConDefaultVaultOpenbaoRole"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Kv")]
+        public string ConDefaultVaultOpenbaoSecretEngine {
+            get {
+                return ((string)(this["ConDefaultVaultOpenbaoSecretEngine"]));
+            }
+            set {
+                this["ConDefaultVaultOpenbaoSecretEngine"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultColor {
+            get {
+                return ((bool)(this["InhDefaultColor"]));
+            }
+            set {
+                this["InhDefaultColor"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultTabColor {
+            get {
+                return ((bool)(this["InhDefaultTabColor"]));
+            }
+            set {
+                this["InhDefaultTabColor"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultConnectionFrameColor {
+            get {
+                return ((bool)(this["InhDefaultConnectionFrameColor"]));
+            }
+            set {
+                this["InhDefaultConnectionFrameColor"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultRDGatewayAccessToken {
+            get {
+                return ((bool)(this["InhDefaultRDGatewayAccessToken"]));
+            }
+            set {
+                this["InhDefaultRDGatewayAccessToken"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultRDGatewayExternalCredentialProvider {
+            get {
+                return ((bool)(this["InhDefaultRDGatewayExternalCredentialProvider"]));
+            }
+            set {
+                this["InhDefaultRDGatewayExternalCredentialProvider"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultRDGatewayUserViaAPI {
+            get {
+                return ((bool)(this["InhDefaultRDGatewayUserViaAPI"]));
+            }
+            set {
+                this["InhDefaultRDGatewayUserViaAPI"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultRedirectDiskDrivesCustom {
+            get {
+                return ((bool)(this["InhDefaultRedirectDiskDrivesCustom"]));
+            }
+            set {
+                this["InhDefaultRedirectDiskDrivesCustom"] = value;
             }
         }
     }

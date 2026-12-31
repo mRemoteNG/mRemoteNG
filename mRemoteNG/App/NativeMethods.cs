@@ -21,6 +21,19 @@ namespace mRemoteNG.App
         [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         internal static extern IntPtr CreatePopupMenu();
 
+        /// <summary>
+        /// The virtual key (low byte) and Shift/Ctrl/Alt state (high byte) that type
+        /// <paramref name="ch"/> on keyboard layout <paramref name="dwhkl"/>; -1 if it can't be typed.
+        /// </summary>
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        internal static extern short VkKeyScanEx(char ch, IntPtr dwhkl);
+
+        /// <summary>Translates between virtual keys and scan codes on keyboard layout <paramref name="dwhkl"/>.</summary>
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        internal static extern uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
+
+        internal const uint MAPVK_VK_TO_VSC = 0;
+
         [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         internal static extern IntPtr FindWindowEx(IntPtr parentHandle,
                                                    IntPtr childAfter,
@@ -592,6 +605,8 @@ namespace mRemoteNG.App
         public const uint ECM_FIRST = 0x1500;
         public const uint EM_SETCUEBANNER = ECM_FIRST + 1;
         public const uint EM_GETCUEBANNER = ECM_FIRST + 2;
+        public const uint EM_SETMARGINS = 0xD3;
+        public const int EC_RIGHTMARGIN = 0x2;
 
         #endregion
 

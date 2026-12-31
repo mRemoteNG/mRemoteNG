@@ -9641,7 +9641,10 @@ namespace BrightIdeasSoftware
             Color backColor = olvi.BackColor;
             Color foreColor = olvi.ForeColor;
             Font font = olvi.Font;
-            foreach (OLVListSubItem subitem in olvi.SubItems)
+            // Not every cell is an OLVListSubItem: a row made when the list has no columns, as happens while it
+            // is being disposed and Windows asks for a row (for instance for an accessibility client), keeps the
+            // plain cell that every ListViewItem starts with. Only properties of the base type are set here.
+            foreach (ListViewItem.ListViewSubItem subitem in olvi.SubItems)
             {
                 subitem.BackColor = backColor;
                 subitem.ForeColor = foreColor;

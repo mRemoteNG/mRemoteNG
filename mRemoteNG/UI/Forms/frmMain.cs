@@ -9,6 +9,7 @@ using mRemoteNG.Config.DataProviders;
 using mRemoteNG.Config.Putty;
 using mRemoteNG.Config.Settings;
 using mRemoteNG.Connection;
+using mRemoteNG.Connection.Protocol.RDP;
 using mRemoteNG.Messages;
 using mRemoteNG.Messages.MessageWriters;
 using mRemoteNG.Themes;
@@ -35,6 +36,7 @@ using System.Linq;
 using mRemoteNG.Resources.Language;
 using System.Runtime.Versioning;
 using mRemoteNG.Config.Settings.Registry;
+using mRemoteNG.Security;
 using System.Threading; // ADDED
 #endregion
 
@@ -49,7 +51,23 @@ namespace mRemoteNG.UI.Forms
         private static readonly Lazy<FrmMain> s_default =
             new(InitializeOnSta, LazyThreadSafetyMode.ExecutionAndPublication);
 
-        public static FrmMain Default => s_default.Value;
+        public static FrmMain Default => GetDefault();
+
+        // The thread is checked before the Lazy runs. In ExecutionAndPublication mode a Lazy keeps
+        // the exception its factory throws, so one call from the wrong thread would otherwise
+        // leave FrmMain.Default failing for the rest of the process, whatever thread asks next.
+        private static FrmMain GetDefault()
+        {
+            if (!s_default.IsValueCreated && !CanBeCreatedOnThisThread())
+                throw new ThreadStateException("FrmMain must be created on an STA thread.");
+            return s_default.Value;
+        }
+
+        private static bool CanBeCreatedOnThisThread()
+        {
+            return Thread.CurrentThread.GetApartmentState() == ApartmentState.STA ||
+                   SynchronizationContext.Current is WindowsFormsSynchronizationContext;
+        }
 
         public static bool IsCreated => s_default.IsValueCreated;
 
@@ -84,6 +102,8 @@ namespace mRemoteNG.UI.Forms
         private readonly IList<IMessageWriter> _messageWriters = [];
         private readonly ThemeManager _themeManager;
         private readonly FileBackupPruner _backupPruner = new();
+        private MainMenuTabStripHost _menuTabStripHost;
+        private bool _menuHiddenWithToolbars;
         public static FrmOptions OptionsForm;
 
         /// <summary>
@@ -104,6 +124,19 @@ namespace mRemoteNG.UI.Forms
             // Create a new instance
             OptionsForm = new FrmOptions();
             Logger.Instance.Log?.Debug("[FrmMain.RecreateOptionsForm] New OptionsForm created");
+        }
+
+        protected override bool ProcessCmdKey(ref System.Windows.Forms.Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Alt | Keys.Menu))
+            {
+                if (!msMain.Visible)
+                {
+                    msMain.Visible = true;
+                }
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         internal FullscreenHandler Fullscreen { get; set; }
@@ -210,18 +243,30 @@ namespace mRemoteNG.UI.Forms
 
             SettingsLoader settingsLoader = new(this, messageCollector, _quickConnectToolStrip, _externalToolsToolStrip, _multiSshToolStrip, msMain);
             settingsLoader.LoadSettings();
+            // A step of its own: LoadSettings stops at its first failure, and this must not depend on the rest.
+            OptionPasswords.ProtectStoredPasswords(messageCollector);
 
             MessageCollectorSetup.SetupMessageCollector(messageCollector, _messageWriters);
             MessageCollectorSetup.BuildMessageWritersFromSettings(_messageWriters);
+            _ = AppWindows.ErrorsForm.lvErrorCollector.Handle;
+            MessageCollectorSetup.WriteCollectedMessages(messageCollector, _messageWriters);
  
             Startup.Instance.InitializeProgram(messageCollector);
             Runtime.PluginService.LoadPlugins();
  
             SetMenuDependencies();
 
+            // Must be set before LoadPanelsFromXml(): on a first run with no saved pnlLayout.xml,
+            // LoadPanelsFromXml() falls back to SetDefaultLayout() -> EnsureGeneralPanel() ->
+            // PanelAdder.AddPanel(), which adds the new panel to Runtime.WindowList — a
+            // NullReferenceException if that list hasn't been created yet.
+            Runtime.WindowList = [];
+
             DockPanelLayoutLoader uiLoader = new(this, messageCollector);
             uiLoader.LoadPanelsFromXml();
 
+            _menuTabStripHost = new MainMenuTabStripHost(pnlDock, msMain, tsContainer.TopToolStripPanel,
+                                                         () => Properties.Settings.Default.LockToolbars);
             LockToolbarPositions(Properties.Settings.Default.LockToolbars);
             Properties.Settings.Default.PropertyChanged += OnApplicationSettingChanged;
 
@@ -229,8 +274,6 @@ namespace mRemoteNG.UI.Forms
             ProgramRoot.UiCultureChanged += OnUiCultureChanged;
 
             _fpChainedWindowHandle = NativeMethods.SetClipboardViewer(Handle);
-
-            Runtime.WindowList = [];
 
             if (Properties.App.Default.ResetPanels)
                 SetDefaultLayout();
@@ -276,6 +319,7 @@ namespace mRemoteNG.UI.Forms
 
             EnsureGeneralPanel();
             ShowHidePanelTabs();
+            ApplyMenuInPanelTabRow();
 
             if (!Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp)
             {
@@ -315,6 +359,7 @@ namespace mRemoteNG.UI.Forms
             UpdateWindowTitle();
             AppWindows.TreeForm?.RefreshUiLanguage();
             AppWindows.ConfigForm?.RefreshUiLanguage();
+            AppWindows.ExistingSearchForm?.RefreshUiLanguage();
             AppWindows.ErrorsForm?.RefreshUiLanguage();
             AppWindows.UpdateForm?.RefreshUiLanguage();
             AppWindows.OptionsFormWindow?.RefreshUiLanguage();
@@ -352,6 +397,22 @@ namespace mRemoteNG.UI.Forms
             {
                 toolbar.GripStyle = shouldBeLocked ? ToolStripGripStyle.Hidden : ToolStripGripStyle.Visible;
             }
+
+            // The menu has no grip while it sits in the panel tab row.
+            _menuTabStripHost?.ApplyGripStyle();
+        }
+
+        /// <summary>
+        /// Shows the main menu in the panel tab row, or back in its own toolbar row, as the
+        /// "Show the main menu in the panel tab row" option says.
+        /// </summary>
+        public void ApplyMenuInPanelTabRow()
+        {
+            if (_menuTabStripHost == null)
+                return;
+
+            _menuTabStripHost.Enabled = Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow;
+            _menuTabStripHost.Update();
         }
 
         private void ConnectionsServiceOnConnectionsLoaded(object? sender, ConnectionsLoadedEventArgs connectionsLoadedEventArgs)
@@ -386,6 +447,47 @@ namespace mRemoteNG.UI.Forms
         {
             base.OnHandleCreated(e);
             _themeManager.ApplyThemeToTitleBar(this);
+            // The window may have been created on a monitor with another scale than the primary one.
+            UpdateDockPanelFonts();
+        }
+
+        // Moved to a monitor with another scale, or the scale of this monitor was changed.
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            UpdateDockPanelFonts(e.DeviceDpiNew);
+            base.OnDpiChanged(e);
+        }
+
+        /// <summary>
+        /// DockPanelSuite draws panel captions and tabs with a font it reads once, sized for
+        /// the primary monitor. Resize it for the monitor this window is on.
+        /// </summary>
+        private void UpdateDockPanelFonts(int? dpi = null)
+        {
+            try
+            {
+                if (pnlDock == null) return;
+
+                // Each panel of connections has a dock panel of its own for its tabs.
+                List<DockPanel> dockPanels = [pnlDock];
+                dockPanels.AddRange(pnlDock.Contents.OfType<ConnectionWindow>()
+                                           .Where(window => !window.IsDisposed && window.connDock != null)
+                                           .Select(window => window.connDock));
+
+                int targetDpi = dpi ?? DeviceDpi;
+                bool changed = false;
+                foreach (DockPanel dockPanel in dockPanels)
+                    changed |= DockPanelDpiFonts.ApplyTo(dockPanel.Theme, targetDpi);
+
+                if (!changed) return;
+
+                foreach (DockPanel dockPanel in dockPanels)
+                    DockPanelDpiFonts.Relayout(dockPanel);
+            }
+            catch (Exception ex)
+            {
+                Runtime.MessageCollector.AddExceptionStackTrace("Error scaling the dock panel fonts", ex, MessageClass.WarningMsg);
+            }
         }
 
         //Theming support
@@ -396,6 +498,7 @@ namespace mRemoteNG.UI.Forms
             if (!_themeManager.ThemingActive)
             {
                 pnlDock.Theme = _themeManager.DefaultTheme.Theme;
+                UpdateDockPanelFonts();
                 return;
             }
 
@@ -409,6 +512,8 @@ namespace mRemoteNG.UI.Forms
             {
                 // intentionally ignore exception
             }
+
+            UpdateDockPanelFonts();
 
             // Persist settings when rebuilding UI
             try
@@ -431,6 +536,9 @@ namespace mRemoteNG.UI.Forms
 
         private async void FrmMain_Shown(object sender, EventArgs e)
         {
+            // The menu only reports itself visible once the form is, so place it now.
+            ApplyMenuInPanelTabRow();
+
             // Bring the main window to the front before showing any startup dialogs.
             Activate();
             BringToFront();
@@ -529,23 +637,9 @@ namespace mRemoteNG.UI.Forms
 
             if (!(Runtime.WindowList == null || Runtime.WindowList.Count == 0))
             {
-                int openConnections = 0;
-                if (pnlDock.Contents.Count > 0)
-                {
-                    foreach (IDockContent dc in pnlDock.Contents)
-                    {
-                        if (dc is not ConnectionWindow cw) continue;
-                        if (cw.Controls.Count < 1) continue;
-                        if (cw.Controls[0] is not DockPanel dp) continue;
-                        if (dp.Contents.Count > 0)
-                            openConnections += dp.Contents.Count;
-                    }
-                }
+                int openConnections = CountOpenConnections(pnlDock.Contents);
 
-                if (openConnections > 0 &&
-                    (Properties.Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.All |
-                     (Properties.Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.Multiple &
-                      openConnections > 1) || Properties.Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.Exit))
+                if (ShouldConfirmExit(Properties.Settings.Default.ConfirmCloseConnection, openConnections))
                 {
                     DialogResult result = CTaskDialog.MessageBox(this, Application.ProductName, Language.ConfirmExitMainInstruction, "", "", "", Language.CheckboxDoNotShowThisMessageAgain, ETaskDialogButtons.YesNo, ESysIcons.Question, ESysIcons.Question);
                     if (CTaskDialog.VerificationChecked)
@@ -559,6 +653,13 @@ namespace mRemoteNG.UI.Forms
                         return;
                     }
                 }
+            }
+
+            // Changed options would otherwise be lost without a question (#3249)
+            if (AppWindows.OptionsFormWindow?.ConfirmUnsavedChanges() == false)
+            {
+                e.Cancel = true;
+                return;
             }
 
             ProgramRoot.UiCultureChanged -= OnUiCultureChanged;
@@ -582,6 +683,35 @@ namespace mRemoteNG.UI.Forms
             Shutdown.StartUpdate();
 
             Debug.Print("[END] - " + Convert.ToString(DateTime.Now, CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>
+        /// Counts the connection tabs in the connection panels. Other documents, like the
+        /// Options window, are shown in the same panel and stay there when hidden.
+        /// </summary>
+        internal static int CountOpenConnections(IEnumerable<IDockContent> panels)
+        {
+            int openConnections = 0;
+            foreach (IDockContent dc in panels)
+            {
+                if (dc is not ConnectionWindow cw) continue;
+                if (cw.Controls.Count < 1) continue;
+                if (cw.Controls[0] is not DockPanel dp) continue;
+                openConnections += dp.Contents.OfType<ConnectionTab>().Count();
+            }
+            return openConnections;
+        }
+
+        internal static bool ShouldConfirmExit(int confirmCloseConnection, int openConnections)
+        {
+            if (openConnections < 1) return false;
+
+            return confirmCloseConnection switch
+            {
+                (int)ConfirmCloseEnum.All or (int)ConfirmCloseEnum.Exit => true,
+                (int)ConfirmCloseEnum.Multiple => openConnections > 1,
+                _ => false
+            };
         }
 
         #endregion
@@ -643,6 +773,18 @@ namespace mRemoteNG.UI.Forms
                         _inMouseActivate = false;
                         break;
                     case NativeMethods.WM_ACTIVATE:
+                        if (NativeMethods.LOWORD(m.WParam) != NativeMethods.WA_INACTIVE)
+                        {
+                            // Activating this form raises it and its owned windows (e.g. floating panels),
+                            // which can cover full screen RDP sessions on other monitors. Wait until
+                            // activation has finished, then put those sessions back on top.
+                            BeginInvoke(new MethodInvoker(() =>
+                            {
+                                if (!IsDisposed && NativeMethods.GetForegroundWindow() == Handle)
+                                    RdpFullscreenZOrder.RaiseFullscreenWindowsOnOtherScreens(this);
+                            }));
+                        }
+
                         // Only handle this msg if it was triggered by a click
                         if (NativeMethods.LOWORD(m.WParam) == NativeMethods.WA_CLICKACTIVE)
                         {
@@ -870,6 +1012,9 @@ namespace mRemoteNG.UI.Forms
             AppWindows.ConfigForm.Activate();
             AppWindows.ErrorsForm.Show(pnlDock, DockState.DockBottomAutoHide);
             viewMenu._mMenViewErrorsAndInfos.Checked = true;
+            // The default layout keeps the search bar in the Connections window
+            if (AppWindows.ExistingSearchForm?.IsShowing == true)
+                AppWindows.ExistingSearchForm.Hide();
 
             ShowFileMenu();
 
@@ -879,12 +1024,14 @@ namespace mRemoteNG.UI.Forms
 
         public void ShowFileMenu()
         {
+            _menuHiddenWithToolbars = false;
             msMain.Visible = true;
             viewMenu._mMenViewFileMenu.Checked = true;
         }
 
         public void HideFileMenu()
         {
+            _menuHiddenWithToolbars = false;
             msMain.Visible = false;
             viewMenu._mMenViewFileMenu.Checked = false;
             MessageBox.Show(Language.FileMenuWillBeHiddenNow, string.Empty, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -973,7 +1120,25 @@ namespace mRemoteNG.UI.Forms
             pnlDock.Visible = true;
         }
 
-        public void ShowHideMenu() => tsContainer.TopToolStripPanelVisible = !tsContainer.TopToolStripPanelVisible;
+        public void ShowHideMenu()
+        {
+            bool show = !tsContainer.TopToolStripPanelVisible;
+            tsContainer.TopToolStripPanelVisible = show;
+
+            // In the panel tab row the menu is outside the toolbar panel, so hide it on its own.
+            // Remember that, so it comes back even if the option is turned off in the meantime,
+            // and so a menu hidden with View > File Menu stays hidden.
+            if (!show && _menuTabStripHost is { Enabled: true } && msMain.Visible)
+            {
+                msMain.Visible = false;
+                _menuHiddenWithToolbars = true;
+            }
+            else if (show && _menuHiddenWithToolbars)
+            {
+                msMain.Visible = true;
+                _menuHiddenWithToolbars = false;
+            }
+        }
 
         #endregion
 

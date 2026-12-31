@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reflection;
 using mRemoteNG.App;
 using mRemoteNG.Connection.Protocol;
-using mRemoteNG.Connection.Protocol.ARD;
 using mRemoteNG.Connection.Protocol.Http;
 using mRemoteNG.Connection.Protocol.PowerShell;
 using mRemoteNG.Connection.Protocol.Terminal;
@@ -42,6 +41,17 @@ namespace mRemoteNG.Connection
             set => _inheritance = _inheritance.Parent != this
                 ? _inheritance.Clone(this)
                 : value;
+        }
+
+        /// <summary>
+        /// Tells the listeners of <see cref="AbstractConnectionRecord.PropertyChanged"/>, such as the save
+        /// after every edit, that the inheritance settings of this connection changed.
+        /// <see cref="ConnectionInfoInheritance"/> raises no events of its own, so whoever changes those
+        /// settings calls this once the change is done.
+        /// </summary>
+        public void RaiseInheritanceChanged()
+        {
+            RaisePropertyChangedEvent(this, new PropertyChangedEventArgs(nameof(Inheritance)));
         }
 
         [Browsable(false)] public ProtocolList OpenConnections { get; protected set; }
@@ -320,7 +330,7 @@ namespace mRemoteNG.Connection
                     case ProtocolType.VNC:
                         return (int)ProtocolVNC.Defaults.Port;
                     case ProtocolType.ARD:
-                        return (int)ProtocolARD.Defaults.Port;
+                        return (int)ProtocolVNC.Defaults.Port;
                     case ProtocolType.SSH1:
                         return (int)ProtocolSSH1.Defaults.Port;
                     case ProtocolType.SSH2:
@@ -421,6 +431,10 @@ namespace mRemoteNG.Connection
                 : RDPResolutions.SmartSize;
             AutomaticResize = Settings.Default.ConDefaultAutomaticResize;
             Colors = (RDPColors)Enum.Parse(typeof(RDPColors), Settings.Default.ConDefaultColors);
+            NetworkConnectionType = Enum.TryParse(Settings.Default.ConDefaultNetworkConnectionType, out RdpNetworkConnectionType networkConnectionType)
+                                    && Enum.IsDefined(networkConnectionType)
+                ? networkConnectionType
+                : RdpNetworkConnectionType.Modem;
             CacheBitmaps = Settings.Default.ConDefaultCacheBitmaps;
             DisplayWallpaper = Settings.Default.ConDefaultDisplayWallpaper;
             DisplayThemes = Settings.Default.ConDefaultDisplayThemes;
@@ -435,14 +449,13 @@ namespace mRemoteNG.Connection
         private void SetRedirectDefaults()
         {
             RedirectKeys = Settings.Default.ConDefaultRedirectKeys;
-            RedirectDiskDrives = Settings.Default.ConDefaultRedirectDiskDrives 
-                ? RDPDiskDrives.All 
-                : RDPDiskDrives.None;
+            RedirectDiskDrives = RdpDiskDrivesSetting.Parse(Settings.Default.ConDefaultRedirectDiskDrives);
             RedirectDiskDrivesCustom = Settings.Default.ConDefaultRedirectDiskDrivesCustom;
             RedirectPrinters = Settings.Default.ConDefaultRedirectPrinters;
             RedirectClipboard = Settings.Default.ConDefaultRedirectClipboard;
             RedirectPorts = Settings.Default.ConDefaultRedirectPorts;
             RedirectSmartCards = Settings.Default.ConDefaultRedirectSmartCards;
+            RedirectWebAuthn = Settings.Default.ConDefaultRedirectWebAuthn;
             RedirectAudioCapture = Settings.Default.ConDefaultRedirectAudioCapture;
             RedirectSound = (RDPSounds)Enum.Parse(typeof(RDPSounds), Settings.Default.ConDefaultRedirectSound);
             SoundQuality = (RDPSoundQuality)Enum.Parse(typeof(RDPSoundQuality), Settings.Default.ConDefaultSoundQuality);

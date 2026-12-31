@@ -2,7 +2,6 @@
 using mRemoteNG.Messages;
 using mRemoteNG.Resources.Language;
 using mRemoteNG.Security;
-using mRemoteNG.Security.SymmetricEncryption;
 using mRemoteNG.Tools;
 using mRemoteNG.Tools.Cmdline;
 using mRemoteNG.Tree.Root;
@@ -27,13 +26,15 @@ using System.Windows.Forms;
 namespace mRemoteNG.Connection.Protocol
 {
     [SupportedOSPlatform("windows")]
-    public class PuttyBase : ProtocolBase
+    public class PuttyBase : ProtocolBase, ISupportsLogOff
     {
         private const int IDM_RECONF = 0x50; // PuTTY Settings Menu ID
         private bool _isPuttyNg;
         private readonly DisplayProperties _display = new();
         private Panel? _puttyContainerPanel; // Panel to hold PuTTY with margins
         private string? _temporaryPrivateKeyPath;
+        // Read from 1Password by ReadExternalCredentialsAsync, and used once by Connect
+        private ExternalConnectors.OP.OnePasswordRead _onePasswordRead;
 
         #region Public Properties
 
@@ -48,6 +49,28 @@ namespace mRemoteNG.Connection.Protocol
         public static string? PuttyPath { get; set; }
 
         public bool Focused => NativeMethods.GetForegroundWindow() == PuttyHandle;
+
+        /// <summary>
+        /// SSH, Telnet and rlogin end in a login shell, which "exit" logs off. Raw and serial
+        /// connections have no shell of their own to end, so they don't offer log off.
+        /// </summary>
+        public bool CanLogOff => PuttyHandle != IntPtr.Zero && PuttyProtocol is Putty_Protocol.ssh or Putty_Protocol.telnet or Putty_Protocol.rlogin;
+
+        /// <summary>
+        /// Logs off by typing "exit" and Enter into the shell, the same way the opening command
+        /// is typed after connecting. When the shell ends, PuTTY closes the connection and the tab.
+        /// "exit" reaches whatever runs in the foreground: inside a nested shell (sudo -s, su) it
+        /// only leaves that shell, and inside an editor it would be typed as text.
+        /// </summary>
+        public Task LogOffAsync()
+        {
+            if (!CanLogOff)
+                return Task.CompletedTask;
+
+            NativeMethods.SetForegroundWindow(PuttyHandle);
+            SendKeys.SendWait("exit\n");
+            return Task.CompletedTask;
+        }
 
         #endregion
 
@@ -346,11 +369,11 @@ namespace mRemoteNG.Connection.Protocol
 
         internal static string CreateSecretPipeName() => $"mRemoteNGSecretPipe{Guid.NewGuid():N}";
 
-        private static async Task ServePasswordAsync(string pipeName, string password)
+        internal static async Task ServePasswordAsync(string pipeName, string password, TimeSpan timeout)
         {
             try
             {
-                using CancellationTokenSource cts = new(PasswordPipeTimeout);
+                using CancellationTokenSource cts = new(timeout);
                 using NamedPipeServerStream server = CreatePipeServer(pipeName);
                 await server.WaitForConnectionAsync(cts.Token).ConfigureAwait(false);
                 using StreamWriter writer = new(server);
@@ -359,12 +382,24 @@ namespace mRemoteNG.Connection.Protocol
             }
             catch (OperationCanceledException)
             {
-                Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, "PuTTY did not read the password pipe in time; the password was not sent.", true);
+                Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, Language.PuttyPasswordPipeTimedOut, true);
             }
             catch (Exception ex)
             {
-                Runtime.MessageCollector.AddExceptionMessage("Error serving the password pipe to PuTTY", ex, MessageClass.WarningMsg, false);
+                Runtime.MessageCollector.AddExceptionMessage(Language.PuttyPasswordPipeFailed, ex, MessageClass.WarningMsg, false);
             }
+        }
+
+        /// <summary>
+        /// Reads from 1Password the item that <see cref="Connect"/> will ask for, under the same conditions, so
+        /// that the UI thread is not blocked while op waits (#3628).
+        /// </summary>
+        public override async Task ReadExternalCredentialsAsync(ConnectionInfo info)
+        {
+            if (info is PuttySessionInfo || PuttyProtocol != Putty_Protocol.ssh) return;
+            if (info.ExternalCredentialProvider != ExternalCredentialProvider.OnePassword) return;
+
+            _onePasswordRead = await ExternalConnectors.OP.OnePasswordCli.ReadPasswordAsync($"{info.UserViaAPI}");
         }
 
         public override bool Connect()
@@ -442,7 +477,10 @@ namespace mRemoteNG.Connection.Protocol
                         else if (InterfaceControl.Info?.ExternalCredentialProvider == ExternalCredentialProvider.OnePassword) {
                             try
                             {
-                                ExternalConnectors.OP.OnePasswordCli.ReadPassword($"{UserViaAPI}", out username, out password, out _, out privatekey);
+                                string domain = "";
+                                ExternalConnectors.OP.OnePasswordRead readAhead = _onePasswordRead;
+                                _onePasswordRead = null;
+                                ExternalConnectors.OP.OnePasswordCli.ReadPassword(readAhead, $"{UserViaAPI}", ref username, ref password, ref domain, ref privatekey);
                             }
                             catch (ExternalConnectors.OP.OnePasswordCliException ex)
                             {
@@ -495,8 +533,7 @@ namespace mRemoteNG.Connection.Protocol
                         {
                             if (Properties.OptionsCredentialsPage.Default.EmptyCredentials == "custom")
                             {
-                                LegacyRijndaelCryptographyProvider cryptographyProvider = new();
-                                password = cryptographyProvider.Decrypt(Properties.OptionsCredentialsPage.Default.DefaultPassword, Runtime.EncryptionKey);
+                                password = OptionPasswords.Unprotect(Properties.OptionsCredentialsPage.Default.DefaultPassword);
                             }
                         }
 
@@ -513,7 +550,7 @@ namespace mRemoteNG.Connection.Protocol
                             {
                                 string pipeName = CreateSecretPipeName();
                                 // write data to pipe; times out if PuTTY never connects
-                                _ = ServePasswordAsync(pipeName, password);
+                                _ = ServePasswordAsync(pipeName, password, PasswordPipeTimeout);
                                 // start putty with piped password
                                 arguments.Add("-pwfile", $"\\\\.\\PIPE\\{pipeName}");
                                 //arguments.Add("-pw", password);

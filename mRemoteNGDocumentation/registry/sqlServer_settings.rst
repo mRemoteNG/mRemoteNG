@@ -71,7 +71,8 @@ Specifies the password for accessing the SQL Server.
 - **Value Type:** ``REG_SZ``
 
 
-.. warning::
+.. note::
+  The value is a password encrypted for this computer, see :ref:`Encrypted Passwords <registry_encrypted_passwords>`.
   Plain-text passwords are not supported.
 
 
@@ -80,6 +81,20 @@ SQL Read Only
 Specifies whether the SQL connection is read-only.
 
 - **Value Name:** ``SQLReadOnly``
+- **Value Type:** ``REG_SZ``
+- **Values:**
+
+  - Enable: ``true``
+  - Disable: ``false``
+
+
+SQL Trust Server Certificate
+----------------------------
+Specifies whether the SQL Server certificate is accepted without validation. Applies to Microsoft SQL Server
+connections, which are always encrypted. Enable it only for a server whose certificate this computer does not
+trust, such as a self-signed one.
+
+- **Value Name:** ``SQLTrustServerCertificate``
 - **Value Type:** ``REG_SZ``
 - **Values:**
 
@@ -100,6 +115,7 @@ Registry Template
     "UseSQLServer"="false"
     "SQLDatabaseName"=""
     "SQLReadOnly"="true"
+    "SQLTrustServerCertificate"="false"
     "SQLUser_"=""
     "SQLServerType_"="MSSQL"
     "SQLHost_"=""

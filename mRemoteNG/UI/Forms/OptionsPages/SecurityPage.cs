@@ -62,20 +62,40 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         public override void LoadSettings()
         {
             chkEncryptCompleteFile.Checked = Properties.OptionsSecurityPage.Default.EncryptCompleteConnectionsFile;
+            chkUseDpapiProtection.Checked = Properties.OptionsSecurityPage.Default.UseDpapiProtection;
             comboBoxEncryptionEngine.Text = Enum.GetName(typeof(BlockCipherEngines), Properties.OptionsSecurityPage.Default.EncryptionEngine);
-            comboBoxBlockCipher.Text =
-                Enum.GetName(typeof(BlockCipherModes), Properties.OptionsSecurityPage.Default.EncryptionBlockCipherMode);
-            // Settings saved by older versions can be below the new minimum; setting Value out of range throws
-            numberBoxKdfIterations.Value = Math.Clamp(Properties.OptionsSecurityPage.Default.EncryptionKeyDerivationIterations,
-                                                      numberBoxKdfIterations.Minimum, numberBoxKdfIterations.Maximum);
+            comboBoxBlockCipher.Text = Enum.GetName(typeof(BlockCipherModes), Properties.OptionsSecurityPage.Default.EncryptionBlockCipherMode);
+            numberBoxKdfIterations.Value = Properties.OptionsSecurityPage.Default.EncryptionKeyDerivationIterations;
+            UpdateCipherControlsEnabledState();
         }
 
         public override void SaveSettings()
         {
             Properties.OptionsSecurityPage.Default.EncryptCompleteConnectionsFile = chkEncryptCompleteFile.Checked;
+            Properties.OptionsSecurityPage.Default.UseDpapiProtection = chkUseDpapiProtection.Checked;
             Properties.OptionsSecurityPage.Default.EncryptionEngine = (BlockCipherEngines)comboBoxEncryptionEngine.SelectedItem;
             Properties.OptionsSecurityPage.Default.EncryptionBlockCipherMode = (BlockCipherModes)comboBoxBlockCipher.SelectedItem;
             Properties.OptionsSecurityPage.Default.EncryptionKeyDerivationIterations = (int)numberBoxKdfIterations.Value;
+        }
+
+        /// <summary>
+        /// The AES/Twofish/Serpent engine, cipher mode and KDF iteration controls configure a
+        /// password-derived key, which DPAPI protection doesn't use — disable them while DPAPI
+        /// protection is checked so the UI doesn't suggest they still apply.
+        /// </summary>
+        private void ChkUseDpapiProtection_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdateCipherControlsEnabledState();
+        }
+
+        private void UpdateCipherControlsEnabledState()
+        {
+            if (pageRegSettingsInstance?.EncryptionEngine.IsSet != true)
+                comboBoxEncryptionEngine.Enabled = !chkUseDpapiProtection.Checked;
+            if (pageRegSettingsInstance?.EncryptionBlockCipherMode.IsSet != true)
+                comboBoxBlockCipher.Enabled = !chkUseDpapiProtection.Checked;
+            if (pageRegSettingsInstance?.EncryptionKeyDerivationIterations.IsSet != true)
+                numberBoxKdfIterations.Enabled = !chkUseDpapiProtection.Checked;
         }
 
         public override void LoadRegistrySettings()
@@ -99,6 +119,9 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             if (pageRegSettingsInstance.EncryptCompleteConnectionsFile.IsSet)
                 DisableControl(chkEncryptCompleteFile);
 
+            if (pageRegSettingsInstance.UseDpapiProtection.IsSet)
+                DisableControl(chkUseDpapiProtection);
+
             if (pageRegSettingsInstance.EncryptionEngine.IsSet)
                 DisableControl(comboBoxEncryptionEngine);
 
@@ -115,6 +138,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         private bool ShowRegistrySettingsUsedInfo()
         {
             return pageRegSettingsInstance.EncryptCompleteConnectionsFile.IsSet
+                || pageRegSettingsInstance.UseDpapiProtection.IsSet
                 || pageRegSettingsInstance.EncryptionEngine.IsSet
                 || pageRegSettingsInstance.EncryptionBlockCipherMode.IsSet
                 || pageRegSettingsInstance.EncryptionKeyDerivationIterations.IsSet;
@@ -174,17 +198,21 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         {
             if (string.IsNullOrEmpty(txtPasswdGenerator.Text)) return;
 
-            var cryptographyProvider = new LegacyRijndaelCryptographyProvider();
-
             try
             {
-                // Encrypt and set the clipboard content
-                string encryptedText = cryptographyProvider.Encrypt(txtPasswdGenerator.Text, Runtime.EncryptionKey);
+                // Only this computer can decrypt the value; see OptionPasswords.ProtectForThisComputer.
+                string encryptedText = OptionPasswords.ProtectForThisComputer(txtPasswdGenerator.Text);
                 System.Windows.Clipboard.SetText(encryptedText);
             }
             catch (System.Runtime.InteropServices.COMException)
             {
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg, "Failed to set clipboard content. Please try again.");
+                return;
+            }
+            catch (System.Security.Cryptography.CryptographicException ex)
+            {
+                // DPAPI is not available in every logon session.
+                Runtime.MessageCollector.AddExceptionMessage("Failed to encrypt the password for this computer.", ex, Messages.MessageClass.ErrorMsg, false);
                 return;
             }
 

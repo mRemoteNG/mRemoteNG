@@ -96,6 +96,7 @@ namespace mRemoteNG.UI.Window
             cmenTabDuplicateTab.Click += (sender, args) => DuplicateTab();
             cmenTabReconnect.Click += (sender, args) => Reconnect();
             cmenTabDisconnect.Click += (sender, args) => CloseTabMenu();
+            cmenTabLogOff.Click += (sender, args) => SessionLogOff.Request(GetSelectedConnectionTab(), this);
             cmenTabMinimize.Click += (sender, args) => MinimizeTabMenu();
             cmenTabDisconnectOthers.Click += (sender, args) => CloseOtherTabs();
             cmenTabDisconnectOthersRight.Click += (sender, args) => CloseOtherTabsToTheRight();
@@ -213,10 +214,12 @@ namespace mRemoteNG.UI.Window
             List<InterfaceControl> controlList = new();
             try
             {
-                foreach (IDockContent dockContent in connDock.DocumentsToArray())
+                foreach (ConnectionTab tab in connDock.DocumentsToArray().OfType<ConnectionTab>())
                 {
-                    ConnectionTab tab = (ConnectionTab)dockContent;
-                    controlList.Add((InterfaceControl)tab.Tag);
+                    // Tag holds the ConnectionInfo until the protocol attaches its InterfaceControl.
+                    // Such a tab is still connecting or failed to connect: nothing to close or reconnect.
+                    if (tab.Tag is InterfaceControl interfaceControl)
+                        controlList.Add(interfaceControl);
                 }
 
                 foreach (InterfaceControl iControl in controlList)
@@ -244,11 +247,21 @@ namespace mRemoteNG.UI.Window
             UpdateHeaderStyling();
         }
 
+        // The tab font belongs to the theme, which is shared with the main window, so it
+        // follows the monitor the main window is on.
+        private void ScaleDockPanelFonts()
+        {
+            int dpi = FrmMain.IsCreated && !FrmMain.Default.IsDisposed ? FrmMain.Default.DeviceDpi : DeviceDpi;
+            if (DockPanelDpiFonts.ApplyTo(connDock.Theme, dpi))
+                DockPanelDpiFonts.Relayout(connDock);
+        }
+
         private new void ApplyTheme()
         {
             if (!ThemeManager.getInstance().ThemingActive)
             {
                 connDock.Theme = ThemeManager.getInstance().DefaultTheme.Theme;
+                ScaleDockPanelFonts();
                 return;
             }
 
@@ -261,6 +274,8 @@ namespace mRemoteNG.UI.Window
             {
                 Runtime.MessageCollector.AddExceptionMessage("UI.Window.ConnectionWindow.ApplyTheme() failed", ex);
             }
+
+            ScaleDockPanelFonts();
 
             _vsToolStripExtender = new VisualStudioToolStripExtender(components)
             {
@@ -290,6 +305,7 @@ namespace mRemoteNG.UI.Window
 
                         DockHandler.FloatPane.FloatWindow.ResizeBegin += Connection_ResizeBegin;
                         DockHandler.FloatPane.FloatWindow.ResizeEnd += Connection_ResizeEnd;
+                        DockHandler.FloatPane.FloatWindow.SizeChanged += FloatWindow_SizeChanged;
                         _floatHandlersAdded = true;
                         break;
                     }
@@ -299,6 +315,7 @@ namespace mRemoteNG.UI.Window
                         {
                             DockHandler.FloatPane.FloatWindow.ResizeBegin -= Connection_ResizeBegin;
                             DockHandler.FloatPane.FloatWindow.ResizeEnd -= Connection_ResizeEnd;
+                            DockHandler.FloatPane.FloatWindow.SizeChanged -= FloatWindow_SizeChanged;
                             _floatHandlersAdded = false;
                         }
 
@@ -326,6 +343,7 @@ namespace mRemoteNG.UI.Window
             cmenTabDuplicateTab.Text = Language.DuplicateTab;
             cmenTabReconnect.Text = Language.Reconnect;
             cmenTabDisconnect.Text = Language.Disconnect;
+            cmenTabLogOff.Text = Language.LogOff;
             cmenTabMinimize.Text = Language.MinimizeTab;
             cmenTabDisconnectOthers.Text = Language.DisconnectOthers;
             cmenTabDisconnectOthersRight.Text = Language.DisconnectOthersRight;
@@ -372,8 +390,7 @@ namespace mRemoteNG.UI.Window
             {
                 foreach (IDockContent dockContent in connDock.Documents.ToArray())
                 {
-                    ConnectionTab tabP = (ConnectionTab)dockContent;
-                    if (tabP.Tag == null) continue;
+                    if (dockContent is not ConnectionTab tabP || tabP.Tag == null) continue;
                     tabP.silentClose = true;
                     tabP.Close();
                 }
@@ -388,6 +405,7 @@ namespace mRemoteNG.UI.Window
 
         private void Connection_ResizeBegin(object sender, EventArgs e)
         {
+            _hostResizeInProgress = true;
             ResizeBegin?.Invoke(this, e);
         }
 
@@ -395,7 +413,32 @@ namespace mRemoteNG.UI.Window
 
         private void Connection_ResizeEnd(object sender, EventArgs e)
         {
+            _hostResizeInProgress = false;
             ResizeEnd?.Invoke(sender, e);
+
+            // Protocols follow the main window's ResizeEnd themselves. A floating panel is a separate
+            // top-level window, so tell the connections it hosts when it has finished resizing.
+            if (DockState == DockState.Float)
+                NotifyConnectionsOfHostResize((Form)sender, e);
+        }
+
+        private bool _hostResizeInProgress;
+
+        private void FloatWindow_SizeChanged(object sender, EventArgs e)
+        {
+            // Size changes that are not part of a user drag (maximize/restore, or code setting the
+            // floating window's bounds) never raise ResizeEnd, so treat each of them as finished.
+            if (!_hostResizeInProgress)
+                NotifyConnectionsOfHostResize((Form)sender, e);
+        }
+
+        private void NotifyConnectionsOfHostResize(Form host, EventArgs e)
+        {
+            foreach (IDockContent dockContent in connDock.DocumentsToArray())
+            {
+                if (dockContent is ConnectionTab { Tag: InterfaceControl interfaceControl })
+                    interfaceControl.Protocol?.HostResizeEnd(host, e);
+            }
         }
 
         internal void NavigateToNextTab()
@@ -544,6 +587,12 @@ namespace mRemoteNG.UI.Window
                 }
 
                 cmenTabPuttySettings.Visible = interfaceControl.Protocol is PuttyBase;
+
+                // Shown for every protocol that can log off (RDP; SSH, Telnet and rlogin through
+                // PuTTY), but only usable while there is a session to type into.
+                ConnectionTab selectedTab = GetSelectedConnectionTab();
+                cmenTabLogOff.Visible = SessionLogOff.SupportsLogOff(selectedTab);
+                cmenTabLogOff.Enabled = SessionLogOff.CanLogOff(selectedTab);
 
                 AddExternalApps();
             }
@@ -699,6 +748,21 @@ namespace mRemoteNG.UI.Window
             }
         }
 
+        public void EnterRdpFullscreen()
+        {
+            try
+            {
+                InterfaceControl interfaceControl = GetInterfaceControl();
+                if (interfaceControl?.Protocol is RdpProtocol rdp && !rdp.Fullscreen)
+                    rdp.ToggleFullscreen();
+            }
+            catch (Exception ex)
+            {
+                Runtime.MessageCollector.AddExceptionMessage("EnterRdpFullscreen (UI.Window.ConnectionWindow) failed",
+                                                             ex);
+            }
+        }
+
         private void ShowPuttySettingsDialog()
         {
             try
@@ -808,8 +872,8 @@ namespace mRemoteNG.UI.Window
 
             foreach (IDockContent dockContent in connDock.Documents.ToArray())
             {
-                ConnectionTab tab = (ConnectionTab)dockContent;
-                if (selectedTab != tab)
+                // Only connections are closed; the Options window and plugin windows stay open.
+                if (dockContent is ConnectionTab tab && selectedTab != tab)
                 {
                     tab.Close();
                 }
@@ -828,7 +892,7 @@ namespace mRemoteNG.UI.Window
                 List<ConnectionTab> connectionsToClose = new();
                 foreach (IDockContent dockContent in dockPane.Contents)
                 {
-                    ConnectionTab tab = (ConnectionTab)dockContent;
+                    if (dockContent is not ConnectionTab tab) continue;
                     if (pastTabToKeepAlive)
                         connectionsToClose.Add(tab);
 

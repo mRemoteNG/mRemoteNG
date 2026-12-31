@@ -95,6 +95,11 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
                             break;
                     }
                     break;
+                case "connection type":
+                    if (int.TryParse(value, out int connectionType) &&
+                        Enum.IsDefined(typeof(RdpNetworkConnectionType), connectionType))
+                        connectionInfo.NetworkConnectionType = (RdpNetworkConnectionType)connectionType;
+                    break;
                 case "bitmapcachepersistenable":
                     connectionInfo.CacheBitmaps = value == "1";
                     break;
@@ -141,6 +146,9 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
                     break;
                 case "redirectsmartcards":
                     connectionInfo.RedirectSmartCards = value == "1";
+                    break;
+                case "redirectwebauthn":
+                    connectionInfo.RedirectWebAuthn = value == "1";
                     break;
                 case "redirectdrives":
                     connectionInfo.RedirectDiskDrives = (value == "1" ? RDPDiskDrives.Local : RDPDiskDrives.None);

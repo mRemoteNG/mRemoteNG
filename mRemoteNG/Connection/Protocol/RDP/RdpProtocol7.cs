@@ -26,8 +26,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
                 RdpClient7.AdvancedSettings8.AudioQualityMode = (uint)connectionInfo.SoundQuality;
                 RdpClient7.AdvancedSettings8.AudioCaptureRedirectionMode = connectionInfo.RedirectAudioCapture;
-                // Let the client measure the link instead of assuming dial-up, which turned visual quality down on fast links
-                RdpClient7.AdvancedSettings8.NetworkConnectionType = (int)RdpNetworkConnectionType.AutoDetect;
+                // Any type but AutoDetect makes the server use this connection's performance flags (colors,
+                // wallpaper, font smoothing...); with AutoDetect the server measures the network and picks them
+                RdpClient7.AdvancedSettings8.NetworkConnectionType = (uint)GetNetworkConnectionType(connectionInfo);
 
                 SetUseRedirectionServerName();
 
@@ -61,6 +62,13 @@ namespace mRemoteNG.Connection.Protocol.RDP
             }
 
             return true;
+        }
+
+        internal static RdpNetworkConnectionType GetNetworkConnectionType(ConnectionInfo info)
+        {
+            return Enum.IsDefined(info.NetworkConnectionType)
+                ? info.NetworkConnectionType
+                : RdpNetworkConnectionType.Modem;
         }
 
         /// <summary>

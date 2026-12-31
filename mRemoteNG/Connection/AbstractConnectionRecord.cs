@@ -78,6 +78,7 @@ namespace mRemoteNG.Connection
         private RDPResolutions _resolution;
         private bool _automaticResize;
         private RDPColors _colors;
+        private RdpNetworkConnectionType _networkConnectionType;
         private bool _cacheBitmaps;
         private bool _displayWallpaper;
         private bool _displayThemes;
@@ -95,6 +96,7 @@ namespace mRemoteNG.Connection
         private bool _redirectClipboard;
         private bool _redirectPorts;
         private bool _redirectSmartCards;
+        private bool _redirectWebAuthn;
         private RDPSounds _redirectSound;
         private RDPSoundQuality _soundQuality;
         private bool _redirectAudioCapture;
@@ -206,7 +208,8 @@ namespace mRemoteNG.Connection
          AttributeUsedInAllProtocolsExcept()]
         public virtual string Hostname
         {
-            get => _hostname.Trim();
+            // A connection given no hostname, or a null one, reads as empty rather than throwing.
+            get => _hostname?.Trim() ?? "";
             set => SetField(ref _hostname, value?.Trim(), "Hostname");
         }
 
@@ -709,6 +712,17 @@ namespace mRemoteNG.Connection
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
+         LocalizedAttributes.LocalizedDisplayName(nameof(Language.NetworkConnectionType)),
+         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionNetworkConnectionType)),
+         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
+         AttributeUsedInProtocol(ProtocolType.RDP)]
+        public RdpNetworkConnectionType NetworkConnectionType
+        {
+            get => GetPropertyValue("NetworkConnectionType", _networkConnectionType);
+            set => SetField(ref _networkConnectionType, value, "NetworkConnectionType");
+        }
+
+        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.CacheBitmaps)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionCacheBitmaps)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
@@ -885,6 +899,17 @@ namespace mRemoteNG.Connection
         {
             get => GetPropertyValue("RedirectSmartCards", _redirectSmartCards);
             set => SetField(ref _redirectSmartCards, value, "RedirectSmartCards");
+        }
+
+        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
+         LocalizedAttributes.LocalizedDisplayName(nameof(Language.RedirectWebAuthn)),
+         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectWebAuthn)),
+         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
+         AttributeUsedInProtocol(ProtocolType.RDP)]
+        public bool RedirectWebAuthn
+        {
+            get => GetPropertyValue("RedirectWebAuthn", _redirectWebAuthn);
+            set => SetField(ref _redirectWebAuthn, value, "RedirectWebAuthn");
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
