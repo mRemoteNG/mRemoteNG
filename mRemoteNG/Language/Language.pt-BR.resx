@@ -264,6 +264,9 @@
   <data name="RDPGateway" xml:space="preserve">
     <value>Gateway RDP</value>
   </data>
+  <data name="RDPGateway" xml:space="preserve">
+    <value>RDP-Gateway</value>
+  </data>
   <data name="Miscellaneous" xml:space="preserve">
     <value>Diversos</value>
   </data>
