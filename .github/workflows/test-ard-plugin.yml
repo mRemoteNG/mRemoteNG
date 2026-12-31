@@ -6,7 +6,7 @@ on:
       - '.github/workflows/test-ard-plugin.yml'
       - 'Directory.Packages.props'
       - 'NuGet.Config'
-      - 'packages/VncSharpCore.2.0.0.nupkg'
+      - 'packages/VncSharpCore.2.1.0.nupkg'
       - 'mRemoteNG/**'
       - 'mRemoteNG.PluginContracts/**'
       - 'mRemoteNG.Plugins.ARD/**'
