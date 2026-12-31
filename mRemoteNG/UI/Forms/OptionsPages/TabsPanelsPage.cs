@@ -48,6 +48,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkCreateEmptyPanelOnStart.Text = Language.CreateEmptyPanelOnStartUp;
             chkBindConnectionsAndConfigPanels.Text = Language.BindConnectionsAndConfigPanels;
             chkSendToScreenRdpFullscreen.Text = Language.SendToScreenUsesRdpFullscreen;
+            chkShowMenuInPanelTabRow.Text = Language.ShowMenuInPanelTabRow;
             chkAskForPanelWhenNotSet.Text = Language.AskForPanelWhenNotSet;
             lblPanelName.Text = $@"{Language.PanelName}:";
 
@@ -81,6 +82,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkCreateEmptyPanelOnStart.Checked = Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp;
             chkBindConnectionsAndConfigPanels.Checked = Properties.OptionsTabsPanelsPage.Default.BindConnectionsAndConfigPanels;
             chkSendToScreenRdpFullscreen.Checked = Properties.OptionsTabsPanelsPage.Default.SendToScreenRdpFullscreen;
+            chkShowMenuInPanelTabRow.Checked = Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow;
             chkAskForPanelWhenNotSet.Checked = Properties.OptionsTabsPanelsPage.Default.AskForPanelWhenNotSet;
             txtBoxPanelName.Text = Properties.OptionsTabsPanelsPage.Default.StartUpPanelName;
             UpdatePanelNameTextBox();
@@ -115,6 +117,8 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp = chkCreateEmptyPanelOnStart.Checked;
             Properties.OptionsTabsPanelsPage.Default.BindConnectionsAndConfigPanels = chkBindConnectionsAndConfigPanels.Checked;
             Properties.OptionsTabsPanelsPage.Default.SendToScreenRdpFullscreen = chkSendToScreenRdpFullscreen.Checked;
+            Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow = chkShowMenuInPanelTabRow.Checked;
+            FrmMain.Default.BeginInvoke(new System.Windows.Forms.MethodInvoker(() => FrmMain.Default.ApplyMenuInPanelTabRow()));
             Properties.OptionsTabsPanelsPage.Default.StartUpPanelName = txtBoxPanelName.Text;
             Properties.OptionsTabsPanelsPage.Default.AskForPanelWhenNotSet = chkAskForPanelWhenNotSet.Checked;
         }

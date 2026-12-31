@@ -258,6 +258,7 @@ namespace mRemoteNGTests.UI.Window.ConfigWindowTests
                         nameof(ConnectionInfo.RDGatewayUsageMethod),
                         nameof(ConnectionInfo.Resolution),
                         nameof(ConnectionInfo.Colors),
+                        nameof(ConnectionInfo.NetworkConnectionType),
                         nameof(ConnectionInfo.CacheBitmaps),
                         nameof(ConnectionInfo.DisplayWallpaper),
                         nameof(ConnectionInfo.DisplayThemes),

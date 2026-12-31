@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Threading;
@@ -45,13 +46,45 @@ namespace mRemoteNG.Connection.Protocol.RDP
         // Read from 1Password by ReadExternalCredentialsAsync, and used once by SetCredentials and SetRdGateway
         private ExternalConnectors.OP.OnePasswordRead _onePasswordRead;
         private ExternalConnectors.OP.OnePasswordRead _onePasswordGatewayRead;
+        /// <summary>
+        /// The display scale, in percent, of the monitor the session is shown on. It is read again
+        /// on every resize, so a session moved to a monitor with a different scale gets that
+        /// monitor's scale with its new size.
+        /// </summary>
         protected uint DesktopScaleFactor =>
             Properties.OptionsAdvancedPage.Default.RdpSendDesktopScaleFactor
-                ? (uint)(_displayProperties.ResolutionScalingFactor.Width * 100)
+                ? GetDesktopScaleFactor()
                 : 100;
         protected readonly uint DeviceScaleFactor = 100;
         protected readonly uint Orientation = 0;
         private AxHost AxHost => (AxHost)Control;
+
+        private static readonly HashSet<RdpProtocol> LiveSessions = new();
+
+        /// <summary>
+        /// True if any open RDP session is currently showing in the ActiveX control's full screen window.
+        /// </summary>
+        internal static bool AnySessionInFullscreen()
+        {
+            RdpProtocol[] sessions;
+            lock (LiveSessions)
+                sessions = LiveSessions.ToArray();
+
+            foreach (RdpProtocol session in sessions)
+            {
+                try
+                {
+                    if (session._rdpClient != null && session._rdpClient.FullScreen)
+                        return true;
+                }
+                catch
+                {
+                    // the control may already be gone
+                }
+            }
+
+            return false;
+        }
 
 
         #region Properties
@@ -176,6 +209,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
                 SetRdpClientProperties();
 
+                lock (LiveSessions)
+                    LiveSessions.Add(this);
+
                 return true;
             }
             catch (Exception ex)
@@ -257,6 +293,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public override void Close()
         {
+            lock (LiveSessions)
+                LiveSessions.Remove(this);
+
             try
             {
                 if (_rdpClient != null)
@@ -411,6 +450,45 @@ namespace mRemoteNG.Connection.Protocol.RDP
         #endregion
 
         #region Private Methods
+
+        private uint GetDesktopScaleFactor()
+        {
+            // mRemoteNG is per-monitor DPI aware, so the scale of the session's own window is the one
+            // to send. The fallback (a new form's DPI) is the primary monitor's scale, which was always
+            // sent before: a session on a 100% monitor next to a 125% primary came out 25% too large.
+            int dpi = GetWindowDpi(InterfaceControl, Control, _frmMain);
+            return dpi > 0
+                ? ScaleFactorForDpi(dpi)
+                : (uint)(_displayProperties.ResolutionScalingFactor.Width * 100);
+        }
+
+        /// <summary>
+        /// The DPI of the first of <paramref name="windows"/> that has a window handle, or 0 if none has.
+        /// </summary>
+        internal static int GetWindowDpi(params Control[] windows)
+        {
+            foreach (Control window in windows)
+            {
+                if (window == null || window.IsDisposed || !window.IsHandleCreated) continue;
+
+                try
+                {
+                    uint dpi = GetDpiForWindow(window.Handle);
+                    if (dpi > 0) return (int)dpi;
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    return 0; // before Windows 10 1607
+                }
+            }
+
+            return 0;
+        }
+
+        internal static uint ScaleFactorForDpi(int dpi) => (uint)Math.Round(dpi * 100.0 / 96);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
 
         protected static class Versions
         {
@@ -1173,7 +1251,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public enum Defaults
         {
-            Colors = RDPColors.Colors16Bit,
+            Colors = RDPColors.Colors32Bit,
             Sounds = RDPSounds.DoNotPlay,
             Resolution = RDPResolutions.SmartSize,
             Port = 3389

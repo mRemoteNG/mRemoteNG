@@ -9,6 +9,7 @@ using mRemoteNG.Config.DataProviders;
 using mRemoteNG.Config.Putty;
 using mRemoteNG.Config.Settings;
 using mRemoteNG.Connection;
+using mRemoteNG.Connection.Protocol.RDP;
 using mRemoteNG.Messages;
 using mRemoteNG.Messages.MessageWriters;
 using mRemoteNG.Themes;
@@ -101,6 +102,8 @@ namespace mRemoteNG.UI.Forms
         private readonly IList<IMessageWriter> _messageWriters = [];
         private readonly ThemeManager _themeManager;
         private readonly FileBackupPruner _backupPruner = new();
+        private MainMenuTabStripHost _menuTabStripHost;
+        private bool _menuHiddenWithToolbars;
         public static FrmOptions OptionsForm;
 
         /// <summary>
@@ -262,6 +265,8 @@ namespace mRemoteNG.UI.Forms
             DockPanelLayoutLoader uiLoader = new(this, messageCollector);
             uiLoader.LoadPanelsFromXml();
 
+            _menuTabStripHost = new MainMenuTabStripHost(pnlDock, msMain, tsContainer.TopToolStripPanel,
+                                                         () => Properties.Settings.Default.LockToolbars);
             LockToolbarPositions(Properties.Settings.Default.LockToolbars);
             Properties.Settings.Default.PropertyChanged += OnApplicationSettingChanged;
 
@@ -314,6 +319,7 @@ namespace mRemoteNG.UI.Forms
 
             EnsureGeneralPanel();
             ShowHidePanelTabs();
+            ApplyMenuInPanelTabRow();
 
             if (!Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp)
             {
@@ -353,6 +359,7 @@ namespace mRemoteNG.UI.Forms
             UpdateWindowTitle();
             AppWindows.TreeForm?.RefreshUiLanguage();
             AppWindows.ConfigForm?.RefreshUiLanguage();
+            AppWindows.ExistingSearchForm?.RefreshUiLanguage();
             AppWindows.ErrorsForm?.RefreshUiLanguage();
             AppWindows.UpdateForm?.RefreshUiLanguage();
             AppWindows.OptionsFormWindow?.RefreshUiLanguage();
@@ -390,6 +397,22 @@ namespace mRemoteNG.UI.Forms
             {
                 toolbar.GripStyle = shouldBeLocked ? ToolStripGripStyle.Hidden : ToolStripGripStyle.Visible;
             }
+
+            // The menu has no grip while it sits in the panel tab row.
+            _menuTabStripHost?.ApplyGripStyle();
+        }
+
+        /// <summary>
+        /// Shows the main menu in the panel tab row, or back in its own toolbar row, as the
+        /// "Show the main menu in the panel tab row" option says.
+        /// </summary>
+        public void ApplyMenuInPanelTabRow()
+        {
+            if (_menuTabStripHost == null)
+                return;
+
+            _menuTabStripHost.Enabled = Properties.OptionsTabsPanelsPage.Default.ShowMenuInPanelTabRow;
+            _menuTabStripHost.Update();
         }
 
         private void ConnectionsServiceOnConnectionsLoaded(object? sender, ConnectionsLoadedEventArgs connectionsLoadedEventArgs)
@@ -424,6 +447,47 @@ namespace mRemoteNG.UI.Forms
         {
             base.OnHandleCreated(e);
             _themeManager.ApplyThemeToTitleBar(this);
+            // The window may have been created on a monitor with another scale than the primary one.
+            UpdateDockPanelFonts();
+        }
+
+        // Moved to a monitor with another scale, or the scale of this monitor was changed.
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            UpdateDockPanelFonts(e.DeviceDpiNew);
+            base.OnDpiChanged(e);
+        }
+
+        /// <summary>
+        /// DockPanelSuite draws panel captions and tabs with a font it reads once, sized for
+        /// the primary monitor. Resize it for the monitor this window is on.
+        /// </summary>
+        private void UpdateDockPanelFonts(int? dpi = null)
+        {
+            try
+            {
+                if (pnlDock == null) return;
+
+                // Each panel of connections has a dock panel of its own for its tabs.
+                List<DockPanel> dockPanels = [pnlDock];
+                dockPanels.AddRange(pnlDock.Contents.OfType<ConnectionWindow>()
+                                           .Where(window => !window.IsDisposed && window.connDock != null)
+                                           .Select(window => window.connDock));
+
+                int targetDpi = dpi ?? DeviceDpi;
+                bool changed = false;
+                foreach (DockPanel dockPanel in dockPanels)
+                    changed |= DockPanelDpiFonts.ApplyTo(dockPanel.Theme, targetDpi);
+
+                if (!changed) return;
+
+                foreach (DockPanel dockPanel in dockPanels)
+                    DockPanelDpiFonts.Relayout(dockPanel);
+            }
+            catch (Exception ex)
+            {
+                Runtime.MessageCollector.AddExceptionStackTrace("Error scaling the dock panel fonts", ex, MessageClass.WarningMsg);
+            }
         }
 
         //Theming support
@@ -434,6 +498,7 @@ namespace mRemoteNG.UI.Forms
             if (!_themeManager.ThemingActive)
             {
                 pnlDock.Theme = _themeManager.DefaultTheme.Theme;
+                UpdateDockPanelFonts();
                 return;
             }
 
@@ -447,6 +512,8 @@ namespace mRemoteNG.UI.Forms
             {
                 // intentionally ignore exception
             }
+
+            UpdateDockPanelFonts();
 
             // Persist settings when rebuilding UI
             try
@@ -469,6 +536,9 @@ namespace mRemoteNG.UI.Forms
 
         private async void FrmMain_Shown(object sender, EventArgs e)
         {
+            // The menu only reports itself visible once the form is, so place it now.
+            ApplyMenuInPanelTabRow();
+
             // Bring the main window to the front before showing any startup dialogs.
             Activate();
             BringToFront();
@@ -703,6 +773,18 @@ namespace mRemoteNG.UI.Forms
                         _inMouseActivate = false;
                         break;
                     case NativeMethods.WM_ACTIVATE:
+                        if (NativeMethods.LOWORD(m.WParam) != NativeMethods.WA_INACTIVE)
+                        {
+                            // Activating this form raises it and its owned windows (e.g. floating panels),
+                            // which can cover full screen RDP sessions on other monitors. Wait until
+                            // activation has finished, then put those sessions back on top.
+                            BeginInvoke(new MethodInvoker(() =>
+                            {
+                                if (!IsDisposed && NativeMethods.GetForegroundWindow() == Handle)
+                                    RdpFullscreenZOrder.RaiseFullscreenWindowsOnOtherScreens(this);
+                            }));
+                        }
+
                         // Only handle this msg if it was triggered by a click
                         if (NativeMethods.LOWORD(m.WParam) == NativeMethods.WA_CLICKACTIVE)
                         {
@@ -930,6 +1012,9 @@ namespace mRemoteNG.UI.Forms
             AppWindows.ConfigForm.Activate();
             AppWindows.ErrorsForm.Show(pnlDock, DockState.DockBottomAutoHide);
             viewMenu._mMenViewErrorsAndInfos.Checked = true;
+            // The default layout keeps the search bar in the Connections window
+            if (AppWindows.ExistingSearchForm?.IsShowing == true)
+                AppWindows.ExistingSearchForm.Hide();
 
             ShowFileMenu();
 
@@ -939,12 +1024,14 @@ namespace mRemoteNG.UI.Forms
 
         public void ShowFileMenu()
         {
+            _menuHiddenWithToolbars = false;
             msMain.Visible = true;
             viewMenu._mMenViewFileMenu.Checked = true;
         }
 
         public void HideFileMenu()
         {
+            _menuHiddenWithToolbars = false;
             msMain.Visible = false;
             viewMenu._mMenViewFileMenu.Checked = false;
             MessageBox.Show(Language.FileMenuWillBeHiddenNow, string.Empty, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1033,7 +1120,25 @@ namespace mRemoteNG.UI.Forms
             pnlDock.Visible = true;
         }
 
-        public void ShowHideMenu() => tsContainer.TopToolStripPanelVisible = !tsContainer.TopToolStripPanelVisible;
+        public void ShowHideMenu()
+        {
+            bool show = !tsContainer.TopToolStripPanelVisible;
+            tsContainer.TopToolStripPanelVisible = show;
+
+            // In the panel tab row the menu is outside the toolbar panel, so hide it on its own.
+            // Remember that, so it comes back even if the option is turned off in the meantime,
+            // and so a menu hidden with View > File Menu stays hidden.
+            if (!show && _menuTabStripHost is { Enabled: true } && msMain.Visible)
+            {
+                msMain.Visible = false;
+                _menuHiddenWithToolbars = true;
+            }
+            else if (show && _menuHiddenWithToolbars)
+            {
+                msMain.Visible = true;
+                _menuHiddenWithToolbars = false;
+            }
+        }
 
         #endregion
 

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using mRemoteNG.Config.Serializers.ConnectionSerializers.Xml;
 using mRemoteNG.Connection;
+using mRemoteNG.Connection.Protocol.RDP;
 using mRemoteNG.Connection.Protocol.Terminal;
 using mRemoteNG.Container;
 using mRemoteNG.Security;
@@ -131,5 +132,46 @@ public class XmlConnectionsRoundTripTests
         Assert.That(loadedConnection.RedirectWebAuthn, Is.False);
         Assert.That(loadedInheriting.RedirectWebAuthn, Is.False);
         Assert.That(loadedInheriting.Inheritance.RedirectWebAuthn, Is.False);
+    }
+
+    [Test]
+    [Apartment(ApartmentState.STA)]
+    public void SavedNetworkConnectionTypeAndItsInheritanceAreLoadedBack()
+    {
+        ConnectionInfo folder = _model.GetRecursiveChildList().Single(c => c.Name == "folder");
+        ConnectionInfo inheriting = _model.GetRecursiveChildList().Single(c => c.Name == "con2");
+        folder.NetworkConnectionType = RdpNetworkConnectionType.Lan;
+        _connection.NetworkConnectionType = RdpNetworkConnectionType.AutoDetect;
+        inheriting.Inheritance.NetworkConnectionType = true;
+
+        var deserializer = new XmlConnectionsDeserializer(() => _root.PasswordString.ConvertToSecureString());
+        ConnectionTreeModel loaded = deserializer.Deserialize(SaveLikeTheApp());
+
+        ConnectionInfo loadedConnection = loaded.GetRecursiveChildList().Single(c => c.Name == "con1");
+        ConnectionInfo loadedInheriting = loaded.GetRecursiveChildList().Single(c => c.Name == "con2");
+        Assert.That(loadedConnection.NetworkConnectionType, Is.EqualTo(RdpNetworkConnectionType.AutoDetect));
+        Assert.That(loadedInheriting.Inheritance.NetworkConnectionType, Is.True);
+        Assert.That(loadedInheriting.NetworkConnectionType, Is.EqualTo(RdpNetworkConnectionType.Lan), "inherited from the folder");
+    }
+
+    [Test]
+    [Apartment(ApartmentState.STA)]
+    public void FileWithoutNetworkConnectionTypeLoadsAsModem()
+    {
+        // Files saved before the option existed always connected with the Modem type
+        _connection.NetworkConnectionType = RdpNetworkConnectionType.AutoDetect;
+        var xml = SecureXmlHelper.LoadXmlFromString(SaveLikeTheApp());
+        foreach (System.Xml.XmlElement node in xml.SelectNodes("//Node"))
+        {
+            node.RemoveAttribute("NetworkConnectionType");
+            node.RemoveAttribute("InheritNetworkConnectionType");
+        }
+
+        var deserializer = new XmlConnectionsDeserializer(() => _root.PasswordString.ConvertToSecureString());
+        ConnectionTreeModel loaded = deserializer.Deserialize(xml.OuterXml);
+
+        ConnectionInfo loadedConnection = loaded.GetRecursiveChildList().Single(c => c.Name == "con1");
+        Assert.That(loadedConnection.NetworkConnectionType, Is.EqualTo(RdpNetworkConnectionType.Modem));
+        Assert.That(loadedConnection.Inheritance.NetworkConnectionType, Is.False);
     }
 }

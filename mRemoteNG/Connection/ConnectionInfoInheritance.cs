@@ -330,6 +330,12 @@ namespace mRemoteNG.Connection
         public bool Colors { get; set; }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 6),
+         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.NetworkConnectionType)),
+         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionNetworkConnectionType)),
+         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
+        public bool NetworkConnectionType { get; set; }
+
+        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 6),
          LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.CacheBitmaps)),
          LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionCacheBitmaps)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
