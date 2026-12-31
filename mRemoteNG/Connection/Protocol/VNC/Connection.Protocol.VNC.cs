@@ -275,6 +275,7 @@ namespace mRemoteNG.Connection.Protocol.VNC
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg,
                                                     Language.ConnectionOpenFailed + Environment.NewLine +
                                                     ex.Message);
+                _watchdog.Start();
                 VNCEvent_Disconnected(this, EventArgs.Empty);
             }
         }
