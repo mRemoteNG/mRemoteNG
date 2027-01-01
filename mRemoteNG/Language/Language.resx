@@ -1223,6 +1223,12 @@ If you run into such an error, please create a new connection file!</value>
   <data name="TerminalBackendCsSsh" xml:space="preserve">
     <value>CsSsh (XtermSharp)</value>
   </data>
+  <data name="CsSshPluginMissing" xml:space="preserve">
+    <value>CsSsh (XtermSharp) plugin is not installed or enabled. Install or enable the plugin, or select a different terminal backend.</value>
+  </data>
+  <data name="CsSshBackendNotSupported" xml:space="preserve">
+    <value>CsSsh (XtermSharp) terminal backend is not supported for {0}. Select PuTTYNG or Windows Terminal.</value>
+  </data>
   <data name="PropertyDescriptionResolution" xml:space="preserve">
     <value>Choose the resolution or mode this connection will open in.</value>
   </data>
@@ -2388,10 +2394,10 @@ Nightly Channel includes Alphas, Betas &amp; Release Candidates.</value>
     <value>SSH Options</value>
   </data>
   <data name="SshTunnelConfigProblem" xml:space="preserve">
-    <value>SSH Tunnel connection configuration problem. Connection to: "{0}" via SSH Tunnel: "{1}" not possible. A connection with the name configured as SSH Tunnel and protocol SSH version 1 or SSH2 version 2 cannot be found in the connection tree. Clear SSH Tunnel configuration or specify existing SSH connection.</value>
+    <value>SSH Tunnel connection configuration problem. Connection to: "{0}" via SSH Tunnel: "{1}" not possible. A PuTTYNG SSH1/SSH2 connection with the configured tunnel name was not found in the connection tree. Clear SSH Tunnel configuration or select an existing SSH connection using the PuTTYNG terminal backend.</value>
   </data>
   <data name="SshTunnelIsNotPutty" xml:space="preserve">
-    <value>SSH tunnel configuration problem. Connection to: "{0}" via SSH Tunnel: "{1}" not possible. Connection configured as SSH Tunnel found in tree, but protocol is not derived from putty. Make sure connection configured as SSH Tunnel is using SSH protocol.</value>
+    <value>SSH tunnel configuration problem. Connection to: "{0}" via SSH Tunnel: "{1}" not possible. The configured SSH tunnel host is not a PuTTYNG SSH connection. Switch the tunnel host to an SSH connection using the PuTTYNG terminal backend.</value>
   </data>
   <data name="SshTunnelNotInitialized" xml:space="preserve">
     <value>SSH tunnel initialization problem. Connection to: "{0}" via SSH Tunnel: "{1}" not possible. SSH connection could not be initialized. Check for any problems with the connection configured as SSH Tunnel.</value>

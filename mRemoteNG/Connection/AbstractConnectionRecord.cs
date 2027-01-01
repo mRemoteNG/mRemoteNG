@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using mRemoteNG.Connection.Protocol;
@@ -43,7 +43,7 @@ namespace mRemoteNG.Connection
         private string _domain = "";
         private string _vmId = "";
         private bool _useEnhancedMode;
-        
+
         private string _sshTunnelConnectionName = "";
         private ProtocolType _protocol;
         private RdpVersion _rdpProtocolVersion = RdpVersion.Rdc10;
@@ -502,7 +502,7 @@ namespace mRemoteNG.Connection
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.TerminalBackend)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionTerminalBackend)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
+         TypeConverter(typeof(Tools.TerminalBackendTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.SSH1, ProtocolType.SSH2)]
         public TerminalBackend TerminalBackend
         {

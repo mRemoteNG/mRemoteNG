@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using mRemoteNG.App;
 using mRemoteNG.Connection.Protocol;
+using mRemoteNG.Connection.Protocol.Terminal;
 using mRemoteNG.Container;
 using mRemoteNG.Messages;
 using mRemoteNG.Properties;
@@ -119,6 +120,7 @@ namespace mRemoteNG.Connection
                 // connectionInfoOriginal points to the original connection info in either case, for where its needed later on.
                 ConnectionInfo connectionInfoOriginal = connectionInfo;
                 ConnectionInfo connectionInfoSshTunnel = null; // SSH tunnel connection info will be set if SSH tunnel connection is configured, can be found and connected.
+                ProtocolBase protocolSshTunnel = null;
                 if (!string.IsNullOrEmpty(connectionInfoOriginal.SSHTunnelConnectionName))
                 {
                     // Find the connection info specified as SSH tunnel in the connections tree
@@ -149,7 +151,7 @@ namespace mRemoteNG.Connection
                     connectionInfo.Port = localSshTunnelPort;
 
                     // connect the SSH connection to setup the tunnel
-                    ProtocolBase protocolSshTunnel = protocolFactory.CreateProtocol(connectionInfoSshTunnel);
+                    protocolSshTunnel = protocolFactory.CreateProtocol(connectionInfoSshTunnel);
                     if (!(protocolSshTunnel is PuttyBase puttyBaseSshTunnel))
                     {
                         Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg,
@@ -235,12 +237,25 @@ namespace mRemoteNG.Connection
                     protocolSshTunnel.InterfaceControl.Hide();
                 }
 
-                ProtocolBase newProtocol = protocolFactory.CreateProtocol(connectionInfo);
-                SetConnectionFormEventHandlers(newProtocol, connectionForm);
-                SetConnectionEventHandlers(newProtocol);
-                // in case of connection through SSH tunnel the container is already defined and must be use, else it needs to be created here
                 if (connectionContainer == null) connectionContainer = SetConnectionContainer(connectionInfo, connectionForm, targetPane, targetContentIndex);
                 openingTab ??= AddOpeningTab(connectionContainer, connectionInfoOriginal);
+
+                ProtocolBase newProtocol;
+                try
+                {
+                    newProtocol = protocolFactory.CreateProtocol(connectionInfo);
+                }
+                catch
+                {
+                    try { protocolSshTunnel?.Close(); } catch { /* best effort cleanup */ }
+                    if (protocolSshTunnel != null)
+                    {
+                        try { connectionContainer?.Dispose(); } catch { /* best effort cleanup */ }
+                    }
+                    throw;
+                }
+                SetConnectionFormEventHandlers(newProtocol, connectionForm);
+                SetConnectionEventHandlers(newProtocol);
 
                 newProtocol.Force = force;
 
@@ -297,7 +312,10 @@ namespace mRemoteNG.Connection
                 }
                 else
                 {
-                    if (node.Name == SSHTunnelConnectionName && (node.Protocol == ProtocolType.SSH1 || node.Protocol == ProtocolType.SSH2)) result = node;
+                    if (node.Name == SSHTunnelConnectionName
+                        && (node.Protocol == ProtocolType.SSH1 || node.Protocol == ProtocolType.SSH2)
+                        && node.TerminalBackend == TerminalBackend.PuttyNg)
+                        result = node;
                 }
                 if (result != null) break;
             }

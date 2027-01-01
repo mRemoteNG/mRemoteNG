@@ -1,6 +1,7 @@
 ﻿using mRemoteNG.App;
 using mRemoteNG.Connection;
 using mRemoteNG.Connection.Protocol;
+using mRemoteNG.Connection.Protocol.Terminal;
 using mRemoteNG.Container;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -35,7 +36,8 @@ namespace mRemoteNG.Tools
                 else
                 {
                     if (node is PuttySessionInfo) continue;
-                    if (node.Protocol == ProtocolType.SSH1 || node.Protocol == ProtocolType.SSH2)
+                    if ((node.Protocol == ProtocolType.SSH1 || node.Protocol == ProtocolType.SSH2)
+                        && node.TerminalBackend == TerminalBackend.PuttyNg)
                         result.Add(node.Name);
                 }
 
