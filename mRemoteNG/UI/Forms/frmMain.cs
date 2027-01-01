@@ -253,6 +253,7 @@ namespace mRemoteNG.UI.Forms
  
             Startup.Instance.InitializeProgram(messageCollector);
             Runtime.PluginService.LoadPlugins();
+            Tools.RdpMcpServer.Restart();
  
             SetMenuDependencies();
 
