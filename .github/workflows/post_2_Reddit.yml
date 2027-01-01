@@ -3,6 +3,9 @@ name: Post to Reddit via PowerShell
 on:
   workflow_dispatch:
 
+# Only the Reddit secrets are used here, never the GitHub token
+permissions: {}
+
 jobs:
   post:
     runs-on: windows-latest
