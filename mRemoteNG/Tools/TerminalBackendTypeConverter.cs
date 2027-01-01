@@ -32,14 +32,14 @@ namespace mRemoteNG.Tools
             return new StandardValuesCollection(values);
         }
 
-        public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destType)
+        public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType)
         {
-            return destType == typeof(string) || base.CanConvertTo(context, destType);
+            return destinationType == typeof(string) || base.CanConvertTo(context, destinationType);
         }
 
-        public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type? destType)
+        public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type? destinationType)
         {
-            if (destType == typeof(string) && value is TerminalBackend backend)
+            if (destinationType == typeof(string) && value is TerminalBackend backend)
             {
                 return backend switch
                 {
@@ -50,12 +50,12 @@ namespace mRemoteNG.Tools
                 };
             }
 
-            return base.ConvertTo(context, culture, value, destType);
+            return base.ConvertTo(context, culture, value, destinationType);
         }
 
-        public override bool CanConvertFrom(ITypeDescriptorContext? context, Type? srcType)
+        public override bool CanConvertFrom(ITypeDescriptorContext? context, Type? sourceType)
         {
-            return srcType == typeof(string) || base.CanConvertFrom(context, srcType);
+            return sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
         }
 
         public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object? value)
