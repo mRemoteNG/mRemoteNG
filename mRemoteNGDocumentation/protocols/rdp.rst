@@ -26,6 +26,8 @@ RDP 6
 	  - Connect to the console session of the remote host
 	* - Server Authentication
 	  - When connecting, RDP clients attempt to authenticate the remote server to ensure that it is who you expect. This option allows you to select how to handle authentication failures. The possible values are ``Always connect, even if authentication fails``, ``Don't connect if authentication fails``, ``Warn me if authentication fails``. A new installation starts with ``Warn me if authentication fails``, as the Windows Remote Desktop client does.
+	* - Connection timeout (seconds)
+	  - The number of seconds to wait for this RDP connection to be established, including the time a login prompt stays open. Servers that are slow to log in, such as older Windows Server versions, may need more than the default. A value of ``0`` uses the global ``RDP connection timeout`` from ``Options > Connections``. The longest value is ``600``.
 	* - Minute to Idle
 	  - Allows you to specify the number of minutes an RDP connection can sit idle before automatically being disconnected. A value of ``0`` means the connection will never disconnect due to inactivity.
 	* - Load Balance Info

@@ -1721,6 +1721,30 @@ namespace mRemoteNG.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int ConDefaultRDPConnectionTimeout {
+            get {
+                return ((int)(this["ConDefaultRDPConnectionTimeout"]));
+            }
+            set {
+                this["ConDefaultRDPConnectionTimeout"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool InhDefaultRDPConnectionTimeout {
+            get {
+                return ((bool)(this["InhDefaultRDPConnectionTimeout"]));
+            }
+            set {
+                this["InhDefaultRDPConnectionTimeout"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
         public int ConDefaultRDPMinutesToIdleTimeout {
             get {
                 return ((int)(this["ConDefaultRDPMinutesToIdleTimeout"]));

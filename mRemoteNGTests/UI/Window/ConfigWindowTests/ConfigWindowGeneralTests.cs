@@ -249,6 +249,7 @@ namespace mRemoteNGTests.UI.Window.ConfigWindowTests
                         nameof(ConnectionInfo.UseVmId),
                         nameof(ConnectionInfo.UseConsoleSession),
                         nameof(ConnectionInfo.RDPAuthenticationLevel),
+                        nameof(ConnectionInfo.RDPConnectionTimeout),
                         nameof(ConnectionInfo.RDPMinutesToIdleTimeout),
                         nameof(ConnectionInfo.LoadBalanceInfo),
                         nameof(ConnectionInfo.UseCredSsp),

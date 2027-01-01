@@ -26,6 +26,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
         private const string TABLE_NAME = "tblCons";
         private const string INHERIT_TERMINAL_BACKEND = "InheritTerminalBackend";
         private const string INHERIT_REDIRECT_WEBAUTHN = "InheritRedirectWebAuthn";
+        private const string INHERIT_RDP_CONNECTION_TIMEOUT = "InheritRDPConnectionTimeout";
         private readonly SaveFilter _saveFilter = saveFilter.ThrowIfNull(nameof(saveFilter));
         private int _currentNodeIndex;
 
@@ -167,6 +168,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             dataTable.Columns.Add("InheritRedirectPrinters", typeof(bool));
             dataTable.Columns.Add("InheritRedirectSmartCards", typeof(bool));
             dataTable.Columns.Add(INHERIT_REDIRECT_WEBAUTHN, typeof(bool));
+            dataTable.Columns.Add(INHERIT_RDP_CONNECTION_TIMEOUT, typeof(bool));
             dataTable.Columns.Add("InheritRedirectSound", typeof(bool));
             dataTable.Columns.Add("InheritRenderingEngine", typeof(bool));
             dataTable.Columns.Add(INHERIT_TERMINAL_BACKEND, typeof(bool));
@@ -232,6 +234,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             dataTable.Columns.Add("RedirectPrinters", typeof(bool));
             dataTable.Columns.Add("RedirectSmartCards", typeof(bool));
             dataTable.Columns.Add("RedirectWebAuthn", typeof(bool));
+            dataTable.Columns.Add("RDPConnectionTimeout", typeof(int));
             dataTable.Columns.Add("RedirectSound", typeof(string));
             dataTable.Columns.Add("RenderingEngine", typeof(string));
             dataTable.Columns.Add("TerminalBackend", typeof(string));
@@ -356,6 +359,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             isFieldNotChange = isFieldNotChange && dataRow["RedirectPrinters"].Equals(connectionInfo.RedirectPrinters);
             isFieldNotChange = isFieldNotChange && dataRow["RedirectSmartCards"].Equals(connectionInfo.RedirectSmartCards);
             isFieldNotChange = isFieldNotChange && dataRow["RedirectWebAuthn"].Equals(connectionInfo.RedirectWebAuthn);
+            isFieldNotChange = isFieldNotChange && dataRow["RDPConnectionTimeout"].Equals(connectionInfo.RDPConnectionTimeout);
             isFieldNotChange = isFieldNotChange && dataRow["RedirectSound"].Equals(connectionInfo.RedirectSound.ToString());
             isFieldNotChange = isFieldNotChange && dataRow["RenderingEngine"].Equals(connectionInfo.RenderingEngine.ToString());
             isFieldNotChange = isFieldNotChange && dataRow["TerminalBackend"].Equals(connectionInfo.TerminalBackend.ToString());
@@ -433,6 +437,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                     dataRow["InheritRedirectPrinters"].Equals(connectionInfo.Inheritance.RedirectPrinters) &&
                     dataRow["InheritRedirectSmartCards"].Equals(connectionInfo.Inheritance.RedirectSmartCards) &&
                     dataRow[INHERIT_REDIRECT_WEBAUTHN].Equals(connectionInfo.Inheritance.RedirectWebAuthn) &&
+                    dataRow[INHERIT_RDP_CONNECTION_TIMEOUT].Equals(connectionInfo.Inheritance.RDPConnectionTimeout) &&
                     dataRow["InheritRedirectSound"].Equals(connectionInfo.Inheritance.RedirectSound) &&
                     dataRow["InheritRenderingEngine"].Equals(connectionInfo.Inheritance.RenderingEngine) &&
                     dataRow[INHERIT_TERMINAL_BACKEND].Equals(connectionInfo.Inheritance.TerminalBackend) &&
@@ -510,6 +515,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                     dataRow["InheritRedirectPrinters"].Equals(false) &&
                     dataRow["InheritRedirectSmartCards"].Equals(false) &&
                     dataRow[INHERIT_REDIRECT_WEBAUTHN].Equals(false) &&
+                    dataRow[INHERIT_RDP_CONNECTION_TIMEOUT].Equals(false) &&
                     dataRow["InheritRedirectSound"].Equals(false) &&
                     dataRow["InheritRenderingEngine"].Equals(false) &&
                     dataRow[INHERIT_TERMINAL_BACKEND].Equals(false) &&
@@ -622,6 +628,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             dataRow["RedirectPrinters"] = connectionInfo.RedirectPrinters;
             dataRow["RedirectSmartCards"] = connectionInfo.RedirectSmartCards;
             dataRow["RedirectWebAuthn"] = connectionInfo.RedirectWebAuthn;
+            dataRow["RDPConnectionTimeout"] = connectionInfo.RDPConnectionTimeout;
             dataRow["RedirectSound"] = connectionInfo.RedirectSound;
             dataRow["RenderingEngine"] = connectionInfo.RenderingEngine;
             dataRow["TerminalBackend"] = connectionInfo.TerminalBackend;
@@ -706,6 +713,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                 dataRow["InheritRedirectPrinters"] = connectionInfo.Inheritance.RedirectPrinters;
                 dataRow["InheritRedirectSmartCards"] = connectionInfo.Inheritance.RedirectSmartCards;
                 dataRow[INHERIT_REDIRECT_WEBAUTHN] = connectionInfo.Inheritance.RedirectWebAuthn;
+                dataRow[INHERIT_RDP_CONNECTION_TIMEOUT] = connectionInfo.Inheritance.RDPConnectionTimeout;
                 dataRow["InheritRedirectSound"] = connectionInfo.Inheritance.RedirectSound;
                 dataRow["InheritRenderingEngine"] = connectionInfo.Inheritance.RenderingEngine;
                 dataRow[INHERIT_TERMINAL_BACKEND] = connectionInfo.Inheritance.TerminalBackend;
@@ -789,6 +797,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                 dataRow["InheritRedirectPrinters"] = false;
                 dataRow["InheritRedirectSmartCards"] = false;
                 dataRow[INHERIT_REDIRECT_WEBAUTHN] = false;
+                dataRow[INHERIT_RDP_CONNECTION_TIMEOUT] = false;
                 dataRow["InheritRedirectSound"] = false;
                 dataRow["InheritRenderingEngine"] = false;
                 dataRow[INHERIT_TERMINAL_BACKEND] = false;

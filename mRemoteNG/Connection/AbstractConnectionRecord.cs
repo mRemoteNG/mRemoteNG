@@ -54,6 +54,7 @@ namespace mRemoteNG.Connection
         private bool _useConsoleSession;
         private AuthenticationLevel _rdpAuthenticationLevel;
         private int _rdpMinutesToIdleTimeout;
+        private int _rdpConnectionTimeout;
         private bool _rdpAlertIdleTimeout;
         private string _loadBalanceInfo;
         private HTTPBase.RenderingEngine _renderingEngine;
@@ -449,6 +450,26 @@ namespace mRemoteNG.Connection
         {
             get => GetPropertyValue("RDPAuthenticationLevel", _rdpAuthenticationLevel);
             set => SetField(ref _rdpAuthenticationLevel, value, "RDPAuthenticationLevel");
+        }
+
+        /// <summary>The longest connection timeout the RDP control accepts, in seconds.</summary>
+        public const int MaxRdpConnectionTimeout = 600;
+
+        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
+         LocalizedAttributes.LocalizedDisplayName(nameof(Language.RdpConnectionTimeoutSeconds)),
+         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRdpConnectionTimeout)),
+         AttributeUsedInProtocol(ProtocolType.RDP)]
+        public virtual int RDPConnectionTimeout
+        {
+            get => GetPropertyValue("RDPConnectionTimeout", _rdpConnectionTimeout);
+            set
+            {
+                if (value < 0)
+                    value = 0;
+                else if (value > MaxRdpConnectionTimeout)
+                    value = MaxRdpConnectionTimeout;
+                SetField(ref _rdpConnectionTimeout, value, "RDPConnectionTimeout");
+            }
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),

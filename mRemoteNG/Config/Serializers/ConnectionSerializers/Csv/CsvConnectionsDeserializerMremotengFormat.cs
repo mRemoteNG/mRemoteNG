@@ -552,6 +552,13 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
             {
                 connectionRecord.ReplacePluginProperties(PluginConnectionDataSerializer.Deserialize(connectionCsv[headers.IndexOf("PluginData")]));
             }
+            connectionRecord.RDPConnectionTimeout = 0;
+            connectionRecord.Inheritance.RDPConnectionTimeout = false;
+            if (headers.Contains("RDPConnectionTimeout"))
+            {
+                if (int.TryParse(connectionCsv[headers.IndexOf("RDPConnectionTimeout")], out int rdpConnectionTimeout))
+                    connectionRecord.RDPConnectionTimeout = rdpConnectionTimeout;
+            }
             LegacyPluginDataMigrator.Migrate(connectionRecord);
 
             #region Inheritance
@@ -829,6 +836,11 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
             {
                 if (bool.TryParse(connectionCsv[headers.IndexOf("InheritUserViaAPI")], out bool value))
                     connectionRecord.Inheritance.UserViaAPI = value;
+            }
+            if (headers.Contains("InheritRDPConnectionTimeout"))
+            {
+                if (bool.TryParse(connectionCsv[headers.IndexOf("InheritRDPConnectionTimeout")], out bool value))
+                    connectionRecord.Inheritance.RDPConnectionTimeout = value;
             }
 
             if (headers.Contains("InheritUsername"))
