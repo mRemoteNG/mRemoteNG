@@ -8,6 +8,7 @@ using mRemoteNG.Config.Serializers.ConnectionSerializers.Xml;
 using mRemoteNG.Properties;
 using mRemoteNG.Security;
 using mRemoteNG.Security.Factories;
+using mRemoteNG.Security.KeyDerivation;
 using mRemoteNG.Resources.Language;
 using System.Runtime.Versioning;
 using mRemoteNG.Config.Settings.Registry;
@@ -63,8 +64,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkEncryptCompleteFile.Checked = Properties.OptionsSecurityPage.Default.EncryptCompleteConnectionsFile;
             chkUseDpapiProtection.Checked = Properties.OptionsSecurityPage.Default.UseDpapiProtection;
             comboBoxEncryptionEngine.Text = Enum.GetName(typeof(BlockCipherEngines), Properties.OptionsSecurityPage.Default.EncryptionEngine);
-            comboBoxBlockCipher.Text =
-                Enum.GetName(typeof(BlockCipherModes), Properties.OptionsSecurityPage.Default.EncryptionBlockCipherMode);
+            comboBoxBlockCipher.Text = Enum.GetName(typeof(BlockCipherModes), Properties.OptionsSecurityPage.Default.EncryptionBlockCipherMode);
             numberBoxKdfIterations.Value = Properties.OptionsSecurityPage.Default.EncryptionKeyDerivationIterations;
             UpdateCipherControlsEnabledState();
         }
@@ -168,6 +168,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             BlockCipherModes mode = (BlockCipherModes)comboBoxBlockCipher.SelectedItem;
             ICryptographyProvider cryptographyProvider = new CryptoProviderFactory(engine, mode).Build();
             cryptographyProvider.KeyDerivationIterations = (int)numberBoxKdfIterations.Value;
+            cryptographyProvider.KeyDerivationAlgorithm = KeyDerivationDefaults.Algorithm;
 
             XmlConnectionSerializerFactory serializerFactory = new();
             Config.Serializers.ISerializer<Connection.ConnectionInfo, string> serializer = serializerFactory.Build(cryptographyProvider, connectionTree, useFullEncryption: chkEncryptCompleteFile.Checked);

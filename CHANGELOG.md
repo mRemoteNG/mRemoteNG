@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [1.78.2]
 ### Fixed
+- fixed app hanging on exit when PuTTY never read the password pipe; the pipe now times out and its name is no longer guessable
+- fixed RDP sessions always being treated as a 56 Kbps modem link; the client now auto-detects bandwidth
+- fixed random string generator never picking the last character of its pool
+- fixed connection and credential files with unreadable encryption settings silently falling back to legacy encryption
+- hardened connection, credential and profile encryption: PBKDF2-HMAC-SHA256 over UTF-8 with at least 600,000 iterations; older files still open and are upgraded on their next save
 - fixed Send To > Screen putting a panel (and its full screen RDP session) on the wrong screen when Windows had minimized the panel's floating window before, e.g. after its monitor was disconnected
 - #3769: fixed panel titles and panel/connection tabs being drawn too large or too small next to the rest of the window when monitors have different display scales: their font kept the size of the primary monitor, and now follows the monitor the main window is on
 - fixed RDP sessions on a monitor whose display scale differs from the main monitor's getting the main monitor's scale (e.g. 125% on a 100% monitor, so everything in the session was 25% too large); the scale of the monitor the session is on is now sent, and sent again when the window moves to a monitor with a different scale (including with "Send To")
