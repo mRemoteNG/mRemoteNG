@@ -186,6 +186,17 @@ namespace mRemoteNG.Connection.Protocol.VNC
 
         #endregion
 
+        #region Protected Methods
+
+        /// <summary>
+        /// The user name sent to the VNC server. When it is set and the server offers one of the macOS Screen
+        /// Sharing logins (RFB security types 36, 33 or 30), the macOS account is used instead of a VNC password.
+        /// Plain VNC connections keep using the VNC password only.
+        /// </summary>
+        protected virtual string GetAuthenticationUserName(ConnectionInfo info) => null;
+
+        #endregion
+
         #region Private Methods
 
         // The single place the control is connected, so the first connection and a stall
@@ -194,6 +205,7 @@ namespace mRemoteNG.Connection.Protocol.VNC
         {
             // A new connection supersedes any callback still queued from the previous one.
             Interlocked.Increment(ref _generation);
+            _vnc.UserName = Force.HasFlag(ConnectionInfo.Force.NoCredentials) ? null : GetAuthenticationUserName(_info);
             _vnc.Connect(_info.Hostname, _info.VNCViewOnly, _info.VNCSmartSizeMode != SmartSizeMode.SmartSNo);
         }
 

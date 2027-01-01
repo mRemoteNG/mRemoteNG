@@ -31,6 +31,7 @@ public sealed class ArdProtocolPluginTests
 
         Assert.That(plugin.Id, Is.EqualTo("mRp.ARD"));
         Assert.That(plugin.SupportedProtocol, Is.EqualTo(ProtocolType.ARD));
+        Assert.That(protocol, Is.InstanceOf<ProtocolArd>());
         Assert.That(protocol, Is.InstanceOf<ProtocolVNC>());
     }
 
