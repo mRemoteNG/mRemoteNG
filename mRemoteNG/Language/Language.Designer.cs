@@ -5312,6 +5312,33 @@ namespace mRemoteNG.Resources.Language {
                 return ResourceManager.GetString("TerminalBackendWindowsTerminal", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to CsSsh (XtermSharp).
+        /// </summary>
+        internal static string TerminalBackendCsSsh {
+            get {
+                return ResourceManager.GetString("TerminalBackendCsSsh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to CsSsh (XtermSharp) plugin is not installed or enabled. Install or enable the plugin, or select a different terminal backend..
+        /// </summary>
+        internal static string CsSshPluginMissing {
+            get {
+                return ResourceManager.GetString("CsSshPluginMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to CsSsh (XtermSharp) terminal backend is not supported for {0}. Select PuTTYNG or Windows Terminal..
+        /// </summary>
+        internal static string CsSshBackendNotSupported {
+            get {
+                return ResourceManager.GetString("CsSshBackendNotSupported", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Choose the resolution or mode this connection will open in..

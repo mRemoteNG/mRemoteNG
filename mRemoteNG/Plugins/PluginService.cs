@@ -273,6 +273,18 @@ public sealed class PluginService
         return plugin?.CreateProtocol();
     }
 
+    public ProtocolBase? CreateProtocol(ProtocolType protocolType, string pluginId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
+
+        IProtocolProviderPlugin? plugin = _plugins
+            .OfType<IProtocolProviderPlugin>()
+            .FirstOrDefault(candidate => candidate.SupportedProtocol == protocolType &&
+                                         string.Equals(candidate.Id, pluginId, StringComparison.OrdinalIgnoreCase));
+
+        return plugin?.CreateProtocol();
+    }
+
     public IEnumerable<ITreeContextActionPlugin> GetTreeContextActionPlugins(Connection.ConnectionInfo connectionInfo)
     {
         PluginConnectionAdapter connection = new(connectionInfo);

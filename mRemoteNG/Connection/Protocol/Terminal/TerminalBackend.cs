@@ -15,6 +15,9 @@ namespace mRemoteNG.Connection.Protocol.Terminal
         PuttyNg = 0,
 
         [LocalizedAttributes.LocalizedDescription(nameof(Language.TerminalBackendWindowsTerminal))]
-        WindowsTerminal = 1
+        WindowsTerminal = 1,
+
+        [LocalizedAttributes.LocalizedDescription(nameof(Language.TerminalBackendCsSsh))]
+        CsSsh = 2
     }
 }

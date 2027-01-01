@@ -12,6 +12,7 @@ using mRemoteNG.Connection.Protocol.PowerShell;
 using mRemoteNG.Connection.Protocol.WSL;
 using mRemoteNG.Connection.Protocol.Terminal;
 using mRemoteNG.Connection.Protocol.AnyDesk;
+using mRemoteNG.Messages;
 using mRemoteNG.Resources.Language;
 using System.Runtime.Versioning;
 
@@ -49,11 +50,33 @@ namespace mRemoteNG.Connection.Protocol
                 case ProtocolType.SSH1:
                     if (connectionInfo.TerminalBackend == TerminalBackend.WindowsTerminal)
                         return new ProtocolTerminal(connectionInfo, forceSsh: true);
+
+                    if (connectionInfo.TerminalBackend == TerminalBackend.CsSsh)
+                    {
+                        string message = string.Format(Language.CsSshBackendNotSupported, connectionInfo.Protocol);
+                        Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, message, false);
+                        throw new NotSupportedException(message);
+                    }
+
                     return new ProtocolSSH1();
                 case ProtocolType.SSH2:
+                {
                     if (connectionInfo.TerminalBackend == TerminalBackend.WindowsTerminal)
                         return new ProtocolTerminal(connectionInfo, forceSsh: true);
+
+                    // Opt-in: use CsSsh plugin only when explicitly selected.
+                    if (connectionInfo.TerminalBackend == TerminalBackend.CsSsh)
+                    {
+                        ProtocolBase? plugin = _pluginService.CreateProtocol(ProtocolType.SSH2, "mRp.CsSsh");
+                        if (plugin != null)
+                            return plugin;
+
+                        Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, Language.CsSshPluginMissing, false);
+                        throw new InvalidOperationException(Language.CsSshPluginMissing);
+                    }
+
                     return new ProtocolSSH2();
+                }
                 case ProtocolType.Telnet:
                     return new ProtocolTelnet();
                 case ProtocolType.Rlogin:
