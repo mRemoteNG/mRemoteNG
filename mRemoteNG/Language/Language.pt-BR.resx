@@ -3066,4 +3066,34 @@ O canal Nightly inclui versões Alpha, Beta e Release Candidates.</value>
   <data name="RdpNetworkAutoDetect" xml:space="preserve">
     <value>Detectar a qualidade da conexão automaticamente</value>
   </data>
+  <data name="AddFolder" xml:space="preserve">
+    <value>Adicionar pasta</value>
+  </data>
+  <data name="PluginsPageTargetPanel" xml:space="preserve">
+    <value>Painel para o plug-in selecionado:</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ativado</value>
+  </data>
+  <data name="Plugin" xml:space="preserve">
+    <value>Plug-in</value>
+  </data>
+  <data name="Id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="PluginsPagePanelColumn" xml:space="preserve">
+    <value>Painel</value>
+  </data>
+  <data name="PluginsPagePanelDefault" xml:space="preserve">
+    <value>Padrão (Geral)</value>
+  </data>
+  <data name="PluginsPageFolderMode" xml:space="preserve">
+    <value>Tipo de pasta atual: {0}</value>
+  </data>
+  <data name="PluginsPageFolderModeDefault" xml:space="preserve">
+    <value>Padrão</value>
+  </data>
+  <data name="PluginsPageFolderModeCustom" xml:space="preserve">
+    <value>Personalizado</value>
+  </data>
 </root>
