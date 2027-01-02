@@ -1,6 +1,5 @@
 using System.Runtime.Versioning;
 using mRemoteNG.Connection.Protocol;
-using mRemoteNG.Connection.Protocol.VNC;
 using mRemoteNG.PluginContracts;
 
 namespace mRemoteNG.Plugins.ARD;
@@ -25,6 +24,6 @@ public sealed class ArdProtocolPlugin : IProtocolProviderPlugin
 
     public ProtocolBase CreateProtocol()
     {
-        return new ProtocolVNC();
+        return new ProtocolArd();
     }
 }
