@@ -46,6 +46,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkSendToScreenRdpFullscreen = new MrngCheckBox();
             chkShowMenuInPanelTabRow = new MrngCheckBox();
             chkAskForPanelWhenNotSet = new MrngCheckBox();
+            chkMoveOffscreenPanelsIntoView = new MrngCheckBox();
             txtBoxPanelName = new MrngTextBox();
             lblPanelName = new MrngLabel();
             pnlOptions = new System.Windows.Forms.Panel();
@@ -211,6 +212,18 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkAskForPanelWhenNotSet.Text = "Ask which panel to use when a connection has no panel (empty or General)";
             chkAskForPanelWhenNotSet.UseVisualStyleBackColor = true;
             // 
+            // chkMoveOffscreenPanelsIntoView
+            // 
+            chkMoveOffscreenPanelsIntoView._mice = MrngCheckBox.MouseState.OUT;
+            chkMoveOffscreenPanelsIntoView.AutoSize = true;
+            chkMoveOffscreenPanelsIntoView.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+            chkMoveOffscreenPanelsIntoView.Location = new System.Drawing.Point(3, 302);
+            chkMoveOffscreenPanelsIntoView.Name = "chkMoveOffscreenPanelsIntoView";
+            chkMoveOffscreenPanelsIntoView.Size = new System.Drawing.Size(334, 17);
+            chkMoveOffscreenPanelsIntoView.TabIndex = 13;
+            chkMoveOffscreenPanelsIntoView.Text = "Automatically move off-screen floating panels back into view";
+            chkMoveOffscreenPanelsIntoView.UseVisualStyleBackColor = true;
+            // 
             // txtBoxPanelName
             // 
             txtBoxPanelName.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
@@ -240,6 +253,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             pnlOptions.Controls.Add(chkSendToScreenRdpFullscreen);
             pnlOptions.Controls.Add(chkShowMenuInPanelTabRow);
             pnlOptions.Controls.Add(chkAskForPanelWhenNotSet);
+            pnlOptions.Controls.Add(chkMoveOffscreenPanelsIntoView);
             pnlOptions.Controls.Add(chkShowLogonInfoOnTabs);
             pnlOptions.Controls.Add(chkAlwaysShowPanelSelectionDlg);
             pnlOptions.Controls.Add(chkAlwaysShowConnectionTabs);
@@ -248,7 +262,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             pnlOptions.Dock = System.Windows.Forms.DockStyle.Top;
             pnlOptions.Location = new System.Drawing.Point(0, 30);
             pnlOptions.Name = "pnlOptions";
-            pnlOptions.Size = new System.Drawing.Size(610, 309);
+            pnlOptions.Size = new System.Drawing.Size(610, 332);
             pnlOptions.TabIndex = 10;
             // 
             // lblRegistrySettingsUsedInfo
@@ -290,6 +304,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         private MrngCheckBox chkSendToScreenRdpFullscreen;
         private MrngCheckBox chkShowMenuInPanelTabRow;
         private MrngCheckBox chkAskForPanelWhenNotSet;
+        private MrngCheckBox chkMoveOffscreenPanelsIntoView;
         private Controls.MrngTextBox txtBoxPanelName;
         private Controls.MrngLabel lblPanelName;
         private System.Windows.Forms.Panel pnlOptions;

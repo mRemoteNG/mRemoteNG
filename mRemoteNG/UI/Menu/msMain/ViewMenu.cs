@@ -26,6 +26,7 @@ namespace mRemoteNG.UI.Menu
         public ToolStripMenuItem _mMenViewQuickConnectToolbar;
         public ToolStripMenuItem _mMenViewMultiSshToolbar;
         private ToolStripMenuItem _mMenViewResetLayout;
+        private ToolStripMenuItem _mMenViewDockAllFloatingPanels;
         public ToolStripMenuItem _mMenViewLockToolbars;
         private ToolStripMenuItem _mMenViewMenuInPanelTabRow;
         private readonly PanelAdder _panelAdder;
@@ -53,6 +54,7 @@ namespace mRemoteNG.UI.Menu
             _mMenViewErrorsAndInfos = new ToolStripMenuItem();
             _mMenViewConnectionSearch = new ToolStripMenuItem();
             _mMenViewResetLayout = new ToolStripMenuItem();
+            _mMenViewDockAllFloatingPanels = new ToolStripMenuItem();
             _mMenViewLockToolbars = new ToolStripMenuItem();
             _mMenViewMenuInPanelTabRow = new ToolStripMenuItem();
             _mMenViewSep2 = new ToolStripSeparator();
@@ -78,6 +80,7 @@ namespace mRemoteNG.UI.Menu
                 _mMenViewAddConnectionPanel,
                 _mMenViewConnectionPanels,
                 _mMenViewResetLayout,
+                _mMenViewDockAllFloatingPanels,
                 _mMenViewLockToolbars,
                 _mMenViewMenuInPanelTabRow,
                 _mMenViewSep2,
@@ -148,6 +151,13 @@ namespace mRemoteNG.UI.Menu
             _mMenViewResetLayout.Text = Language.ResetLayout;
             _mMenViewResetLayout.Click += mMenViewResetLayout_Click;
             // 
+            // mMenViewDockAllFloatingPanels
+            // 
+            _mMenViewDockAllFloatingPanels.Name = "mMenViewDockAllFloatingPanels";
+            _mMenViewDockAllFloatingPanels.Size = new System.Drawing.Size(228, 22);
+            _mMenViewDockAllFloatingPanels.Text = Language.DockAllFloatingPanels;
+            _mMenViewDockAllFloatingPanels.Click += mMenViewDockAllFloatingPanels_Click;
+            // 
             // mMenViewLockToolbars
             // 
             _mMenViewLockToolbars.Name = "mMenViewLockToolbars";
@@ -208,6 +218,7 @@ namespace mRemoteNG.UI.Menu
             _mMenViewErrorsAndInfos.Text = Language.Notifications;
             _mMenViewConnectionSearch.Text = Language.ConnectionSearch;
             _mMenViewResetLayout.Text = Language.ResetLayout;
+            _mMenViewDockAllFloatingPanels.Text = Language.DockAllFloatingPanels;
             _mMenViewLockToolbars.Text = Language.LockToolbars;
             _mMenViewMenuInPanelTabRow.Text = Language.ShowMenuInPanelTabRow;
             _mMenViewQuickConnectToolbar.Text = Language.QuickConnectToolbar;
@@ -239,12 +250,15 @@ namespace mRemoteNG.UI.Menu
             }
 
             _mMenViewConnectionPanels.Visible = _mMenViewConnectionPanels.DropDownItems.Count > 0;
+            _mMenViewDockAllFloatingPanels.Enabled = FloatingPanelRecovery.HasFloatingPanels(MainForm.pnlDock);
         }
 
         private void ConnectionPanelMenuItem_Click(object sender, EventArgs e)
         {
-            ((BaseWindow)((ToolStripMenuItem)sender).Tag).Show(MainForm.pnlDock);
-            ((BaseWindow)((ToolStripMenuItem)sender).Tag).Focus();
+            BaseWindow panel = (BaseWindow)((ToolStripMenuItem)sender).Tag;
+            panel.Show(MainForm.pnlDock);
+            FloatingPanelRecovery.MoveIntoViewIfEnabled(panel);
+            panel.Focus();
         }
 
         private void mMenViewErrorsAndInfos_Click(object sender, EventArgs e)
@@ -278,6 +292,18 @@ namespace mRemoteNG.UI.Menu
             else
             {
                 MainForm.HideFileMenu();
+            }
+        }
+
+        private void mMenViewDockAllFloatingPanels_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FloatingPanelRecovery.DockAllFloatingPanels(MainForm.pnlDock);
+            }
+            catch (Exception ex)
+            {
+                Runtime.MessageCollector.AddExceptionMessage("Docking floating panels failed", ex, logOnly: false);
             }
         }
 
